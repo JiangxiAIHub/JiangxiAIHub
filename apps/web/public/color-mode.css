@@ -297,3 +297,92 @@
   transform: none;
   border-color: var(--jx-accent-ink) !important;
 }
+
+/* The model-generated alpha mark is paired with real, accessible type.
+ * Small light backing in dark mode keeps the fine navy bridge/cats legible.
+ * The registered original remains available to CMS users and exports. */
+:root[data-theme="jx"] .jx-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--jx-ink);
+  line-height: 1.15;
+  flex-shrink: 0;
+}
+:root[data-theme="jx"] .jx-brand-mark {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  display: block;
+  object-fit: contain;
+  border-radius: 10px;
+  background: light-dark(transparent, #e3f4f8);
+}
+:root[data-theme="jx"] .jx-brand-label {
+  font-family: var(--jx-font);
+  font-weight: 780;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+:root[data-theme="jx"] .footer .jx-brand-lockup {
+  color: #f4f9fd;
+}
+:root[data-theme="jx"] .footer .jx-brand-mark {
+  background: #e3f4f8;
+}
+:root[data-theme="jx"] .jx-admin-brand a:has(.jx-brand-lockup)::before {
+  content: none;
+}
+:root[data-theme="jx"] .jx-admin-brand .jx-brand-lockup {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--jx-ink);
+}
+:root[data-theme="jx"] .jx-admin-brand .jx-brand-label {
+  padding: 0;
+  border: 0;
+  color: var(--jx-ink);
+}
+:root[data-theme="jx"] .jx-admin-brand .jx-brand-mark {
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 8px;
+}
+:root[data-theme="jx"] .jx-join-brand .jx-brand-mark {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .nav .jx-brand-lockup {
+    gap: 5px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-mark {
+    width: 30px;
+    height: 30px;
+    padding: 2px;
+    border-radius: 7px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  :root[data-theme="jx"] .nav .jx-brand-mark {
+    width: 26px;
+    height: 26px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    font-size: 12px;
+  }
+  :root[data-theme="jx"] .nav .jx-appearance select {
+    max-width: 69px;
+  }
+}
+:root[data-theme="jx"] .footer .brand:has(.jx-brand-lockup) {
+  display:flex; align-items:center; width:auto; height:auto; margin-bottom:12px;
+}

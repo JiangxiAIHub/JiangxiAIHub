@@ -15,6 +15,7 @@ import { PublicNavigation, PublicFooter } from "./public-pages/Chrome";
 import { publicBodyClass } from "./public-pages/metadata";
 import { safeHref } from "./public-pages/safe-attributes";
 import CommunityShell from "./onboarding/Shell";
+import { BrandIdentity } from "./components/BrandIdentity";
 import {
   AppearanceProvider,
   AppearanceSelect,
@@ -112,12 +113,7 @@ export default function App() {
       <>
         <header className="jx-signin-masthead">
           <a href="/" aria-label="江西 AI 圈首页">
-            <img
-              src="/img/jiangxi-ai-logo-official.webp"
-              width="120"
-              height="44"
-              alt="江西 AI 圈"
-            />
+            <BrandIdentity />
           </a>
           <div className="jx-signin-controls">
             <AppearanceSelect />

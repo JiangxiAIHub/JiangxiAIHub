@@ -4,6 +4,7 @@ import { Link, useLoaderData, useNavigate } from "@remix-run/react";
 import { requestAPI } from "../lib/api.server.js";
 import { api } from "../onboarding/model.mjs";
 import { AppearanceSelect } from "../components/Appearance";
+import { BrandIdentity } from "../components/BrandIdentity";
 import Members from "../admin/Members.jsx";
 import ContentConsole from "../admin/ContentConsole.jsx";
 import "../admin/admin.css";
@@ -113,7 +114,9 @@ export default function Admin() {
     <div className="jx-admin">
       <header className="jx-admin-top">
         <div className="jx-admin-brand">
-          <a href="/">江西 AI 圈</a>
+          <a href="/">
+            <BrandIdentity />
+          </a>
           <span>管理后台</span>
         </div>
         <div>

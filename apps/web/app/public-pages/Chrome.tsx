@@ -2,6 +2,7 @@ import { Link, NavLink, useLocation } from "@remix-run/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem, PublicContent } from "./content-model";
 import { AppearanceSelect } from "../components/Appearance";
+import { BrandIdentity } from "../components/BrandIdentity";
 import { SectionContent } from "./RenderContent";
 import { safeAttributes, safeHref } from "./safe-attributes";
 
@@ -101,7 +102,7 @@ export function PublicNavigation({
       >
         <div className="container nav-inner">
           <Link to="/" className="brand" onClick={close}>
-            <img {...safeAttributes(nav.brand)} className="brand-logo" />
+            <BrandIdentity attributes={safeAttributes(nav.brand)} />
           </Link>
           <div
             className={`nav-links${expanded ? " show" : ""}`}

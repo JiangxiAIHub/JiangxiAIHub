@@ -14,6 +14,7 @@ import {
   safeReturn,
   validateStep,
 } from "./model.mjs";
+import { BrandMark } from "../components/BrandIdentity";
 import "./community.css";
 import "./avatar.css";
 
@@ -479,12 +480,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
         <section className="jx-form-side">
           <div className="jx-topline">
             <span className="jx-join-brand">
-              <img
-                src="/img/jiangxi-ai-icon-official.png"
-                alt=""
-                width="32"
-                height="32"
-              />
+              <BrandMark />
               江西 AI 圈 <span>／ 入会资料</span>
             </span>
             {onClose ? (

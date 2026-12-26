@@ -95,6 +95,23 @@ export async function publicPages(context, origin) {
     /不存在|未找到/
   );
   await page.goto(origin + "/");
+  const wordmark = page.locator("#nav .jx-brand-lockup");
+  await expect(wordmark.locator(".jx-brand-label")).toHaveText("江西 AI 圈");
+  const mark = wordmark.locator("img");
+  await expect(mark).toHaveAttribute("src", "/brand/community-mark.webp");
+  await expect
+    .poll(() => mark.evaluate((img) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  for (const width of [320, 390, 1101, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1
+      ),
+      "Brand/navigation viewport " + width
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   const gallery = page.locator("#gallery"),
     photos = gallery.locator(".g-item:visible");
   await expect(photos).toHaveCount(9);
