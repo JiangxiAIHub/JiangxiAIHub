@@ -34,7 +34,8 @@ workspace keeps its original lockfile. From repo root:
 npm ci
 npm ci --prefix cloudflare
 npm run build:cloudflare
-npm run test:cloudflare
+npx --no-install playwright install --with-deps chromium
+CLOUDFLARE_BROWSER=1 npm run test:cloudflare
 npm test
 python3 tests/e2e/source-coverage.py
 node tests/e2e/vercel-adapter.mjs
@@ -57,7 +58,12 @@ SQLite behind a local test service, and synthetic email/OIDC/media providers.
 It exercises legacy URL behavior, media proxy and 304, body limits, Secure
 HttpOnly sessions, gate-disabled email login, role authorization, chunked
 explicit seed import preview, and cold/parallel request lifecycle; it verifies
-no automatic DDL. It never connects to Neon or D1V. Actual managed Neon
+no automatic DDL. An opt-in Chromium run (required in GitHub CI) verifies
+actual hydration and interactive theme/navigation on both the legacy and
+community content snapshots in light and dark mode. The login route obtains
+provider availability on the server; an unverified OAuth callback never
+renders an enabled D1V link, even before client JavaScript runs. It never
+connects to Neon or D1V. Actual managed Neon
 connectivity and production CPU/time limits require authorized live smoke
 verification. The existing full browser suite remains available via
 `npm run test:e2e:browser`.

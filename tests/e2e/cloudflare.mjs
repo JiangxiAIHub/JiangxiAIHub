@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { execFileSync } from "node:child_process";
+import { chromium } from "playwright";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
 import { randomUUID, createHash } from "node:crypto";
 import { tmpdir } from "node:os";
@@ -139,7 +141,12 @@ try {
   assert.equal((await req("/api/health")).status,200);
   assert.deepEqual(await (await req("/api/auth/options")).json(),{d1v:false,email:true});
   assert.notEqual((await req("/api/auth/d1v/start")).status,303);
-  assert.equal((await req("/login")).status,200);
+  const disabledLogin=await req("/login");
+  assert.equal(disabledLogin.status,200);
+  const disabledHTML=await disabledLogin.text();
+  assert.doesNotMatch(disabledHTML,/href="\/api\/auth\/d1v\/start/);
+  assert.match(disabledHTML,/id="jx-email"/);
+  assert.match(disabledLogin.headers.get("cache-control"),/no-store/);
   const homepage=await req("/");
   assert.equal(homepage.status,200);assert.match(homepage.headers.get("cache-control"),/no-store/);
   const html=await homepage.text();
@@ -193,9 +200,74 @@ try {
   assert.equal(oversized.status,413);
   console.log("PASS workerd: exact production module fail-closed + static; 17 SSR routes and legacy aliases; actual Worker API auth, cookies, protected admin, media proxy/304, chunked seed preview, body bounds");
 
+  // Real browser hydration, not just HTML/SSR assertions, on both the
+  // current seed and the frozen legacy data shape that a new Worker may find
+  // in an existing database. No production records are used in this test.
+  if (process.env.CLOUDFLARE_BROWSER === "1") {
+    const old = JSON.parse(execFileSync("git", ["show",
+      "ba59c4537b68add28c5e4b3f2558199cc1125578:apps/api/content/public-pages.json"],
+      {cwd:root}));
+    const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
+    try {
+      let tested=0;
+      for (const [name, data] of [["legacy",old],["community",manifest]]) {
+        await importContent({db,manifest:data,assets,mediaMap,replace:true});
+        for (const colorScheme of ["light","dark"]) {
+          const ctx=await browser.newContext({colorScheme, viewport:{width:390,height:844}});
+          try {
+            await ctx.route("**/*",async route=>{
+              const request=route.request(), u=new URL(request.url());
+              if(u.origin!==origin)return route.abort("blockedbyclient");
+              const r=await worker.dispatchFetch(request.url(),{
+                method:request.method(),headers:request.headers(),
+                ...(request.postDataBuffer()?{body:request.postDataBuffer()}:{}),
+                redirect:"manual",
+              });
+              await route.fulfill({status:r.status,headers:Object.fromEntries(r.headers),body:Buffer.from(await r.arrayBuffer())});
+            });
+            for(const path of ["/","/about","/events","/opc","/login"]){
+              const page=await ctx.newPage(),errors=[];
+              page.on("pageerror",e=>errors.push(e.message));
+              page.on("console",m=>{
+                if(["error","warning"].includes(m.type())&&
+                  /hydration|hydrate|error #(?:418|423|425)|validateDOMNesting/i.test(m.text()))
+                  errors.push(m.text());
+              });
+              await page.goto(origin+path,{waitUntil:"networkidle"});
+              // This control starts disabled on SSR, then useEffect enables
+              // it on a genuinely hydrated client. A static HTML page cannot pass.
+              await page.waitForFunction(()=>document.querySelector(".jx-appearance select")?.disabled===false);
+              const appearance=page.locator(".jx-appearance select");
+              await appearance.selectOption(colorScheme);
+              assert.equal(await page.locator("html").getAttribute("data-appearance"),colorScheme);
+              if(path==="/"){
+                const nav=page.locator(".nav-toggle");
+                await nav.click();
+                assert.equal(await nav.getAttribute("aria-expanded"),"true");
+                await page.keyboard.press("Escape");
+                assert.equal(await nav.getAttribute("aria-expanded"),"false");
+              }
+              if(path==="/login"){
+                assert.equal(await page.locator('a[href^="/api/auth/d1v/start"]').count(),0);
+                assert.ok(await page.locator("#jx-email").isVisible());
+              }
+              assert.deepEqual(errors,[],name+" "+colorScheme+" "+path+" client render");
+              await page.close();tested++;
+            }
+          } finally { await ctx.close(); }
+        }
+      }
+      assert.equal(tested,20);
+      console.log("PASS browser: 20 clean, interactive Worker hydration checks (legacy/current, light/dark); unavailable D1V link absent before and after hydration.");
+    } finally {await browser.close();}
+  }
+
   // Cold isolate, provider registration explicitly verified only in the test.
   await worker.dispose();worker=new Miniflare(options({D1V_OAUTH_CALLBACK_VERIFIED:"1"}));
   const auth=await req("/api/auth/options");assert.deepEqual(await auth.json(),{d1v:true,email:true});
+  const enabledLogin=await req("/login");
+  assert.equal(enabledLogin.status,200);
+  assert.match(await enabledLogin.text(),/href="\/api\/auth\/d1v\/start\?returnTo=/);
   const start=await req("/api/auth/d1v/start?returnTo=%2Fevents",{redirect:"manual"});
   assert.equal(start.status,303);
   const flow=start.headers.getSetCookie().find(c=>c.startsWith("__Host-jx_flow=")).split(";")[0];

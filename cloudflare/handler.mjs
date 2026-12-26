@@ -12,7 +12,7 @@ const SEED_SOURCE = () => ({
 });
 
 const PRIVATE_HEADERS = {
-  "Cache-Control": "private, no-store",
+  "Cache-Control": "private, no-store, no-transform",
   Vary: "Cookie",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
