@@ -166,12 +166,16 @@ function SessionLinks({ user, profile, onOnboard }) {
 }
 
 export function CommunityShell({ session }) {
-  const user = session?.user,
-    profile = session?.profile;
+  const user = session?.user;
+  let profile = session?.profile;
   const isAdmin = user?.admin === true;
   // Members must finish onboarding before using the community. Administrators
   // operate the site: their own profile is optional and never blocks a page.
   const [adminOnboard, setAdminOnboard] = useState(false);
+  // The dialog saves drafts as it goes; reopening it must start from the
+  // latest saved revision, not the one rendered with the page.
+  const [saved, setSaved] = useState(null);
+  if (saved && saved.userId === user?.id) profile = saved.profile;
   const pending = !!(user && profile && !profile.completed);
   return (
     <>
@@ -190,7 +194,14 @@ export function CommunityShell({ session }) {
           userId={user.id}
           profile={profile}
           isAdmin={isAdmin}
-          onClose={isAdmin ? () => setAdminOnboard(false) : undefined}
+          onClose={
+            isAdmin
+              ? (latest) => {
+                  if (latest) setSaved({ userId: user.id, profile: latest });
+                  setAdminOnboard(false);
+                }
+              : undefined
+          }
         />
       )}
     </>
@@ -212,7 +223,8 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
       ...clean(fromProfile(profile)),
       contactType: profile.contactType || "",
     }),
-    revision = useRef(profile.revision ?? 0);
+    revision = useRef(profile.revision ?? 0),
+    lastSaved = useRef(null);
   const alive = useRef(false),
     queue = useRef(Promise.resolve()),
     timer = useRef(null),
@@ -313,6 +325,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
       }
       server.current = clean(fromProfile(data.profile));
       revision.current = data.profile.revision;
+      lastSaved.current = data.profile;
       if (
         !Object.keys(changedFields(server.current, clean(current.current)))
           .length
@@ -386,7 +399,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
     try {
       if (kind !== "logout-now") await flush(kind === "advance" && step === 2);
       if (kind === "close" && onClose) {
-        if (alive.current) onClose();
+        if (alive.current) onClose(lastSaved.current);
         return;
       }
       if (kind === "admin" && isAdmin) {
