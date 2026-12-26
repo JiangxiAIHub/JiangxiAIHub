@@ -2,7 +2,14 @@
 
 ## 权限边界
 
-仅服务端验证会话后，以认证数据库中已验证的邮箱和部署变量 `ADMIN_EMAILS` 的精确、不区分大小写的逗号分隔名单比较。默认无人是管理员；不提交实际管理员邮箱或凭据。修改名单需由部署负责人配置。客户端的角色、邮箱、用户 ID、个人昵称或隐藏 UI 都不赋予权限。普通成员访问任何 `/api/admin/*` 返回 403；匿名返回 401。所有管理员响应禁缓存，审计只保存内部操作者 ID、操作目标、版本和变更统计，不记录正文、联系方式、验证码、密钥。
+仅服务端验证会话后，读取该会话账户在数据库 `auth_users.role` 中的角色；只有 `role='admin'` 且拥有已验证邮箱的账户是管理员。默认无人是管理员，部署变量不授予权限。客户端的角色、邮箱、用户 ID、个人昵称或隐藏 UI 都不赋予权限。普通成员访问任何 `/api/admin/*` 返回 403；匿名返回 401。所有管理员响应禁缓存，审计只保存内部操作者 ID、操作目标、版本和变更统计，不记录正文、联系方式、验证码、密钥。
+
+## 管理员角色
+
+- GET `/api/admin/admins` 列出管理员（ID、邮箱、昵称）。
+- POST `/api/admin/admins` 发送 `{email, confirm:true}`，把已登录过的现有账户设为管理员；不存在的邮箱返回 404 `user_not_found`，后台不会创建账户。
+- PATCH `/api/admin/admins/:id` 发送 `{role:"member"|"admin", confirm:true}`。移除最后一位管理员返回 409 `last_admin`；无已验证邮箱的账户不能成为管理员（409 `verified_email_required`）。
+- 变更写入审计 `admin_grant` / `admin_revoke`。第一位管理员用 `node scripts/admin-role.mjs grant <email> --allow-remote-db` 指定。
 
 ## 内容后台
 

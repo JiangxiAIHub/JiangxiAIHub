@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { api, ROLES } from "../onboarding/model.mjs";
+import AdminRoles from "./AdminRoles.jsx";
 
 const statusNames = {
   incomplete: "未完成",
@@ -26,8 +27,8 @@ function failure(e) {
   return e.status === 409
     ? "审核状态已变更。重新载入最新资料后再试。"
     : e.status === 422
-    ? "服务器未接受此审核操作，请检查资料状态。"
-    : "暂时无法读取或保存，稍后重试。";
+      ? "服务器未接受此审核操作，请检查资料状态。"
+      : "暂时无法读取或保存，稍后重试。";
 }
 function forbidden(e) {
   return (
@@ -550,6 +551,7 @@ export default function Members({ ownerId }) {
           )}
         </div>
       )}
+      <AdminRoles ownerId={ownerId} />
     </section>
   );
 }

@@ -20,6 +20,7 @@ import { getPublicPage } from "./lib/content.server";
 export const links = () => [
   { rel: "stylesheet", href: "/styles.css" },
   { rel: "stylesheet", href: "/public-interactions.css" },
+  { rel: "stylesheet", href: "/theme.css" },
 ];
 const isControlPath = (path) => path === "/admin" || path.startsWith("/admin/");
 const minimalLayout = (path) => isControlPath(path) || path === "/login";
@@ -70,7 +71,7 @@ export function Layout({ children }) {
   const sourceIcon = useRouteLoaderData("root")?.chrome?.nav?.favicon;
   const icon = safeHref(sourceIcon, true) ? sourceIcon : "/favicon.svg";
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-theme="jx">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />

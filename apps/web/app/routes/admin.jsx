@@ -15,6 +15,32 @@ const tabs = [
   ["migration", "数据导入", "初始化与迁移"],
 ];
 const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
+const icons = {
+  members:
+    "M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3 3 0 0 1 0 5.8",
+  content: "M4 5h16M4 10h16M4 15h10M4 20h7",
+  config:
+    "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 2",
+  media:
+    "M4 5h16v14H4zM4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 18M15.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3",
+  migration: "M12 3v12M7 10l5 5 5-5M5 21h14",
+};
+function TabIcon({ id }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={icons[id]} />
+    </svg>
+  );
+}
 
 export const meta = () => [
   { title: "管理后台 · 江西 AI 圈" },
@@ -90,7 +116,9 @@ export default function Admin() {
           <span>管理后台</span>
         </div>
         <div>
-          <span className="jx-admin-ident">已验证管理员</span>
+          <span className="jx-admin-ident">
+            已验证管理员{user.displayName ? " · " + user.displayName : ""}
+          </span>
           <a href="/">社区首页</a>
           <button
             type="button"
@@ -118,6 +146,7 @@ export default function Admin() {
                 preventScrollReset
                 aria-current={tab === id ? "page" : undefined}
               >
+                <TabIcon id={id} />
                 <span>{label}</span>
                 <small>{desc}</small>
               </Link>

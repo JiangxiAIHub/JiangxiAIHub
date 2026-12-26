@@ -665,8 +665,8 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
           kind === "gallery-photo"
             ? "caption"
             : kind === "news-record"
-            ? "summary"
-            : "title";
+              ? "summary"
+              : "title";
         assert.equal(
           after[field],
           m.marker,

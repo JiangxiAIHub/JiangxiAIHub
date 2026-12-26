@@ -134,8 +134,8 @@ function SessionLinks({ user, profile, onOnboard }) {
                 ? "管理员"
                 : "管理员 · 入会资料待完善"
               : profile?.completed
-              ? "社区成员"
-              : "入会资料待完善"}
+                ? "社区成员"
+                : "入会资料待完善"}
           </small>
         </div>
         {user.admin === true && <a href="/admin">管理后台</a>}
