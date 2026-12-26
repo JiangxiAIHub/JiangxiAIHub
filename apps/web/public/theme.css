@@ -1,6 +1,6 @@
 /*
  * 江西 AI 圈 · 2027 visual system.
- * Loaded after the legacy styles.css. Every rule is scoped under
+ * Loaded after the base styles.css. Every rule is scoped under
  * :root[data-theme="jx"] so it wins over the legacy "Swiss" layer without
  * touching layout markup, routes or content.
  */

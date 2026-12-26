@@ -1,10 +1,31 @@
 // Local synthetic verification of the production web-standard adapter. This
 // deliberately does not read shell/database credentials or deploy anything.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { makeHandler } from "../../api/index.mjs";
 import { openDatabase } from "../../apps/api/src/db.mjs";
 import { provider, fixtureEnv } from "./provider.mjs";
 import { setRoleByEmail } from "../../apps/api/src/auth/roles.mjs";
+
+// Vercel serves build/client before SSR; verify the retired static source is
+// absent from that deployment artifact and the moved stylesheet is intact.
+const web = new URL("../../apps/web/", import.meta.url);
+for (const file of ["styles.css", "robots.txt", "sitemap.xml", "favicon.svg",
+  "favicon.png", "brand/community-mark.webp", "img/gallery-02-nc1.webp"]) {
+  assert.deepEqual(
+    await readFile(new URL("build/client/" + file, web)),
+    await readFile(new URL("public/" + file, web)),
+    "Vercel output keeps the live asset bytes: " + file
+  );
+}
+for (const file of ["index.html", "events.html", "events/ganzhou-ai-launch.html",
+  "main.js", "events-data.js"]) {
+  await assert.rejects(
+    () => readFile(new URL("build/client/" + file, web)),
+    { code: "ENOENT" }
+  );
+}
+console.log("PASS Vercel static output: current CSS, crawler files, logos and media retained; retired HTML/JS not published");
 
 const db = await openDatabase({ DATABASE_PATH: ":memory:" });
 const origin = "https://jx-qa-no-network-dev.d0v.xyz";

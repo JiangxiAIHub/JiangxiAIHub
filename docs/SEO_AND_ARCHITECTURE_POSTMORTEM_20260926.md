@@ -1,5 +1,7 @@
 # 《智能实战笔记》全站 SEO 优化、域名规范化与架构合规重构深度复盘
 
+> **历史归档（2026-09-26）**：本文记录旧静态站当时的架构与合规情况，不是当前部署手册。旧脚本与静态页面已从当前工作树移除；历史 Git 对象保留。新版运行与发布请见 [REMIX-OPERATIONS.md](REMIX-OPERATIONS.md)。本轮仓库清理不代表线上域名、备案或旧主机已完成切换。
+
 > **项目名称**：智能实战笔记（原江西 AI 圈）  
 > **生产域名**：`https://jiangxiai.top/`  
 > **主机环境**：国内云服务器 / Nginx  
@@ -275,7 +277,7 @@ $$\text{SEO Title} = \text{[核心内容]} + \text{ ｜ 莫西 · 智能实战�
 
 ### 3.10 Nginx 安全响应头加固与 30 天静态强缓存落地
 
-开发了配套的自动化加固脚本 [`enhance-nginx-security.sh`](../deploy/enhance-nginx-security.sh)，为线上 Nginx 注入现代 Web 性能与防护标准：
+开发了配套的自动化加固脚本 [`enhance-nginx-security.sh`](https://github.com/JiangxiAIHub/JiangxiAIHub/blob/ba59c4537b68add28c5e4b3f2558199cc1125578/deploy/enhance-nginx-security.sh)，为线上 Nginx 注入现代 Web 性能与防护标准：
 1. **隐藏服务器精确版本**：启用 `server_tokens off;`，隐藏 Nginx 版本及操作系统指纹，抵御 CVE 针对性扫描；
 2. **注入三项企业级安全头**：
    - `X-Frame-Options: SAMEORIGIN`（抵御 Clickjacking 点击劫持）；
@@ -468,7 +470,7 @@ mv /www/wwwroot/jiangxiai.top /www/wwwroot/jiangxiai.top.bad && mv /www/wwwroot/
 | **Web 生产根目录** | `/www/wwwroot/jiangxiai.top/` | 属主必须保持 `www-data:www-data` |
 | **Nginx 配置文件** | `/etc/nginx/conf.d/jiangxiai.top.conf` | 已固化 301 跳转与独立 server 块，严禁被老脚本覆盖 |
 | **SSL 证书路径** | `/etc/nginx/ssl/jiangxiai.top/www.jiangxiai.top.pem`<br>`/etc/nginx/ssl/jiangxiai.top/www.jiangxiai.top.key` | DigiCert DV SAN（同时覆盖 `jiangxiai.top` 和 `www.jiangxiai.top`） |
-| **发布脚本** | 本地 [`deploy/deploy.sh`](../deploy/deploy.sh) | 合规自检 ➔ 打包 ➔ 解压到 .new ➔ 旧版留 .old 回滚 ➔ 换上新版 ➔ 推百度 ➔ 状态检查；绝不改 Nginx 配置 |
+| **发布脚本** | 本地 [`deploy/deploy.sh`](https://github.com/JiangxiAIHub/JiangxiAIHub/blob/ba59c4537b68add28c5e4b3f2558199cc1125578/deploy/deploy.sh) | 合规自检 ➔ 打包 ➔ 解压到 .new ➔ 旧版留 .old 回滚 ➔ 换上新版 ➔ 推百度 ➔ 状态检查；绝不改 Nginx 配置 |
 | **百度主动推送脚本** | `/root/push-baidu.sh` | 基于 `sitemap.xml` 动态提取，Token 只保存在服务器上，不写入仓库 |
 | **推送日志文件** | `/var/log/push-baidu.log` | 由 Crontab（每天凌晨 04:30）自动追加记录 |
 | **真实历史更新日志** | 本地 `changelog-original.html`<br>本地 `archive/changelog-original-backup.html` | 完整归档 469 行原始创业痕迹，切勿公开发布到 Web 根目录 |
@@ -476,7 +478,7 @@ mv /www/wwwroot/jiangxiai.top /www/wwwroot/jiangxiai.top.bad && mv /www/wwwroot/
 | **标准爬虫协议** | `site-release/robots.txt` ➔ `/www/wwwroot/jiangxiai.top/robots.txt` | 允许全网蜘蛛抓取，阻断敏感文件，链接 Sitemap |
 | **自定义 404 引导页** | `site-release/404.html` ➔ `/www/wwwroot/jiangxiai.top/404.html` | 品牌化错误引导页，承接并导流死链误入流量 |
 | **发布包与哈希** | 本地 `site.tar.gz`<br>本地 `site.tar.gz.sha256` | 纯净无前缀压缩包，已剔除敏感运维脚本与遗留违规卡片 |
-| **Nginx 安全增强脚本** | 本地 [`enhance-nginx-security.sh`](../deploy/enhance-nginx-security.sh) | 用于自动化配置 `server_tokens off`、安全防护头与 30 天静态强缓存 |
+| **Nginx 安全增强脚本** | 本地 [`enhance-nginx-security.sh`](https://github.com/JiangxiAIHub/JiangxiAIHub/blob/ba59c4537b68add28c5e4b3f2558199cc1125578/deploy/enhance-nginx-security.sh) | 用于自动化配置 `server_tokens off`、安全防护头与 30 天静态强缓存 |
 
 
 
