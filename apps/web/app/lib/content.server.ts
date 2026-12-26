@@ -1,3 +1,4 @@
+import type { AppLoadContext } from "@remix-run/node";
 import type { PublicContent } from "../public-pages/content-model";
 import { requestAPI } from "./api.server";
 
@@ -12,21 +13,26 @@ const ttl = Number.isFinite(seconds)
 
 export async function getPublicPage(
   slug: string,
-  options: Options & { optional: true }
+  options: Options & { optional: true },
+  context?: AppLoadContext
 ): Promise<PublicContent | null>;
 export async function getPublicPage(
   slug: string,
-  options?: Options
+  options?: Options,
+  context?: AppLoadContext
 ): Promise<PublicContent>;
 export async function getPublicPage(
   slug: string,
-  { optional = false }: Options = {}
+  { optional = false }: Options = {},
+  context?: AppLoadContext
 ) {
   if (!/^[a-z0-9][a-z0-9-]{0,127}(?:\/[a-z0-9][a-z0-9-]{0,127})?$/.test(slug)) {
     if (optional) return null;
     throw new Response("找不到内容", { status: 404 });
   }
-  const hit = cache.get(slug);
+  // Do not share Worker content across request contexts or origins.
+  const inWorker = typeof context?.internalAPI === "function";
+  const hit = inWorker ? undefined : cache.get(slug);
   if (hit && hit.expires > Date.now()) return hit.page;
   try {
     const response = await requestAPI(
@@ -35,7 +41,8 @@ export async function getPublicPage(
         headers: { Accept: "application/json" },
         redirect: "error",
         signal: AbortSignal.timeout(5000),
-      }
+      },
+      context
     );
     if (response.status === 404 && optional) return null;
     if (!response.ok) throw new Error("Content unavailable");
@@ -66,7 +73,7 @@ export async function getPublicPage(
       ...page,
       description: page.description ?? "",
     } as PublicContent;
-    if (ttl > 0) {
+    if (!inWorker && ttl > 0) {
       // The slug allowlist for public content is normally ~16 records.
       if (cache.size >= 64) cache.delete(cache.keys().next().value!);
       cache.set(slug, { page: normalized, expires: Date.now() + ttl });
@@ -75,7 +82,7 @@ export async function getPublicPage(
   } catch {
     // A missing seeded page or database/service failure must never look like a
     // successful static page or silently substitute a stale content snapshot.
-    cache.delete(slug);
+    if (!inWorker) cache.delete(slug);
     throw new Response("社区内容暂时无法加载，请稍后再试。", { status: 503 });
   }
 }

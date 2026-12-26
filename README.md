@@ -56,7 +56,7 @@ npm run test:e2e:browser
 
 测试使用本地临时数据库和合成认证夹具，不会发送真实邮件或修改线上数据。历史迁移验收需要完整 Git 历史。旧 `.html` 页面链接仍由 Remix 兼容重定向；旧静态站文件不再是可部署入口。
 
-- [运行与部署](docs/REMIX-OPERATIONS.md) · [d1v 开发环境部署](docs/D1V-PREVIEW.md)
+- [运行与部署](docs/REMIX-OPERATIONS.md) · [d1v 开发环境部署](docs/D1V-PREVIEW.md) · [Cloudflare Workers 部署](docs/CLOUDFLARE-DEPLOYMENT.md)
 - [页面迁移与历史来源](docs/PAGE-PARITY.md) · [社区版内容迁移](docs/COMMUNITY-UPGRADE.md)
 - [登录](docs/auth.md) · [会员资料](docs/profile.md) · [管理员 API](docs/admin-api.md)
 - [媒体迁移](docs/d1v-storage-migration.md) · [视觉与交互](docs/UX-POLISH.md)

@@ -1,6 +1,5 @@
 import { applyCommunityUpgrade, upgradeId } from "../content/community-upgrade.mjs";
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readFile, lstat } from "node:fs/promises";
 import {
@@ -336,7 +335,7 @@ export async function publish(
   }
   return loadEditor(tx);
 }
-export async function seedInput({ before, body, env, rootDir }) {
+export async function seedInput({ before, body, env, rootDir, seedSource }) {
   if (body.mediaMap !== undefined || body.assets !== undefined)
     fail(422, "unverified_media_mapping");
   if (body.mode === upgradeId) {
@@ -362,13 +361,19 @@ export async function seedInput({ before, body, env, rootDir }) {
   }
   let manifest, inventory;
   try {
-    manifest = JSON.parse(
-      await readFile(
-        join(rootDir, "apps/api/content/public-pages.json"),
-        "utf8"
-      )
-    );
-    inventory = await collectAssets({ rootDir });
+    if (seedSource) {
+      const source = await seedSource();
+      manifest = source.manifest;
+      inventory = source.assets;
+    } else {
+      manifest = JSON.parse(
+        await readFile(
+          join(rootDir, "apps/api/content/public-pages.json"),
+          "utf8"
+        )
+      );
+      inventory = await collectAssets({ rootDir });
+    }
   } catch {
     fail(503, "seed_unavailable");
   }
@@ -389,6 +394,7 @@ export async function seedInput({ before, body, env, rootDir }) {
           throw Error("map too large");
         map = JSON.parse(injected);
       } else {
+        if (seedSource) throw Error("Worker needs server-side verified media map");
         const file =
           env.D1V_MEDIA_MAP || join(rootDir, ".data/d1v-assets.json");
         const stat = await lstat(file);

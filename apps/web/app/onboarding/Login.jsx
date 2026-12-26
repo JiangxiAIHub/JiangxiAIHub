@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "@remix-run/react";
+import { useLoaderData, useSearchParams } from "@remix-run/react";
 import { api, safeReturn } from "./model.mjs";
 import "./community.css";
 import "./flow-motion.css";
@@ -24,19 +24,12 @@ export default function Login() {
     [invalid, setInvalid] = useState(null),
     [message, setMessage] = useState(""),
     [notice, setNotice] = useState(""),
-    [options, setOptions] = useState(null),
     [cooldown, setCooldown] = useState(0);
+  const { options } = useLoaderData();
   const busy = pending !== null;
   const lock = useRef(false),
     codeInput = useRef(null),
     emailInput = useRef(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    api("/api/auth/options", { signal: controller.signal })
-      .then(setOptions)
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
   useEffect(() => {
     if (stage === "verify") codeInput.current?.focus();
   }, [stage]);
@@ -111,7 +104,7 @@ export default function Login() {
             {warning}
           </p>
         )}
-        {options?.d1v === false ? (
+        {options?.d1v !== true ? (
           <p className="jx-offline">D1V 登录暂不可用</p>
         ) : (
           <a
@@ -124,9 +117,9 @@ export default function Login() {
           </a>
         )}
         <div className="jx-divider">
-          <span>或使用邮箱验证码</span>
+          <span>{options?.d1v === true ? "或使用邮箱验证码" : "使用邮箱验证码"}</span>
         </div>
-        {options?.email === false ? (
+        {options?.email !== true ? (
           <p className="jx-offline">邮箱验证服务暂不可用。</p>
         ) : (
           <form

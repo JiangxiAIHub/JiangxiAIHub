@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import migration from "../../content/migrations/community-hub-v2.json" with { type: "json" };
 
 // This is a fixed, reviewed patch, never supplied by a client. It stores only
 // old digests, not a second copy of the old site or a new source of truth.
-const migration = JSON.parse(readFileSync(new URL("../../content/migrations/community-hub-v2.json", import.meta.url), "utf8"));
 export const upgradeId = migration.id;
 const missing = Symbol("absent");
 const canonical = value => Array.isArray(value) ? "[" + value.map(canonical).join(",") + "]"

@@ -57,6 +57,7 @@ export async function createAuth({
   env,
   fetchImpl = fetch,
   clock = () => Math.floor(Date.now() / 1000),
+  initializeSchema = true,
 }) {
   const configured =
     env.PUBLIC_ORIGIN ||
@@ -93,7 +94,7 @@ export async function createAuth({
     );
     return response;
   }
-  const store = authStore(db);
+  const store = authStore(db, { initializeSchema });
   await store.ready;
   const email = emailAuth({ env, store, fetchImpl }),
     oidc = d1vAuth({ env, store, fetchImpl, publicOrigin });
@@ -114,6 +115,10 @@ export async function createAuth({
       return fail("method_not_allowed", 405, { Allow: routes[path] });
     if (req.method === "POST" && req.headers.get("Origin") !== publicOrigin)
       return fail("wrong_origin", 403);
+    // Provider availability is a pure read; SSR login and health checks must
+    // not prune or otherwise mutate the shared database.
+    if (path.endsWith("/options"))
+      return json({ d1v: oidc.enabled, email: email.enabled });
     const now = clock();
     if (now >= nextPrune) {
       nextPrune = now + 300;
@@ -121,8 +126,6 @@ export async function createAuth({
     }
     const session = getCookie(req, sessionName),
       flow = getCookie(req, flowName);
-    if (path.endsWith("/options"))
-      return json({ d1v: oidc.enabled, email: email.enabled });
     if (path.endsWith("/logout")) {
       await store.revoke(db, session);
       if (flow)

@@ -1,0 +1,17 @@
+{
+  "name": "jiangxiai-hub-cloudflare",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0 <25" },
+  "scripts": {
+    "build": "cf build",
+    "deploy": "cf deploy --prebuilt --no-provision"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "2.2.3",
+    "cf": "1.4.0",
+    "esbuild": "0.28.2",
+    "miniflare": "5.20261217.1",
+    "vite": "8.4.6"
+  }
+}
