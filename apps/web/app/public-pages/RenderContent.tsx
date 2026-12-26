@@ -2,6 +2,8 @@ import { createElement, Fragment, type ReactNode } from "react";
 import { Link } from "@remix-run/react";
 import { Gallery } from "./Gallery";
 import { NewsList } from "./NewsList";
+import { Icon } from "../components/Icon";
+import { chooseIcon, type IconAncestor } from "./icon-rules";
 import type {
   GalleryPhoto,
   NewsRecord,
@@ -21,11 +23,29 @@ function entriesByKind<T>(section: Section, kind: string): T[] {
   return section.entries.filter((e) => e.kind === kind) as unknown as T[];
 }
 
+function textOf(
+  node: RichNode | undefined,
+  section: Section,
+  depth = 0
+): string {
+  if (depth > 40 || node == null) return "";
+  if (typeof node === "string") return node;
+  if (node.ref)
+    return textOf(
+      section.entries.find((e) => e.key === node.ref)?.node,
+      section,
+      depth + 1
+    );
+  return (Array.isArray(node.children) ? node.children : [])
+    .map((child) => textOf(child, section, depth + 1))
+    .join("");
+}
 function render(
   node: RichNode | undefined,
   section: Section,
   branch: string[] = [],
-  depth = 0
+  depth = 0,
+  anc: IconAncestor[] = []
 ): ReactNode {
   if (depth > 80) return null;
   if (typeof node === "string" || node == null) return node;
@@ -37,7 +57,8 @@ function render(
       section.entries.find((e) => e.key === key)?.node,
       section,
       [...branch, key],
-      depth + 1
+      depth + 1,
+      anc
     );
   }
   if (node.widget === "gallery")
@@ -51,11 +72,29 @@ function render(
   if (!node.tag || !tags.has(node.tag)) return null;
   const attrs = safeAttributes(node.attrs);
   if (node.tag === "button") attrs.type = "button";
-  const children = voidTags.has(node.tag)
+  const cls = new Set(
+    typeof attrs.className === "string" ? attrs.className.split(/\s+/) : []
+  );
+  const here = [...anc, { tag: node.tag, cls }];
+  const children: ReactNode[] = voidTags.has(node.tag)
     ? []
     : (Array.isArray(node.children) ? node.children : []).map((child, i) => (
-        <Fragment key={i}>{render(child, section, branch, depth + 1)}</Fragment>
+        <Fragment key={i}>
+          {render(child, section, branch, depth + 1, here)}
+        </Fragment>
       ));
+  // Decorative, aria-hidden icon chosen from structure and text already present.
+  const icon = voidTags.has(node.tag)
+    ? null
+    : chooseIcon(node.tag, cls, anc, () => textOf(node, section));
+  if (icon)
+    children.unshift(
+      <Icon
+        key="icon"
+        name={icon.name}
+        className={icon.tone === "accent" ? "jx-ico--accent" : undefined}
+      />
+    );
   if (node.tag === "a" && attrs.href?.startsWith("/")) {
     const { href, ...rest } = attrs;
     return (

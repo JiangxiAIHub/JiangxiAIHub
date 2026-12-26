@@ -117,7 +117,8 @@ try {
     "Real frontend cannot serve baked public page when database is empty"
   );
   assert.ok(!(await emptyHome.text()).includes("江西 AI 圈实践观察"));
-  const selection = process.argv[2] || "all";
+  // Default is the HTTP/API acceptance only; browser suites are opt-in.
+  const selection = process.argv[2] || "http";
   const bootstrap =
     selection === "all" || selection === "http" || selection === "admin"
       ? await adminBootstrap(base, mock)

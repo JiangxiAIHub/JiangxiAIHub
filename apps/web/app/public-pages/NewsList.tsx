@@ -1,6 +1,7 @@
 import { Link } from "@remix-run/react";
 import { useState } from "react";
 import { safeHref } from "./safe-attributes";
+import { Icon } from "../components/Icon";
 import type { NewsRecord } from "./content-model";
 
 const filters = [
@@ -48,12 +49,17 @@ export function NewsList({ news }: { news: NewsRecord[] }) {
                   className="news-date"
                   dateTime={n.date.replaceAll(".", "-")}
                 >
+                  <Icon name="calendar" />
                   {n.date}
                 </time>
                 <span className={`news-badge news-badge-${n.type}`}>
+                  <Icon name={n.type === "wechat" ? "pen" : "globe"} />
                   {n.type === "wechat" ? "实战笔记" : "外界见闻"}
                 </span>
-                <span className="news-source">{n.source}</span>
+                <span className="news-source">
+                  <Icon name="newspaper" />
+                  {n.source}
+                </span>
                 {n.featured && <span className="news-featured-tag">推荐</span>}
               </div>
               <h3 className="news-title">{n.title}</h3>

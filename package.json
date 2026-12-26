@@ -14,7 +14,8 @@
     "start:api": "npm start -w @jx/api",
     "start:web": "npm start -w @jx/web",
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "node tests/e2e/run.mjs",
+    "test:e2e": "node tests/e2e/run.mjs http",
+    "test:e2e:browser": "node tests/e2e/run.mjs all",
     "seed:content": "node scripts/seed-content.mjs"
   }
 }

@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { validateManifest } from "../apps/api/src/content/validate.mjs";
 import { openDatabase } from "../apps/api/src/db.mjs";
 import {
+  LOCAL_ONLY_ASSETS,
   createContent,
   collectAssets,
   importContent,
@@ -92,7 +93,8 @@ test("same-byte asset dedup is allowed, a URL/fileId cannot represent different 
   const db = await openDatabase({ DATABASE_PATH: ":memory:" });
   try {
     const mapped = new Map();
-    const remote = assets.map(({ path, sha256, size, mime }, i) => {
+    const mappable = assets.filter((a) => !LOCAL_ONLY_ASSETS.has(a.path));
+    const remote = mappable.map(({ path, sha256, size, mime }, i) => {
       if (!mapped.has(sha256))
         mapped.set(sha256, {
           fileId: "object-" + i,
@@ -103,7 +105,9 @@ test("same-byte asset dedup is allowed, a URL/fileId cannot represent different 
     const mediaMap = { version: 1, assets: remote };
     const first = await importContent({ db, manifest, assets, mediaMap });
     assert.equal(first.assets, 49);
-    assert.equal(mapped.size, 48);
+    assert.equal(mapped.size, new Set(mappable.map((a) => a.sha256)).size);
+    assert.equal(first.remoteAssets, 41);
+    assert.equal(first.localAssets, 8);
     assert.equal(first.changed, true);
     assert.equal(
       (await importContent({ db, manifest, assets, mediaMap })).changed,

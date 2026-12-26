@@ -57,17 +57,33 @@ export async function verifyAsset(input, fetchImpl) {
     fail(409, "replace_confirmation_required");
   const url = BASE + encodeURIComponent(fileId);
   try {
-    // Fixed trusted object host; no credentials and no attacker-controlled redirects.
-    const response = await fetchImpl(url, {
-      redirect: "error",
+    // Fixed trusted object host; no credentials. D1V answers public files
+    // with one redirect to a signed Cloudflare R2 URL: follow exactly that hop.
+    let response = await fetchImpl(url, {
+      redirect: "manual",
       credentials: "omit",
       headers: { Accept: mime },
       signal: AbortSignal.timeout(12000),
     });
+    if (response.status >= 300 && response.status < 400) {
+      const target = new URL(response.headers.get("Location") || "", url);
+      if (
+        target.protocol !== "https:" ||
+        target.username ||
+        target.password ||
+        !target.hostname.endsWith(".r2.cloudflarestorage.com")
+      )
+        fail(422, "asset_verification_failed");
+      response = await fetchImpl(target.href, {
+        redirect: "error",
+        credentials: "omit",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (response.redirected) fail(422, "asset_verification_failed");
+    } else if (response.redirected || (response.url && response.url !== url))
+      fail(422, "asset_verification_failed");
     if (
       !response.ok ||
-      response.redirected ||
-      (response.url && response.url !== url) ||
       response.headers
         .get("Content-Type")
         ?.split(";")[0]

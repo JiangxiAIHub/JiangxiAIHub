@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readFile, lstat } from "node:fs/promises";
 import {
+  LOCAL_ONLY_ASSETS,
   collectAssets,
   prepareContent,
   writePreparedContent,
@@ -229,7 +230,9 @@ function mapped(assets) {
   return {
     version: 1,
     assets: assets
-      .filter((a) => a.fileId && a.url)
+      // Older snapshots may still carry storage rows for brand assets, which
+      // now always render locally; they are dropped on the next publish.
+      .filter((a) => a.fileId && a.url && !LOCAL_ONLY_ASSETS.has(a.path))
       .map((a) => ({
         path: a.path,
         sha256: a.sha256,
@@ -260,7 +263,8 @@ export function plan(before, manifest, assets, env) {
   }
   if (
     env.REQUIRE_D1V_STORAGE === "1" &&
-    (prepared.counts.remoteAssets !== prepared.counts.assets ||
+    (prepared.counts.remoteAssets + prepared.counts.localAssets !==
+      prepared.counts.assets ||
       !prepared.counts.assets)
   )
     fail(422, "media_mapping_required", {
@@ -388,10 +392,15 @@ export async function seedInput({ before, body, env, rootDir }) {
       )
         throw Error("Invalid storage URL");
       // Only the server-approved migration map; exact source bytes and all files verified.
+      // Maps generated before brand assets became local-only may list them;
+      // this trusted server-side input is tolerated by dropping those rows.
       const checked = prepareContent({
         manifest,
         assets: inventory,
-        mediaMap: map,
+        mediaMap: {
+          ...map,
+          assets: map.assets.filter((a) => !LOCAL_ONLY_ASSETS.has(a?.path)),
+        },
       });
       inventory = checked.media;
     } catch {

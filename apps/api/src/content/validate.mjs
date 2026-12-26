@@ -3,6 +3,14 @@ const slugPattern = /^[a-z0-9][a-z0-9-]{0,127}(?:\/[a-z0-9][a-z0-9-]{0,127})?$/;
 const imagePattern =
   /^(?:\/img\/[a-zA-Z0-9._-]+\.(?:png|jpe?g|webp|svg)|\/favicon\.(?:png|svg))$/;
 export const shaPattern = /^[0-9a-f]{64}$/;
+// d1v Storage public object identifiers; never a URL or a path segment.
+export const validFileId = (value) =>
+  typeof value === "string" &&
+  /^[a-zA-Z0-9._-]{1,256}$/.test(value) &&
+  value !== "." &&
+  value !== "..";
+const storageBase = "https://storage.d1v.ai/public/files/";
+export const storageURL = (fileId) => storageBase + encodeURIComponent(fileId);
 export const validSlug = (value) =>
   typeof value === "string" && slugPattern.test(value);
 export const validPath = (value) =>

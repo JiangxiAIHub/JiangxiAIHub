@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
-import { expect } from "playwright/test";
+import { expect as baseExpect } from "playwright/test";
 import { cities } from "./routes.mjs";
+
+// Slower CI and cloud workspaces need more than the 5s default to hydrate.
+const expect = baseExpect.configure({
+  timeout: Number(process.env.E2E_EXPECT_TIMEOUT) || 15000,
+});
 
 export async function membership(browser, context, base, mock, guard) {
   const page = await context.newPage();

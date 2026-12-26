@@ -24,13 +24,14 @@
   --jx-r: 16px;
   --jx-r-lg: 24px;
   --jx-r-pill: 999px;
-  --jx-shadow-1: 0 1px 2px rgba(20, 16, 10, 0.05),
-    0 4px 14px rgba(20, 16, 10, 0.05);
-  --jx-shadow-2: 0 2px 6px rgba(20, 16, 10, 0.05),
-    0 18px 40px -18px rgba(20, 16, 10, 0.22);
+  --jx-shadow-1:
+    0 1px 2px rgba(20, 16, 10, 0.05), 0 4px 14px rgba(20, 16, 10, 0.05);
+  --jx-shadow-2:
+    0 2px 6px rgba(20, 16, 10, 0.05), 0 18px 40px -18px rgba(20, 16, 10, 0.22);
   --jx-shadow-3: 0 30px 70px -30px rgba(20, 16, 10, 0.35);
   --jx-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --jx-font: "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
+  --jx-font:
+    "Inter", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC",
     "Microsoft YaHei", system-ui, -apple-system, sans-serif;
 }
 
@@ -110,9 +111,14 @@
   padding: 8px 13px;
   color: var(--jx-ink-2);
   font-weight: 500;
-  transition: background 0.2s var(--jx-ease), color 0.2s var(--jx-ease);
+  transition:
+    background 0.2s var(--jx-ease),
+    color 0.2s var(--jx-ease);
 }
-:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .nav-links a:not(.nav-cta)::after {
+:root[data-theme="jx"]
+  :is(.home-v3, .subpage-v3)
+  .nav-links
+  a:not(.nav-cta)::after {
   display: none;
 }
 :root[data-theme="jx"]
@@ -137,7 +143,9 @@
   padding: 10px 18px;
   font-weight: 600;
   box-shadow: 0 8px 20px -10px rgba(228, 86, 31, 0.8);
-  transition: transform 0.2s var(--jx-ease), box-shadow 0.2s var(--jx-ease),
+  transition:
+    transform 0.2s var(--jx-ease),
+    box-shadow 0.2s var(--jx-ease),
     background 0.2s;
 }
 :root[data-theme="jx"] :is(.home-v3, .subpage-v3) .nav-cta:hover {
@@ -166,8 +174,12 @@
   font-weight: 600;
   letter-spacing: 0;
   box-shadow: none;
-  transition: transform 0.2s var(--jx-ease), box-shadow 0.2s var(--jx-ease),
-    background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    transform 0.2s var(--jx-ease),
+    box-shadow 0.2s var(--jx-ease),
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
 }
 :root[data-theme="jx"] :is(.home-v3, .subpage-v3) .btn-primary {
   background: var(--jx-accent);
@@ -195,7 +207,8 @@
 
 /* ---------- Home hero ---------- */
 :root[data-theme="jx"] .home-v3 .hero {
-  background: radial-gradient(
+  background:
+    radial-gradient(
       1100px 520px at 88% -10%,
       rgba(255, 138, 76, 0.22),
       transparent 60%
@@ -325,7 +338,9 @@
   border-radius: var(--jx-r);
   background: var(--jx-bg);
   box-shadow: none;
-  transition: transform 0.25s var(--jx-ease), box-shadow 0.25s var(--jx-ease),
+  transition:
+    transform 0.25s var(--jx-ease),
+    box-shadow 0.25s var(--jx-ease),
     border-color 0.25s;
 }
 :root[data-theme="jx"] .home-v3 .proof-story:hover {
@@ -373,7 +388,9 @@
   border-radius: var(--jx-r-lg);
   background: var(--jx-surface);
   box-shadow: var(--jx-shadow-1);
-  transition: transform 0.25s var(--jx-ease), box-shadow 0.25s var(--jx-ease);
+  transition:
+    transform 0.25s var(--jx-ease),
+    box-shadow 0.25s var(--jx-ease);
 }
 :root[data-theme="jx"] .home-v3 .value-card:hover {
   transform: translateY(-4px);
@@ -420,7 +437,9 @@
   gap: 8px;
   border: 0;
 }
-:root[data-theme="jx"] :is(.home-v3, .subpage-v3) :is(.g-filter, .news-type-tab) {
+:root[data-theme="jx"]
+  :is(.home-v3, .subpage-v3)
+  :is(.g-filter, .news-type-tab) {
   border-radius: var(--jx-r-pill);
   border: 1px solid var(--jx-line-2);
   background: var(--jx-surface);
@@ -429,7 +448,9 @@
   padding: 9px 16px;
   transition: all 0.2s var(--jx-ease);
 }
-:root[data-theme="jx"] :is(.home-v3, .subpage-v3) :is(.g-filter, .news-type-tab):hover {
+:root[data-theme="jx"]
+  :is(.home-v3, .subpage-v3)
+  :is(.g-filter, .news-type-tab):hover {
   border-color: var(--jx-ink);
   color: var(--jx-ink);
 }
@@ -449,7 +470,9 @@
   overflow: hidden;
   background: var(--jx-surface);
   box-shadow: var(--jx-shadow-1);
-  transition: transform 0.3s var(--jx-ease), box-shadow 0.3s var(--jx-ease);
+  transition:
+    transform 0.3s var(--jx-ease),
+    box-shadow 0.3s var(--jx-ease);
 }
 :root[data-theme="jx"] .home-v3 .g-item:hover {
   transform: translateY(-4px);
@@ -462,11 +485,7 @@
   transform: scale(1.04);
 }
 :root[data-theme="jx"] .home-v3 .g-item figcaption {
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgba(15, 12, 8, 0.78)
-  );
+  background: linear-gradient(180deg, transparent, rgba(15, 12, 8, 0.78));
   color: #fff;
   border: 0;
 }
@@ -490,7 +509,8 @@
   border: 0;
   border-radius: 28px;
   overflow: hidden;
-  background: radial-gradient(
+  background:
+    radial-gradient(
       700px 380px at 100% 0%,
       rgba(255, 138, 76, 0.35),
       transparent 60%
@@ -526,7 +546,9 @@
   border-radius: var(--jx-r);
   background: var(--jx-surface);
   padding: 4px 6px;
-  transition: box-shadow 0.2s var(--jx-ease), border-color 0.2s;
+  transition:
+    box-shadow 0.2s var(--jx-ease),
+    border-color 0.2s;
 }
 :root[data-theme="jx"] .home-v3 .faq-item[open] {
   box-shadow: var(--jx-shadow-2);
@@ -572,7 +594,9 @@
   border: 1px solid var(--jx-line) !important;
   border-radius: var(--jx-r);
   background: var(--jx-surface);
-  transition: transform 0.2s var(--jx-ease), box-shadow 0.2s var(--jx-ease),
+  transition:
+    transform 0.2s var(--jx-ease),
+    box-shadow 0.2s var(--jx-ease),
     border-color 0.2s;
 }
 :root[data-theme="jx"] .home-v3 .cta-path:hover {
@@ -600,7 +624,8 @@
     .aidaily-hero,
     .changelog-hero
   ) {
-  background: radial-gradient(
+  background:
+    radial-gradient(
       900px 420px at 85% -20%,
       rgba(255, 138, 76, 0.2),
       transparent 60%
@@ -610,14 +635,27 @@
 }
 :root[data-theme="jx"]
   .subpage-v3
-  :is(.page-hero, .eco-hero, .news-hero, .tal-hero, .aidaily-hero, .changelog-hero)
+  :is(
+    .page-hero,
+    .eco-hero,
+    .news-hero,
+    .tal-hero,
+    .aidaily-hero,
+    .changelog-hero
+  )
   h1 {
   color: var(--jx-ink);
   letter-spacing: -0.02em;
 }
 :root[data-theme="jx"]
   .subpage-v3
-  :is(.news-stats, .changelog-stats, .tal-stats, .opc-stats-bar, .service-steps) {
+  :is(
+    .news-stats,
+    .changelog-stats,
+    .tal-stats,
+    .opc-stats-bar,
+    .service-steps
+  ) {
   border: 0 !important;
   gap: 12px;
   background: transparent;
@@ -644,7 +682,9 @@
   border-radius: var(--jx-r);
   background: var(--jx-surface);
   box-shadow: none;
-  transition: transform 0.25s var(--jx-ease), box-shadow 0.25s var(--jx-ease);
+  transition:
+    transform 0.25s var(--jx-ease),
+    box-shadow 0.25s var(--jx-ease);
 }
 :root[data-theme="jx"] .subpage-v3 a.news-card:hover {
   transform: translateY(-3px);
@@ -697,7 +737,10 @@
 :root[data-theme="jx"] :is(.home-v3, .subpage-v3) .friend-links a:hover {
   color: var(--jx-accent-2);
 }
-:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .footer :is(p, small, .footer-disclaimer, .footer-bottom) {
+:root[data-theme="jx"]
+  :is(.home-v3, .subpage-v3)
+  .footer
+  :is(p, small, .footer-disclaimer, .footer-bottom) {
   color: #9b948a;
 }
 :root[data-theme="jx"] :is(.home-v3, .subpage-v3) .footer .brand-logo {
@@ -811,7 +854,9 @@
   padding: 11px 12px;
   margin: 2px 0;
   color: rgba(255, 255, 255, 0.78);
-  transition: background 0.2s var(--jx-ease), color 0.2s;
+  transition:
+    background 0.2s var(--jx-ease),
+    color 0.2s;
 }
 :root[data-theme="jx"] .jx-admin-sidebar nav > a svg {
   grid-row: 1 / span 2;
@@ -895,8 +940,10 @@
   font-weight: 600;
   min-height: 38px;
   padding: 8px 14px;
-  transition: background 0.18s, border-color 0.18s, transform 0.18s
-      var(--jx-ease),
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.18s var(--jx-ease),
     box-shadow 0.18s;
 }
 :root[data-theme="jx"] .jx-admin button:not(:disabled):hover,
@@ -909,15 +956,21 @@
   background: var(--jx-accent);
   border-color: var(--jx-accent);
 }
-:root[data-theme="jx"] .jx-admin :is(.cc-primary, .jx-admin-button):not(:disabled):hover {
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.cc-primary, .jx-admin-button):not(:disabled):hover {
   background: var(--jx-accent-ink);
 }
-:root[data-theme="jx"] .jx-admin :is(.jx-admin-subtle, .jx-admin-pagination button, .cc-danger-quiet) {
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.jx-admin-subtle, .jx-admin-pagination button, .cc-danger-quiet) {
   background: var(--jx-surface);
   border-color: var(--jx-line-2);
   color: var(--jx-ink-2);
 }
-:root[data-theme="jx"] .jx-admin :is(.jx-admin-subtle, .jx-admin-pagination button):not(:disabled):hover {
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.jx-admin-subtle, .jx-admin-pagination button):not(:disabled):hover {
   background: var(--jx-bg);
   border-color: var(--jx-ink);
   color: var(--jx-ink);
@@ -934,7 +987,9 @@
   font-family: var(--jx-font);
   min-height: 40px;
   padding: 8px 12px;
-  transition: border-color 0.18s, box-shadow 0.18s;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
 :root[data-theme="jx"] .jx-admin :is(input, select, textarea):focus {
   outline: none;
@@ -1105,19 +1160,34 @@
   border-radius: 14px;
   background: #fcfbf9;
 }
-:root[data-theme="jx"] .jx-admin :is(.cc-page-list, .cc-entry-list) :is(button, a) {
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.cc-page-list, .cc-entry-list)
+  :is(button, a) {
   background: transparent;
   color: var(--jx-ink);
   border: 1px solid transparent;
   text-align: left;
 }
-:root[data-theme="jx"] .jx-admin :is(.cc-page-list, .cc-entry-list) :is(button, a):hover {
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.cc-page-list, .cc-entry-list)
+  :is(button, a):hover {
   background: var(--jx-bg);
   box-shadow: none;
 }
-:root[data-theme="jx"] .jx-admin :is(.cc-page-list, .cc-entry-list) [aria-current="true"],
-:root[data-theme="jx"] .jx-admin :is(.cc-page-list, .cc-entry-list) [aria-pressed="true"],
-:root[data-theme="jx"] .jx-admin :is(.cc-page-list, .cc-entry-list) [aria-selected="true"] {
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.cc-page-list, .cc-entry-list)
+  [aria-current="true"],
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.cc-page-list, .cc-entry-list)
+  [aria-pressed="true"],
+:root[data-theme="jx"]
+  .jx-admin
+  :is(.cc-page-list, .cc-entry-list)
+  [aria-selected="true"] {
   background: var(--jx-accent-soft);
   border-color: #f7d3c1;
   color: var(--jx-accent-ink);
@@ -1177,14 +1247,18 @@
     flex: 0 0 auto;
     grid-template-columns: 18px auto;
   }
-  :root[data-theme="jx"] .jx-admin-sidebar nav > a[aria-current="page"]::before {
+  :root[data-theme="jx"]
+    .jx-admin-sidebar
+    nav
+    > a[aria-current="page"]::before {
     display: none;
   }
 }
 
 /* Login, account menu and onboarding dialog */
 :root[data-theme="jx"] .jx-login {
-  background: radial-gradient(
+  background:
+    radial-gradient(
       900px 480px at 90% -10%,
       rgba(255, 138, 76, 0.22),
       transparent 60%
@@ -1208,9 +1282,13 @@
   border-radius: 12px;
   border: 1px solid var(--jx-line-2);
   font-family: var(--jx-font);
-  transition: border-color 0.18s, box-shadow 0.18s;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s;
 }
-:root[data-theme="jx"] :is(.jx-login, .jx-dialog) :is(input, select, textarea):focus {
+:root[data-theme="jx"]
+  :is(.jx-login, .jx-dialog)
+  :is(input, select, textarea):focus {
   outline: none;
   border-color: var(--jx-accent);
   box-shadow: 0 0 0 4px rgba(228, 86, 31, 0.14);
@@ -1223,7 +1301,9 @@
   font-weight: 700;
   box-shadow: 0 12px 26px -14px rgba(228, 86, 31, 0.9);
 }
-:root[data-theme="jx"] :is(.jx-login, .jx-dialog) .jx-primary:not(:disabled):hover {
+:root[data-theme="jx"]
+  :is(.jx-login, .jx-dialog)
+  .jx-primary:not(:disabled):hover {
   background: var(--jx-accent-ink);
   border-color: var(--jx-accent-ink);
 }
@@ -1248,7 +1328,8 @@
   backdrop-filter: blur(4px);
 }
 :root[data-theme="jx"] .jx-aside {
-  background: radial-gradient(
+  background:
+    radial-gradient(
       420px 300px at 0% 0%,
       rgba(255, 138, 76, 0.28),
       transparent 60%
@@ -1291,4 +1372,104 @@
   color: var(--jx-accent-ink);
   font-weight: 600;
   cursor: pointer;
+}
+
+/* ==== Icons ==== */
+/* Decorative line icons injected by the public-page renderer
+ * (app/components/Icon.jsx + app/public-pages/icon-rules.ts). */
+:root[data-theme="jx"] .jx-ico {
+  display: inline-block;
+  flex: none;
+  width: min(1.05em, 20px);
+  height: min(1.05em, 20px);
+  margin-inline-end: 0.4em;
+  vertical-align: -0.16em;
+  overflow: visible;
+}
+:root[data-theme="jx"] .jx-ico--accent {
+  color: var(--jx-accent);
+}
+/* Flex/inline-flex hosts already provide spacing via gap. */
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .section-tag > .jx-ico {
+  margin-inline-end: 0;
+  width: 1.1em;
+  height: 1.1em;
+}
+/* Stat labels: small accent glyph before the caption. */
+:root[data-theme="jx"]
+  :is(.hero-stats li, .opc-stat, .news-stat, .changelog-stat, .tal-stat-item)
+  span
+  > .jx-ico {
+  width: 1.15em;
+  height: 1.15em;
+  margin-inline-end: 0.35em;
+  vertical-align: -0.22em;
+}
+/* Meta rows (dates, sources, badges) stay quiet and follow text color. */
+:root[data-theme="jx"]
+  :is(.news-card-head, .proof-meta, .article-meta, .cl-card-head)
+  .jx-ico {
+  margin-inline-end: 0.3em;
+  opacity: 0.85;
+}
+:root[data-theme="jx"] .news-source > .jx-ico {
+  opacity: 0.7;
+}
+/* Notes and disclaimers. */
+:root[data-theme="jx"]
+  :is(
+    .hero-data-note,
+    .source-note,
+    .privacy-note,
+    .verification-note,
+    .footer-disclaimer
+  )
+  > .jx-ico {
+  margin-inline-end: 0.3em;
+  opacity: 0.75;
+}
+/* Chips on the city banner and hero rail. */
+:root[data-theme="jx"] :is(.city-tags, .hero-city-rail) span > .jx-ico {
+  width: 0.95em;
+  height: 0.95em;
+  margin-inline-end: 0.3em;
+  color: var(--jx-accent-2);
+}
+:root[data-theme="jx"] .home-v3 .city-banner .jx-ico--accent {
+  color: var(--jx-accent-2);
+}
+/* Headings with icons: keep the glyph a touch smaller than cap height. */
+:root[data-theme="jx"]
+  :is(.faq-item h3, .solution h3, .partner-card h3, .tal-section-title)
+  > .jx-ico {
+  width: min(0.95em, 22px);
+  height: min(0.95em, 22px);
+  vertical-align: -0.12em;
+}
+:root[data-theme="jx"] .footer-col h5 > .jx-ico {
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+:root[data-theme="jx"] .kb-link .jx-ico,
+:root[data-theme="jx"] .kb-link:hover .jx-ico {
+  transform: none;
+}
+:root[data-theme="jx"] .kb-link:hover .jx-ico--accent {
+  color: currentColor;
+}
+:root[data-theme="jx"] .proof-story:hover .jx-ico {
+  color: currentColor;
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .jx-ico {
+    margin-inline-end: 0.32em;
+  }
+  :root[data-theme="jx"]
+    :is(.hero-stats li, .opc-stat, .news-stat, .changelog-stat, .tal-stat-item)
+    span
+    > .jx-ico {
+    width: 1em;
+    height: 1em;
+  }
 }

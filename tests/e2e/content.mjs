@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { request } from "playwright";
 import {
+  LOCAL_ONLY_ASSETS,
   collectAssets,
   importContent,
   createContent,
@@ -60,8 +61,8 @@ function entities(s) {
     x.startsWith("#x")
       ? String.fromCodePoint(parseInt(x.slice(2), 16))
       : x.startsWith("#")
-      ? String.fromCodePoint(Number(x.slice(1)))
-      : symbols[x] || raw
+        ? String.fromCodePoint(Number(x.slice(1)))
+        : symbols[x] || raw
   );
 }
 
@@ -115,16 +116,19 @@ export async function seedFixtureContent(
     "Production media mode must not fall back to local files"
   );
   // Synthetic immutable HTTPS map, not an actual provider or signed links.
+  // Brand assets (logos, favicons, filing badge) always stay local.
   const mediaMap = {
     version: 1,
-    assets: assets.map((a) => ({
-      path: a.path,
-      sha256: a.sha256,
-      size: a.size,
-      mediaType: a.mime,
-      fileId: "fixture-" + a.sha256,
-      url: "https://cdn.example.test/jx/" + a.sha256,
-    })),
+    assets: assets
+      .filter((a) => !LOCAL_ONLY_ASSETS.has(a.path))
+      .map((a) => ({
+        path: a.path,
+        sha256: a.sha256,
+        size: a.size,
+        mediaType: a.mime,
+        fileId: "fixture-" + a.sha256,
+        url: "https://cdn.example.test/jx/" + a.sha256,
+      })),
   };
   for (const problem of [
     "partial",
@@ -192,7 +196,7 @@ export async function seedFixtureContent(
     assert.equal(remote.status, 200);
     const inventory = (await remote.json()).assets;
     for (const asset of inventory) {
-      assert.equal(asset.url, urls.get(asset.path));
+      assert.equal(asset.url, urls.get(asset.path) ?? asset.path);
       assert.ok(!Object.hasOwn(asset, "fileId"));
     }
     function visit(v) {
@@ -220,7 +224,7 @@ export async function seedFixtureContent(
   console.log(
     "PASS content seed: 16 pages incl shared chrome, " +
       manifest.pages.reduce((n, p) => n + p.sections.length, 0) +
-      " sections; duplicate import identical; empty DB and required remote storage fail closed; synthetic 49-asset map validated recursively, incomplete/wrong hash/signed map rejected"
+      " sections; duplicate import identical; empty DB and required remote storage fail closed; synthetic 41-asset map (8 local brand assets) validated recursively, incomplete/wrong hash/signed map rejected"
   );
   return { manifest, assets };
 }

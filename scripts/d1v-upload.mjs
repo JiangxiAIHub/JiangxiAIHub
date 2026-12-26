@@ -23,7 +23,7 @@ const validId = (v) =>
   /^[A-Za-z0-9._-]{1,256}$/.test(v) &&
   v !== "." &&
   v !== "..";
-function assertProject(env, projectId, confirmed) {
+export function assertProject(env, projectId, confirmed) {
   if (
     !confirmed ||
     typeof projectId !== "string" ||
@@ -132,6 +132,11 @@ export async function uploadInventory({
   projectId,
   confirmed,
   fetchImpl = fetch,
+  // Optional private file names so other operator scripts can keep their own
+  // journal; defaults preserve the original migration's files.
+  journalName = "d1v-upload-receipts.json",
+  lockName = "d1v-upload.lock",
+  mapName = "d1v-assets.json",
 }) {
   assertProject(env, projectId, confirmed);
   if (
@@ -163,8 +168,8 @@ export async function uploadInventory({
   await mkdir(stateDir, { recursive: true, mode: 0o700 });
   if (!(await lstat(stateDir)).isDirectory())
     throw Error("Unsafe state directory");
-  const lock = join(stateDir, "d1v-upload.lock"),
-    journalPath = join(stateDir, "d1v-upload-receipts.json");
+  const lock = join(stateDir, lockName),
+    journalPath = join(stateDir, journalName);
   await writeFile(
     lock,
     "Upload in progress; inspect receipts before removing a stale lock.\n",
@@ -287,17 +292,19 @@ export async function uploadInventory({
       })),
     };
     const map = await verifyAssets(inventory.assets, ids, fetchImpl);
-    const mapPath = join(stateDir, "d1v-assets.json");
-    const previous = await readExisting(mapPath);
-    if (previous && JSON.stringify(previous) !== JSON.stringify(map))
-      throw Error(
-        "A different verified map already exists; archive it explicitly"
-      );
-    if (!previous)
-      await writeFile(mapPath, JSON.stringify(map, null, 2) + "\n", {
-        flag: "wx",
-        mode: 0o600,
-      });
+    if (mapName !== null) {
+      const mapPath = join(stateDir, mapName);
+      const previous = await readExisting(mapPath);
+      if (previous && JSON.stringify(previous) !== JSON.stringify(map))
+        throw Error(
+          "A different verified map already exists; archive it explicitly"
+        );
+      if (!previous)
+        await writeFile(mapPath, JSON.stringify(map, null, 2) + "\n", {
+          flag: "wx",
+          mode: 0o600,
+        });
+    }
     return {
       paths: map.assets.length,
       unique: byHash.size,

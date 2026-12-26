@@ -54,3 +54,29 @@ REQUIRE_D1V_STORAGE=1 npm run seed:content -- --media-map .data/d1v-assets.json 
 ## 本次执行状态
 
 D1V 开发环境已创建并通过控制台确认；开发环境密钥可导出。实际外部迁移未完成：本地对该开发 Neon 数据库的连接测试以及 Storage 精确 API 文档读取均超时（含获准的网络重试），官方开发终端也未能打开。本地源资产核对与 staging 已通过（49 个路径、48 个唯一对象、4,555,330 字节）。官方 Storage schema 已在专用开发工作区核实；自动脚本以隔离模拟服务验证去重、签名上传、回读及中断保护。官方 CLI 尚未完成认证前，**已确认远端媒体写入 0 个，编辑内容数据库写入 0 条。** 不应把本地 dry-run 或模拟测试报告为云迁移成功。
+
+## 图片近无损压缩后上传（可选，仅管理员）
+
+`scripts/d1v-optimize-media.mjs` 在原始媒体迁移（`.data/d1v-assets.json` 已核验）之后运行，对公开编辑图片做近无损重新编码，只把确实变小且通过画质门槛的副本上传到 D1V Storage，并另写一份私有映射。本地品牌资源不上传、也不进入新映射：`/favicon.png`、`/favicon.svg`、`/img/beian.png`、`/img/jiangxi-ai-icon-official.png`、`/img/jiangxi-ai-logo-official.webp`、`/img/logo-ganke.webp`、`/img/logo-nc-aicircle.webp`、`/img/logo-opc.webp`。
+
+sharp 不是项目依赖，需临时安装：`npm i --no-save sharp`（或 `--sharp-module <sharp 包目录>` 指向别处安装的 sharp）。
+
+```sh
+# 仅本地：编码 + 报告，无网络请求
+node scripts/d1v-optimize-media.mjs --dry-run
+# 上传已接受的副本并写新映射（.env 中 D1V_PROJECT_ID 必须与参数一致）
+node scripts/d1v-optimize-media.mjs --project-id <approved-development-project-id> --confirm-public
+```
+
+编码规则：长边上限 1920px（不放大，保持比例），应用 EXIF 方向后去除元数据；WebP 照片 quality 82 / effort 6 / smartSubsample；JPEG 用 mozjpeg quality 82 渐进式；PNG 只做无损重压缩（不调色板量化、不改格式）；路径含 `qr` 的二维码只允许逐像素无损（JPEG 二维码保持原样）。媒体类型始终不变。只有当副本**至少小 8%** 且在输出尺寸上亮度 **SSIM ≥ 0.985 或 PSNR ≥ 40 dB**（无损模式要求像素完全一致）时才接受；否则沿用 `.data/d1v-assets.json` 中已核验的原 fileId。
+
+输出（均在被忽略的 `.data/` 内，0600 / 目录 0700）：`.data/d1v-optimized/<副本 sha256>.<ext>`、逐路径报告 `.data/d1v-optimize-report.json`（原字节、新字节、比例、SSIM/PSNR、决定与原因）。确认上传时复用 `d1v-upload.mjs` 的 init → 签名 PUT（不带 API Key）→ complete 协议与项目断言，使用独立的可续跑回执 `.data/d1v-optimize-receipts.json`（不确定的初始化不会盲目重建），每个副本以匿名回读核对精确字节，沿用的原对象也重新匿名回读核验。最后写 `.data/d1v-assets-optimized.json`：每项保留**源文件**的 path / sha256 / size / mediaType，fileId / url 指向实际存储对象；若存储的是压缩副本，额外有 `delivery: { sha256, size }`（与源同类型、字节数严格更小）。已有不同内容的映射时拒绝覆盖，需人工归档。
+
+2026-12-26 本地 dry-run（sharp 0.35.6 / libvips 8.18.8）：41 张候选图中接受 29 张，12 张保持原样（多为已高度压缩的 WebP 节省不足 8%、`ecosystem-preview.jpg` 未过画质门槛、二维码），8 个本地品牌资源省略；候选总字节 4,366,167 → 3,971,095（约 −9%），两张 OG 封面 JPEG 约 −45%。当时尚未执行真实上传。
+
+## 同源媒体分发、本地品牌资源与优化副本
+
+- **同源分发**：`https://storage.d1v.ai/public/files/<fileId>` 会 302 到 15 分钟有效、`no-store`、`attachment` 的 R2 签名地址，部分访客网络无法加载且无法缓存。API 新增 `GET|HEAD /api/public/media/<fileId>`：仅服务当前编辑快照中已映射到该固定存储端点的 fileId，服务端匿名拉取（跟随跳转、15 秒超时、不转发任何请求头/Cookie），校验 2xx、媒体类型与 ≤ 20 MB 后以 `Cache-Control: public, max-age=31536000, s-maxage=31536000, immutable`、`ETag: "<fileId>"`（支持 304）、`Content-Disposition: inline` 返回。未知 ID 返回 404，上游失败返回 502（均 `no-store`）。
+- **开关**：服务器变量 `MEDIA_DELIVERY=proxy` 时页面中的已映射图片引用改写为 `/api/public/media/<fileId>`；绝对 og:image 引用在设置 `PUBLIC_ORIGIN` 时改写为 `<PUBLIC_ORIGIN>/api/public/media/<fileId>`，否则保留存储地址。未设置时行为不变。
+- **本地品牌资源**：`/favicon.png`、`/favicon.svg`、`/img/beian.png`、`/img/jiangxi-ai-icon-official.png`、`/img/jiangxi-ai-logo-official.webp`、`/img/logo-ganke.webp`、`/img/logo-nc-aicircle.webp`、`/img/logo-opc.webp` 不上传存储：完整映射不再需要它们，映射中出现即拒绝（后台从服务器变量导入的旧映射会自动忽略这些条目）；渲染始终使用本地路径，Vercel 函数按固定白名单从打包文件直接提供（`max-age=86400, s-maxage=604800`）。`REQUIRE_D1V_STORAGE=1` 下其余图片缺少映射仍然 fail closed。
+- **优化副本**：映射条目可选 `delivery: {"sha256": "<64 位小写十六进制>", "size": <整数>}`，描述 fileId 下实际存放的近无损重编码字节（媒体类型与源文件相同，`size` 为 1..20 MB 且小于源文件，`sha256` 与源摘要不同）。`sha256`/`size`/`mediaType` 仍须等于仓库源文件；同一 fileId/URL 的唯一性按实际存放字节（有 `delivery` 用其摘要，否则用源摘要）校验。数据库结构不变：`editorial_assets` 保存源摘要/大小与副本的 fileId/URL。

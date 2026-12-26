@@ -9,7 +9,7 @@ const reply = (status, error) =>
   );
 export async function createApp({ db, env = process.env, fetchImpl = fetch }) {
   const auth = await createAuth({ db, env, fetchImpl });
-  const content = await createContent({ db, env });
+  const content = await createContent({ db, env, fetchImpl });
   const admin = await createAdmin({ db, env, fetchImpl });
   const profiles = await createProfile({ db, env, isAdmin: admin.isAdmin });
   return async function handle(request) {
@@ -24,6 +24,7 @@ export async function createApp({ db, env = process.env, fetchImpl = fetch }) {
       )
         return reply(403, "origin_not_allowed");
     }
+    // Public content (incl. immutable media) keeps its own caching headers.
     if (url.pathname.startsWith("/api/public/"))
       return (await content.route(request)) || reply(404, "not_found");
     let result;

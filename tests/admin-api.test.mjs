@@ -393,7 +393,7 @@ test("asset ID verified only on fixed public D1V path; no SSRF, stale/deletion/r
   const { call, seed } = await fixture(t, {}, async (url, init) => {
     requests++;
     assert.equal(url, "https://storage.d1v.ai/public/files/fake-image");
-    assert.equal(init.redirect, "error");
+    assert.equal(init.redirect, "manual");
     assert.equal(init.credentials, "omit");
     return new Response(png, { headers: { "Content-Type": "image/png" } });
   });
@@ -556,6 +556,8 @@ test("strict production storage gate never falls back locally or trusts pasted m
 test("serverless dev may import a trusted verified map from server-only env, never client input", async (t) => {
   const rootDir = fileURLToPath(new URL("..", import.meta.url));
   const inventory = await collectAssets({ rootDir });
+  // Brand assets stay local; an operator map generated earlier may still list
+  // them and the trusted server-side seed path drops those rows.
   const assets = inventory.map((a) => ({
     ...a,
     mediaType: a.mime,
@@ -571,7 +573,8 @@ test("serverless dev may import a trusted verified map from server-only env, nev
     mode: "d1v",
   });
   assert.equal(pre.status, 200);
-  assert.equal(pre.body.counts.remoteAssets, 49);
+  assert.equal(pre.body.counts.remoteAssets, 41);
+  assert.equal(pre.body.counts.localAssets, 8);
   assert.equal((await call("/api/admin/content")).body.revision, null);
   const commit = await call("/api/admin/content/import/commit", "POST", {
     seed: true,
@@ -580,7 +583,7 @@ test("serverless dev may import a trusted verified map from server-only env, nev
     previewDigest: pre.body.previewDigest,
   });
   assert.equal(commit.status, 200);
-  assert.equal(commit.body.counts.remoteAssets, 49);
+  assert.equal(commit.body.counts.remoteAssets, 41);
   const again = await call(
     "/api/admin/content/import/preview",
     "POST",
@@ -676,4 +679,46 @@ test("admins manage the database role: grant existing verified accounts, revoke,
   const audit = await call("/api/admin/audit");
   assert.ok(audit.body.items.some((e) => e.action === "admin_grant"));
   assert.ok(audit.body.items.some((e) => e.action === "admin_revoke"));
+});
+
+test("asset verification follows only D1V's single redirect to a signed R2 object", async (t) => {
+  const seen = [];
+  let target =
+    "https://acct.r2.cloudflarestorage.com/bucket/x.png?X-Amz-Signature=abc";
+  const { call, seed } = await fixture(t, {}, async (url, init) => {
+    seen.push([url, init.redirect, init.headers?.Accept]);
+    if (url.startsWith("https://storage.d1v.ai/"))
+      return new Response(null, { status: 302, headers: { Location: target } });
+    return new Response(png, { headers: { "Content-Type": "image/png" } });
+  });
+  let base = await seed();
+  const attach = {
+    type: "asset",
+    action: "create",
+    path: "/img/test.png",
+    value: { fileId: "fake-image" },
+  };
+  let r = await call(
+    "/api/admin/content/mutate",
+    "POST",
+    attach,
+    base.revision
+  );
+  assert.equal(r.status, 200);
+  assert.deepEqual(
+    seen.map((s) => s[1]),
+    ["manual", "error"]
+  );
+  assert.equal(seen[1][0], target);
+  assert.equal(seen[1][2], undefined, "no extra headers on the signed URL");
+  seen.length = 0;
+  target = "https://evil.example/x.png";
+  r = await call(
+    "/api/admin/content/mutate",
+    "POST",
+    { ...attach, path: "/img/test2.png" },
+    r.body.revision
+  );
+  assert.equal(r.status, 422);
+  assert.equal(seen.length, 1, "a redirect to any other host is never fetched");
 });
