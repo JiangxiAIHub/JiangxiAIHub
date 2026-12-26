@@ -1,6 +1,7 @@
 // Useful for headless CI without a browser installed. Not a replacement for the
 // interactive acceptance run: the full command executes both.
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { request } from "playwright";
 import { pages } from "./routes.mjs";
 
@@ -25,6 +26,24 @@ export async function httpAcceptance(base, mock) {
       assert.equal(u.search, "?from=bookmark");
     }
     assert.equal((await client.get("/nonexistent-publication")).status(), 404);
+    // Static-site retirement must not remove assets still used by Remix.
+    for (const [file, type] of [
+      ["styles.css", /text\/css/i],
+      ["robots.txt", /text\/plain/i],
+      ["sitemap.xml", /(?:application|text)\/xml/i],
+    ]) {
+      const response = await client.get("/" + file);
+      assert.equal(response.status(), 200, file);
+      assert.match(response.headers()["content-type"], type, file);
+      assert.deepEqual(
+        await response.body(),
+        await readFile(new URL("../../apps/web/public/" + file, import.meta.url)),
+        "Serve the active Remix asset bytes: " + file
+      );
+    }
+    for (const retired of ["/main.js", "/events-data.js"]) {
+      assert.equal((await client.get(retired)).status(), 404, retired);
+    }
     const start = await client.get("/api/auth/d1v/start?returnTo=%2Fevents");
     assert.equal(start.status(), 303);
     const back = mock.authorize(
@@ -155,7 +174,7 @@ export async function httpAcceptance(base, mock) {
     assert.notEqual(second.user.id, me.user.id);
     assert.equal(second.profile.contactValue, "");
     console.log(
-      "PASS HTTP: 17 SSR routes / 17 bookmarked legacy aliases with query / 404, real cookie jar, D1V signed exchange / email OTP, incomplete/account guards, fresh sign-in restores DB draft + SSR dialog, valid completion removes dialog, logout hides private data, identity isolation"
+      "PASS HTTP: 17 SSR routes / 17 bookmarked legacy aliases with query / 404, active CSS and crawler files byte-identical, retired scripts absent, real cookie jar, D1V signed exchange / email OTP, incomplete/account guards, fresh sign-in restores DB draft + SSR dialog, valid completion removes dialog, logout hides private data, identity isolation"
     );
   } finally {
     await client.dispose();
