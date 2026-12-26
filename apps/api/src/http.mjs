@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { apiBodyLimit } from "./limits.mjs";
 export function serve({ handle, env = process.env }) {
   const origin = env.PUBLIC_ORIGIN || "http://127.0.0.1:3000";
   return createServer(async (req, res) => {
@@ -15,7 +16,7 @@ export function serve({ handle, env = process.env }) {
       let bytes = 0;
       for await (const chunk of req) {
         bytes += chunk.length;
-        if (bytes > 65536) {
+        if (bytes > apiBodyLimit(req.url, req.method)) {
           res.writeHead(413);
           return res.end();
         }

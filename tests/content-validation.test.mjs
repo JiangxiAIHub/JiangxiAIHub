@@ -49,6 +49,35 @@ test("seed accepts all source entries; rejects executable/untrusted render tree 
     firstBlock(m).node = { ref: "root" };
   });
   poison((m) => {
+    firstBlock(m).node = {
+      tag: "img",
+      attrs: { src: "https://outside.invalid/not-registered.png" },
+      children: [],
+    };
+  });
+  poison((m) => {
+    firstBlock(m).node = {
+      tag: "a",
+      attrs: { href: "/p/..//outside.invalid" },
+      children: ["unsafe"],
+    };
+  });
+  poison((m) => {
+    m.pages.find((p) => p.slug === "chrome").nav.favicon =
+      "https://outside.invalid/icon.png";
+  });
+  poison((m) => {
+    m.pages.find((p) => p.slug === "home").sections = [];
+  });
+  poison((m) => {
+    const p = m.pages.find((x) => x.slug === "home");
+    p.meta.push({
+      property: "og:image",
+      content: "https://outside.invalid/image.png",
+    });
+  });
+
+  poison((m) => {
     firstBlock(m).node = { widget: "arbitrary-code" };
   });
   poison((m) => {

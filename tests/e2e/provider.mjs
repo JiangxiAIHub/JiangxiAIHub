@@ -22,9 +22,15 @@ export async function provider() {
     use: "sig",
   };
   const codes = new Map(),
-    mail = new Map();
+    mail = new Map(),
+    media = new Map();
   const responses = [];
-  function authorize(href, base, subject = "fixture-browser-subject") {
+  function authorize(
+    href,
+    base,
+    subject = "fixture-browser-subject",
+    claims = {}
+  ) {
     const request = new URL(href).searchParams;
     assert.equal(request.get("code_challenge_method"), "S256");
     assert.equal(request.get("client_id"), clientId);
@@ -32,6 +38,8 @@ export async function provider() {
     const code = randomUUID();
     codes.set(code, {
       subject,
+      email: claims.email ?? subject + "@example.test",
+      verified: claims.verified ?? true,
       nonce: request.get("nonce"),
       challenge: request.get("code_challenge"),
     });
@@ -66,8 +74,8 @@ export async function provider() {
       );
       const token = await new SignJWT({
         nonce: exchange.nonce,
-        email: exchange.subject + "@example.test",
-        email_verified: true,
+        email: exchange.email,
+        email_verified: exchange.verified,
         name: "测试成员",
       })
         .setProtectedHeader({ alg: "ES256", kid: jwk.kid })
@@ -94,7 +102,19 @@ export async function provider() {
       mail.set(email, otp);
       return Response.json({ id: "local-mail-message" });
     }
+    const assetPrefix = "https://storage.d1v.ai/public/files/";
+    if (url.startsWith(assetPrefix)) {
+      const asset = media.get(url.slice(assetPrefix.length));
+      if (!asset) return new Response(null, { status: 404 });
+      return new Response(asset.bytes, {
+        status: 200,
+        headers: {
+          "Content-Type": asset.mime,
+          "Content-Length": String(asset.bytes.length),
+        },
+      });
+    }
     throw new Error("Unexpected outbound destination (network prohibited)");
   }
-  return { authorize, fetchImpl, mail, responses };
+  return { authorize, fetchImpl, mail, media, responses };
 }

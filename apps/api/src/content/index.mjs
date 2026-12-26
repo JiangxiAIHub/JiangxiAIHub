@@ -68,8 +68,8 @@ export async function collectAssets({ rootDir }) {
   }
   return results;
 }
-function assetRows(assets, mediaMap) {
-  if (!Array.isArray(assets) || !assets.length)
+function assetRows(assets, mediaMap, allowPartialMedia = false) {
+  if (!Array.isArray(assets))
     throw new Error("Empty editorial asset inventory");
   const records = new Map(),
     fileIds = new Map(),
@@ -92,7 +92,8 @@ function assetRows(assets, mediaMap) {
     if (
       mediaMap?.version !== 1 ||
       !Array.isArray(mediaMap.assets) ||
-      mediaMap.assets.length !== records.size
+      mediaMap.assets.length > records.size ||
+      (!allowPartialMedia && mediaMap.assets.length !== records.size)
     )
       throw new Error("Incomplete public asset mapping");
     for (const remote of mediaMap.assets) {
@@ -123,17 +124,15 @@ function assetRows(assets, mediaMap) {
   );
 }
 
-// Explicit seed, never called by API startup. Replacement of an existing different
-// snapshot requires an explicit flag. Failed validation/transaction leaves it intact.
-export async function importContent({
-  db,
+// Shared validation and revision computation for explicit imports and admin edits.
+export function prepareContent({
   manifest,
   assets,
   mediaMap,
-  replace = false,
+  allowPartialMedia = false,
 }) {
   validateManifest(manifest);
-  const media = assetRows(assets, mediaMap),
+  const media = assetRows(assets, mediaMap, allowPartialMedia),
     byPath = new Map(media.map((a) => [a.path, a]));
   walkStrings(manifest, (value) => {
     const path = assetPath(value);
@@ -160,78 +159,151 @@ export async function importContent({
     for (const section of page.sections)
       counts.entries += section.entries.length;
   }
+  return { manifest, media, revision, counts };
+}
+
+// Write one complete normalized snapshot atomically. Only the editorial tables
+// are affected; bulk statements avoid hundreds of sequential Postgres requests.
+export async function writePreparedContent(
+  tx,
+  { manifest, media, revision, counts }
+) {
+  const bulk = async (table, columns, rows) => {
+    const width = columns.length,
+      size = Math.min(80, Math.floor(900 / width));
+    for (let offset = 0; offset < rows.length; offset += size) {
+      const group = rows.slice(offset, offset + size);
+      await tx
+        .prepare(
+          "INSERT INTO " +
+            table +
+            "(" +
+            columns.join(",") +
+            ") VALUES " +
+            group
+              .map(() => "(" + Array(width).fill("?").join(",") + ")")
+              .join(",")
+        )
+        .run(...group.flat());
+    }
+  };
+  await tx.exec(
+    "DELETE FROM editorial_entries; DELETE FROM editorial_sections; DELETE FROM editorial_pages; DELETE FROM editorial_assets;"
+  );
+  const pages = [],
+    sections = [],
+    entries = [],
+    assets = [];
+  const pageSet = new Set(manifest.pages.map((p) => p.slug));
+  for (const [position, page] of manifest.pages.entries()) {
+    pages.push([
+      page.slug,
+      position,
+      page.title,
+      page.description ?? null,
+      json(omit(page, ["slug", "title", "description", "sections"])),
+    ]);
+    for (const [sectionPosition, section] of page.sections.entries()) {
+      sections.push([
+        page.slug,
+        section.key,
+        sectionPosition,
+        section.kind,
+        section.title ?? null,
+        json(omit(section, ["key", "kind", "title", "entries"])),
+      ]);
+      for (const [entryPosition, entry] of section.entries.entries()) {
+        const linked =
+          typeof entry.url === "string" && entry.url.startsWith("/")
+            ? entry.url.slice(1).split(/[?#]/)[0] || "home"
+            : null;
+        entries.push([
+          page.slug,
+          section.key,
+          entry.key,
+          entryPosition,
+          entry.kind,
+          entry.title ?? null,
+          entry.category ?? null,
+          entry.date ?? null,
+          pageSet.has(linked) ? linked : null,
+          json(omit(entry, ["key", "kind", "title", "category", "date"])),
+        ]);
+      }
+    }
+  }
+  for (const a of media)
+    assets.push([a.path, a.sha256, a.size, a.mime, a.fileId, a.url]);
+  await bulk(
+    "editorial_pages",
+    ["slug", "position", "title", "description", "attrs_json"],
+    pages
+  );
+  await bulk(
+    "editorial_sections",
+    ["page_slug", "section_key", "position", "kind", "title", "attrs_json"],
+    sections
+  );
+  await bulk(
+    "editorial_entries",
+    [
+      "page_slug",
+      "section_key",
+      "entry_key",
+      "position",
+      "kind",
+      "title",
+      "category",
+      "source_date",
+      "related_page_slug",
+      "attrs_json",
+    ],
+    entries
+  );
+  await bulk(
+    "editorial_assets",
+    [
+      "local_path",
+      "sha256",
+      "size_bytes",
+      "mime",
+      "storage_file_id",
+      "public_url",
+    ],
+    assets
+  );
+  await tx
+    .prepare(
+      "INSERT INTO editorial_revision(singleton,revision,imported_at) VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET revision=excluded.revision,imported_at=excluded.imported_at"
+    )
+    .run(revision, new Date().toISOString());
+  return { revision, changed: true, ...counts };
+}
+
+// Explicit seed, never called on API startup.
+export async function importContent({
+  db,
+  manifest,
+  assets,
+  mediaMap,
+  replace = false,
+}) {
+  const prepared = prepareContent({ manifest, assets, mediaMap });
   await db.exec(ddl);
   return db.transaction(async (tx) => {
     await tx.lock("editorial-snapshot");
     const existing = await sourceRevision(tx);
-    if (existing?.revision === revision)
-      return { revision, changed: false, ...counts };
+    if (existing?.revision === prepared.revision)
+      return {
+        revision: prepared.revision,
+        changed: false,
+        ...prepared.counts,
+      };
     if (existing && !replace)
       throw new Error(
         "Different editorial snapshot already exists; review and pass --replace explicitly"
       );
-    // No member, account, activity or private table touched by replacement.
-    await tx.exec(
-      "DELETE FROM editorial_entries; DELETE FROM editorial_sections; DELETE FROM editorial_pages; DELETE FROM editorial_assets;"
-    );
-    const pStmt = tx.prepare(
-      "INSERT INTO editorial_pages(slug,position,title,description,attrs_json) VALUES(?,?,?,?,?)"
-    );
-    const sStmt = tx.prepare(
-      "INSERT INTO editorial_sections(page_slug,section_key,position,kind,title,attrs_json) VALUES(?,?,?,?,?,?)"
-    );
-    const eStmt = tx.prepare(
-      "INSERT INTO editorial_entries(page_slug,section_key,entry_key,position,kind,title,category,source_date,related_page_slug,attrs_json) VALUES(?,?,?,?,?,?,?,?,?,?)"
-    );
-    const aStmt = tx.prepare(
-      "INSERT INTO editorial_assets(local_path,sha256,size_bytes,mime,storage_file_id,public_url) VALUES(?,?,?,?,?,?)"
-    );
-    const pageSet = new Set(manifest.pages.map((p) => p.slug));
-    for (const [ordinal, page] of manifest.pages.entries())
-      await pStmt.run(
-        page.slug,
-        ordinal,
-        page.title,
-        page.description ?? null,
-        json(omit(page, ["slug", "title", "description", "sections"]))
-      );
-    for (const [_, page] of manifest.pages.entries()) {
-      for (const [position, section] of page.sections.entries()) {
-        await sStmt.run(
-          page.slug,
-          section.key,
-          position,
-          section.kind,
-          section.title ?? null,
-          json(omit(section, ["key", "kind", "title", "entries"]))
-        );
-        for (const [entryPos, entry] of section.entries.entries()) {
-          const linked = entry.url?.startsWith("/")
-            ? entry.url.slice(1).split(/[?#]/)[0] || "home"
-            : null;
-          await eStmt.run(
-            page.slug,
-            section.key,
-            entry.key,
-            entryPos,
-            entry.kind,
-            entry.title ?? null,
-            entry.category ?? null,
-            entry.date ?? null,
-            pageSet.has(linked) ? linked : null,
-            json(omit(entry, ["key", "kind", "title", "category", "date"]))
-          );
-        }
-      }
-    }
-    for (const a of media)
-      await aStmt.run(a.path, a.sha256, a.size, a.mime, a.fileId, a.url);
-    await tx
-      .prepare(
-        "INSERT INTO editorial_revision(singleton,revision,imported_at) VALUES(1,?,?) ON CONFLICT(singleton) DO UPDATE SET revision=excluded.revision,imported_at=excluded.imported_at"
-      )
-      .run(revision, new Date().toISOString());
-    return { revision, changed: true, ...counts };
+    return writePreparedContent(tx, prepared);
   });
 }
 
@@ -277,40 +349,33 @@ async function readSnapshot(tx, revision) {
   for (const row of entryRows) {
     const owner = row.page_slug + "\n" + row.section_key;
     if (!groupedEntries.has(owner)) groupedEntries.set(owner, []);
-    groupedEntries
-      .get(owner)
-      .push({
-        ...JSON.parse(row.attrs_json),
-        key: row.entry_key,
-        kind: row.kind,
-        ...optional("title", row.title),
-        ...optional("category", row.category),
-        ...optional("date", row.source_date),
-      });
+    groupedEntries.get(owner).push({
+      ...JSON.parse(row.attrs_json),
+      key: row.entry_key,
+      kind: row.kind,
+      ...optional("title", row.title),
+      ...optional("category", row.category),
+      ...optional("date", row.source_date),
+    });
   }
   for (const row of sectionRows) {
     if (!groupedSections.has(row.page_slug))
       groupedSections.set(row.page_slug, []);
-    groupedSections
-      .get(row.page_slug)
-      .push({
-        ...JSON.parse(row.attrs_json),
-        key: row.section_key,
-        kind: row.kind,
-        ...optional("title", row.title),
-        entries:
-          groupedEntries.get(row.page_slug + "\n" + row.section_key) || [],
-      });
-  }
-  const pages = pageRows
-    .sort(sortPosition)
-    .map((row) => ({
+    groupedSections.get(row.page_slug).push({
       ...JSON.parse(row.attrs_json),
-      slug: row.slug,
-      title: row.title,
-      ...optional("description", row.description),
-      sections: groupedSections.get(row.slug) || [],
-    }));
+      key: row.section_key,
+      kind: row.kind,
+      ...optional("title", row.title),
+      entries: groupedEntries.get(row.page_slug + "\n" + row.section_key) || [],
+    });
+  }
+  const pages = pageRows.sort(sortPosition).map((row) => ({
+    ...JSON.parse(row.attrs_json),
+    slug: row.slug,
+    title: row.title,
+    ...optional("description", row.description),
+    sections: groupedSections.get(row.slug) || [],
+  }));
   validateManifest({ version: 1, pages });
   const resolvedPages = walkStrings(pages, (value) => {
     const path = assetPath(value);

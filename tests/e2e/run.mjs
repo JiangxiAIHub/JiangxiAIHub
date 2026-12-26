@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { once } from "node:events";
@@ -16,6 +16,12 @@ import { publicPages } from "./public.mjs";
 import { membership } from "./member.mjs";
 import { httpAcceptance } from "./http.mjs";
 import { seedFixtureContent, contentHTTP } from "./content.mjs";
+import {
+  adminEmail,
+  adminBootstrap,
+  adminHTTP,
+  adminBrowser,
+} from "./admin.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 if (!existsSync(path.join(root, "apps/web/build/server/index.js")))
@@ -40,6 +46,8 @@ try {
   // Deliberately do NOT inherit API/database/provider credentials from the shell.
   const env = {
     ...fixtureEnv,
+    ADMIN_EMAILS: adminEmail,
+    D1V_MEDIA_MAP: path.join(temp, "invalid-fixture-media-map.json"),
     NODE_ENV: "test",
     PUBLIC_ORIGIN: base,
     API_ORIGIN: apiOrigin,
@@ -47,10 +55,19 @@ try {
     API_PORT: String(apiPort),
     DATABASE_PATH: path.join(temp, "test.sqlite"),
   };
+  await writeFile(
+    env.D1V_MEDIA_MAP,
+    JSON.stringify({ version: 1, assets: [] }),
+    { mode: 0o600 }
+  );
   const mock = await provider();
   db = await openDatabase(env);
-  const handle = await createApp({ db, env, fetchImpl: mock.fetchImpl });
-  api = serve({ handle, env });
+  let handle = await createApp({ db, env, fetchImpl: mock.fetchImpl });
+  const resetAdmin = async (value) => {
+    env.ADMIN_EMAILS = value;
+    handle = await createApp({ db, env, fetchImpl: mock.fetchImpl });
+  };
+  api = serve({ handle: (request) => handle(request), env });
   api.listen(apiPort, "127.0.0.1");
   if (!api.listening) await once(api, "listening");
   web = spawn(process.execPath, ["server.mjs"], {
@@ -96,13 +113,20 @@ try {
     "Real frontend cannot serve baked public page when database is empty"
   );
   assert.ok(!(await emptyHome.text()).includes("江西 AI 圈实践观察"));
-  const fixture = await seedFixtureContent(db, root, env);
   const selection = process.argv[2] || "all";
-  if (!["all", "http", "public", "membership"].includes(selection))
-    throw new Error("Expected http, public, membership or all");
-  if (selection === "all" || selection === "http") {
+  const bootstrap =
+    selection === "all" || selection === "http" || selection === "admin"
+      ? await adminBootstrap(base, mock)
+      : null;
+  const fixture = await seedFixtureContent(db, root, env, {
+    alreadyBootstrapped: !!bootstrap,
+  });
+  if (!["all", "http", "public", "membership", "admin"].includes(selection))
+    throw new Error("Expected http, public, membership, admin or all");
+  if (selection === "all" || selection === "http" || selection === "admin") {
     await httpAcceptance(base, mock);
     await contentHTTP(base, db, fixture, root);
+    await adminHTTP(base, mock, bootstrap, resetAdmin);
   }
   if (selection !== "http") {
     const chromiumPath = process.env.CHROMIUM_PATH || undefined;
@@ -123,9 +147,12 @@ try {
     const context = await browser.newContext();
     await guard(context);
 
-    if (selection !== "membership") await publicPages(context, base);
-    if (selection !== "public")
+    if (selection !== "membership" && selection !== "admin")
+      await publicPages(context, base);
+    if (selection !== "public" && selection !== "admin")
       await membership(browser, context, base, mock, guard);
+    if (selection === "all" || selection === "admin")
+      await adminBrowser(browser, base, mock, guard);
   }
   console.log(
     "PASS: temporary local database, no production provider requests"

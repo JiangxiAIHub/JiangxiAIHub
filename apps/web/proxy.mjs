@@ -1,5 +1,6 @@
 // The browser only contacts its own origin. The trusted API origin is server configuration,
 // never request input. Limit forwarded headers, bytes, and redirects; preserve multiple cookies.
+import { apiBodyLimit } from "../api/src/limits.mjs";
 export const requestHeaders = [
   "accept",
   "cookie",
@@ -34,7 +35,7 @@ export async function proxyApi(req, res, next) {
     let bytes = 0;
     for await (const chunk of req) {
       bytes += chunk.length;
-      if (bytes > 65536) {
+      if (bytes > apiBodyLimit(req.url, req.method)) {
         res.writeHead(413);
         return res.end();
       }
@@ -45,7 +46,9 @@ export async function proxyApi(req, res, next) {
       headers,
       body: bytes ? Buffer.concat(chunks) : undefined,
       redirect: "manual",
-      signal: AbortSignal.timeout(18000),
+      signal: AbortSignal.timeout(
+        req.url.startsWith("/api/admin/") ? 65000 : 18000
+      ),
     });
     for (const key of [
       "content-type",

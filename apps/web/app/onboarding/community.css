@@ -479,3 +479,9 @@
     scroll-behavior: auto;
   }
 }
+
+/* An authorized administrator may save the private draft and enter the control plane. */
+.jx-topline {
+  flex-wrap: wrap;
+  row-gap: 0.35rem;
+}

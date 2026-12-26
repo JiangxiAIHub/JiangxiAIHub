@@ -1,6 +1,7 @@
 import { createAuth } from "./auth/index.mjs";
 import { createProfile } from "./profile/index.mjs";
 import { createContent } from "./content/index.mjs";
+import { createAdmin } from "./admin/index.mjs";
 const reply = (status, error) =>
   Response.json(
     { error },
@@ -8,8 +9,9 @@ const reply = (status, error) =>
   );
 export async function createApp({ db, env = process.env, fetchImpl = fetch }) {
   const auth = await createAuth({ db, env, fetchImpl });
-  const profiles = await createProfile({ db, env });
   const content = await createContent({ db, env });
+  const admin = await createAdmin({ db, env, fetchImpl });
+  const profiles = await createProfile({ db, env, isAdmin: admin.isAdmin });
   return async function handle(request) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET")
@@ -27,6 +29,8 @@ export async function createApp({ db, env = process.env, fetchImpl = fetch }) {
     let result;
     if (url.pathname.startsWith("/api/auth/"))
       result = await auth.route(request);
+    else if (url.pathname.startsWith("/api/admin/"))
+      result = await admin.route(request, await auth.user(request));
     else if (
       url.pathname === "/api/me" ||
       url.pathname === "/api/me/onboarding"

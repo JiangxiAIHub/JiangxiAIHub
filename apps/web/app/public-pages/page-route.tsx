@@ -1,6 +1,7 @@
 import type { MetaDescriptor } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { ContentPage } from "./RenderContent";
+import NotFound from "./content/NotFound";
 import type { PublicContent } from "./content-model";
 
 export function publicMeta(page?: PublicContent | null): MetaDescriptor[] {
@@ -50,6 +51,6 @@ export function publicMeta(page?: PublicContent | null): MetaDescriptor[] {
     }) as MetaDescriptor[];
 }
 export function PageRoute() {
-  const { page } = useLoaderData<{ page: PublicContent }>();
-  return <ContentPage page={page} />;
+  const { page } = useLoaderData<{ page: PublicContent | null }>();
+  return page ? <ContentPage page={page} /> : <NotFound />;
 }

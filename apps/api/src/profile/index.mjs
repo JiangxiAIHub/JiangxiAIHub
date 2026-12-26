@@ -63,7 +63,7 @@ async function readJson(request) {
   }
 }
 
-export async function createProfile({ db, env = {} }) {
+export async function createProfile({ db, env = {}, isAdmin = () => false }) {
   await db.exec(migration);
   const FIND =
     "SELECT draft_json, revision, completed_at FROM private_member_profiles WHERE user_id = ?";
@@ -84,7 +84,7 @@ export async function createProfile({ db, env = {} }) {
       : { data: emptyDraft(), revision: 0, completed: false };
   };
   const envelope = (user, state) => ({
-    user: publicUser(user),
+    user: { ...publicUser(user), ...(isAdmin(user) ? { admin: true } : {}) },
     profile: {
       ...state.data,
       revision: state.revision,

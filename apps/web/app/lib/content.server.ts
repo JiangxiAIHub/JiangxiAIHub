@@ -1,5 +1,5 @@
 import type { PublicContent } from "../public-pages/content-model";
-import { apiURL } from "../../proxy.mjs";
+import { requestAPI } from "./api.server";
 
 type Options = { optional?: boolean };
 const cache = new Map<string, { expires: number; page: PublicContent }>();
@@ -22,15 +22,15 @@ export async function getPublicPage(
   slug: string,
   { optional = false }: Options = {}
 ) {
-  if (!/^[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)?$/.test(slug)) {
+  if (!/^[a-z0-9][a-z0-9-]{0,127}(?:\/[a-z0-9][a-z0-9-]{0,127})?$/.test(slug)) {
     if (optional) return null;
     throw new Response("找不到内容", { status: 404 });
   }
   const hit = cache.get(slug);
   if (hit && hit.expires > Date.now()) return hit.page;
   try {
-    const response = await fetch(
-      apiURL("/api/public/pages/" + encodeURIComponent(slug)),
+    const response = await requestAPI(
+      "/api/public/pages/" + encodeURIComponent(slug),
       {
         headers: { Accept: "application/json" },
         redirect: "error",
@@ -43,7 +43,8 @@ export async function getPublicPage(
     if (
       page?.slug !== slug ||
       typeof page.title !== "string" ||
-      typeof page.description !== "string" ||
+      (page.description !== undefined &&
+        typeof page.description !== "string") ||
       !Array.isArray(page.sections) ||
       !page.sections.length ||
       (slug === "chrome" &&
@@ -61,12 +62,16 @@ export async function getPublicPage(
     ) {
       throw new Error("Invalid content payload");
     }
+    const normalized = {
+      ...page,
+      description: page.description ?? "",
+    } as PublicContent;
     if (ttl > 0) {
       // The slug allowlist for public content is normally ~16 records.
       if (cache.size >= 64) cache.delete(cache.keys().next().value!);
-      cache.set(slug, { page, expires: Date.now() + ttl });
+      cache.set(slug, { page: normalized, expires: Date.now() + ttl });
     }
-    return page as PublicContent;
+    return normalized;
   } catch {
     // A missing seeded page or database/service failure must never look like a
     // successful static page or silently substitute a stale content snapshot.

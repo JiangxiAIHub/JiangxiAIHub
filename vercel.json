@@ -1,0 +1,17 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "apps/web/build/client",
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "{apps/api/src/**/*.sql,apps/api/content/**,apps/web/build/server/**,img/**,favicon.png,favicon.svg}",
+      "maxDuration": 60
+    }
+  },
+  "routes": [
+    {"handle":"filesystem"},
+    {"src":"/(.*)","dest":"/api/index"}
+  ]
+}

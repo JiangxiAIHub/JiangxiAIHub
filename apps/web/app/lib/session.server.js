@@ -1,8 +1,8 @@
-import { apiURL } from "../../proxy.mjs";
+import { requestAPI } from "./api.server.js";
 export async function readSession(request) {
   const cookie = request.headers.get("cookie");
   if (!cookie) return { user: null, profile: null };
-  const response = await fetch(apiURL("/api/me"), {
+  const response = await requestAPI("/api/me", {
     headers: { cookie },
     redirect: "error",
     signal: AbortSignal.timeout(5000),

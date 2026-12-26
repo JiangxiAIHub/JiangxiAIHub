@@ -55,11 +55,13 @@ function assertTree(value, depth = 0) {
         ].includes(key)
       )
         throw new Error("Unsafe content property");
-      if (
-        typeof item === "string" &&
-        ["href", "to", "src", "url", "srcSet"].includes(key)
-      )
-        assertURL(item);
+      if (typeof item === "string") {
+        if (["src", "srcSet", "favicon", "image", "imageUrl"].includes(key)) {
+          if (!assetPath(item))
+            throw new Error("Use a registered editorial asset");
+        } else if (["href", "to", "url", "sourceUrl"].includes(key))
+          assertURL(item);
+      }
       assertTree(item, depth + 1);
     }
   } else if (
@@ -77,11 +79,20 @@ function assertURL(value) {
     /[\x00-\x20\\]/.test(value)
   )
     throw new Error("Unsafe content URL");
-  if (
-    (value.startsWith("/") && !value.startsWith("//")) ||
-    value.startsWith("#")
-  )
-    return;
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    try {
+      const u = new URL(value, "https://local.invalid");
+      const decoded = decodeURIComponent(u.pathname);
+      if (
+        u.origin === "https://local.invalid" &&
+        !decoded.startsWith("//") &&
+        !/[\\\x00-\x1f]/.test(decoded)
+      )
+        return;
+    } catch {}
+    throw new Error("Unsafe content URL");
+  }
+  if (value.startsWith("#")) return;
   let url;
   try {
     url = new URL(value);
@@ -112,7 +123,9 @@ function validateAttrs(value) {
       !scalar(item)
     )
       throw new Error("Unsafe element attribute");
-    else if (["href", "src", "srcSet"].includes(key)) assertURL(item);
+    else if (["src", "srcSet"].includes(key)) {
+      if (!assetPath(item)) throw new Error("Use a registered editorial asset");
+    } else if (key === "href") assertURL(item);
     else if (key === "target" && !["_blank", "_self"].includes(item))
       throw new Error("Unsafe target");
     else if (
@@ -189,8 +202,11 @@ function metadata(items) {
       typeof item.content === "string" &&
       (typeof item.name === "string" || typeof item.property === "string")
     ) {
-      if (/^(?:og|twitter):image(?::url)?$/.test(item.name || item.property))
-        assertURL(item.content);
+      if (
+        /^(?:og|twitter):image(?::url)?$/.test(item.name || item.property) &&
+        !assetPath(item.content)
+      )
+        throw new Error("Use a registered editorial asset");
       continue;
     }
     throw new Error("Unsupported metadata descriptor");
@@ -222,9 +238,32 @@ export function validateManifest(manifest) {
     bounded(page.title, "page title", true);
     bounded(page.description, "page description");
     if (page.mainAttrs !== undefined) validateAttrs(page.mainAttrs);
-    if (page.nav !== undefined) validateAttrs(page.nav.brand);
+    if (page.slug === "chrome" || page.nav !== undefined) {
+      if (
+        !obj(page.nav) ||
+        !obj(page.nav.brand) ||
+        !obj(page.nav.contact) ||
+        !Array.isArray(page.nav.primary) ||
+        !Array.isArray(page.nav.secondary) ||
+        !assetPath(page.nav.brand.src) ||
+        !assetPath(page.nav.favicon)
+      )
+        throw new Error("Shared navigation and brand are required");
+      validateAttrs(page.nav.brand);
+      for (const link of [
+        ...page.nav.primary,
+        ...page.nav.secondary,
+        page.nav.contact,
+      ]) {
+        if (!obj(link)) throw new Error("Invalid navigation link");
+        bounded(link.label, "navigation label", true);
+        assertURL(link.href);
+      }
+    }
     if (page.meta !== undefined) metadata(page.meta);
     unique(page.sections, "key", "section");
+    if (!page.sections.length)
+      throw new Error("A page must contain at least one section");
     for (const section of page.sections) {
       stable(section.kind, "section kind");
       bounded(section.title, "section title");
@@ -236,11 +275,25 @@ export function validateManifest(manifest) {
         bounded(entry.title, "entry title");
         bounded(entry.category, "entry category");
         bounded(entry.date, "entry date");
-        if (entry.kind === "rich-block" || entry.node !== undefined)
+        if (
+          !["gallery-photo", "news-record"].includes(entry.kind) ||
+          entry.node !== undefined
+        )
           node(entry.node, sectionMap, new Set([entry.key]));
-        if (entry.kind === "gallery-photo" && !validPath(entry.src))
-          throw new Error("Invalid gallery image");
+        if (entry.kind === "gallery-photo") {
+          if (!validPath(entry.src)) throw new Error("Invalid gallery image");
+          for (const k of ["category", "alt", "tag", "caption"])
+            bounded(entry[k], "gallery " + k, true);
+        }
         if (entry.kind === "news-record") {
+          stable(entry.id, "news ID");
+          if (
+            !["wechat", "media"].includes(entry.type) ||
+            typeof entry.featured !== "boolean"
+          )
+            throw new Error("Invalid news type");
+          for (const k of ["date", "source", "summary", "label", "category"])
+            bounded(entry[k], "news " + k, entry.sourceStatus !== "missing");
           if (entry.sourceStatus === "missing") {
             if (entry.url !== null || entry.title !== "")
               throw Error("Invalid missing source");

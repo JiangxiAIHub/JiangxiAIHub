@@ -15,6 +15,7 @@ import {
   validateStep,
 } from "./model.mjs";
 import "./community.css";
+import "./avatar.css";
 
 const clean = (draft) =>
   Object.fromEntries(
@@ -24,9 +25,35 @@ const clean = (draft) =>
     ])
   );
 function SessionLinks({ user, profile }) {
-  const location = useLocation(),
-    [error, setError] = useState(""),
-    [pending, setPending] = useState(false);
+  const location = useLocation();
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const [menu, setMenu] = useState("closed");
+  const account = useRef(null);
+  const trigger = useRef(null);
+  const open = menu !== "closed";
+
+  useEffect(() => {
+    setMenu("closed");
+  }, [location.pathname, location.search, user?.id]);
+  useEffect(() => {
+    const outside = (event) => {
+      if (!account.current?.contains(event.target)) setMenu("closed");
+    };
+    const escape = (event) => {
+      if (event.key !== "Escape" || !open) return;
+      event.stopPropagation();
+      setMenu("closed");
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
   if (!user)
     return location.pathname === "/login" ? null : (
       <a
@@ -41,6 +68,7 @@ function SessionLinks({ user, profile }) {
         登录 / 注册
       </a>
     );
+
   async function logout() {
     if (pending) return;
     setPending(true);
@@ -53,18 +81,73 @@ function SessionLinks({ user, profile }) {
       setPending(false);
     }
   }
+  const label = profile?.nickname?.trim() || "成员";
+  const avatar = Array.from(label).slice(0, 1).join("");
   return (
-    <span className="jx-account">
-      <span className="jx-account-name">
-        {profile?.completed
-          ? "成员 · " + (profile.nickname || "已加入")
-          : "新成员"}
-      </span>
-      <button type="button" disabled={pending} onClick={logout}>
-        退出登录
+    <div
+      className="jx-account"
+      ref={account}
+      onPointerEnter={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          window.matchMedia("(hover: hover)").matches
+        )
+          setMenu((state) => (state === "closed" ? "hovered" : state));
+      }}
+      onPointerLeave={() => {
+        if (!account.current?.contains(document.activeElement))
+          setMenu((state) => (state === "hovered" ? "closed" : state));
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget))
+          setMenu("closed");
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className="jx-avatar-trigger"
+        aria-label="账号菜单"
+        aria-expanded={open}
+        aria-controls="jx-account-popover"
+        onClick={() =>
+          setMenu((state) => (state === "pinned" ? "closed" : "pinned"))
+        }
+      >
+        <span aria-hidden="true" className="jx-avatar">
+          {avatar}
+        </span>
+        <span className="jx-avatar-caret" aria-hidden="true">
+          ⌄
+        </span>
       </button>
-      {error && <small role="alert">{error}</small>}
-    </span>
+      <div
+        id="jx-account-popover"
+        className="jx-account-popover"
+        hidden={!open}
+      >
+        <div className="jx-account-summary">
+          <span className="jx-account-name">{label}</span>
+          <small>
+            {user.admin === true
+              ? "管理员"
+              : profile?.completed
+              ? "社区成员"
+              : "入会资料待完善"}
+          </small>
+        </div>
+        {user.admin === true && <a href="/admin">管理后台</a>}
+        <a href="/">社区首页</a>
+        <button type="button" disabled={pending} onClick={logout}>
+          {pending ? "退出中…" : "退出登录"}
+        </button>
+        {error && (
+          <small role="alert" className="jx-err">
+            {error}
+          </small>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -75,7 +158,12 @@ export function CommunityShell({ session }) {
     <>
       <SessionLinks user={user} profile={profile} />
       {user && profile && !profile.completed && (
-        <Onboard key={user.id} userId={user.id} profile={profile} />
+        <Onboard
+          key={user.id}
+          userId={user.id}
+          profile={profile}
+          isAdmin={user.admin === true}
+        />
       )}
     </>
   );
@@ -89,7 +177,7 @@ function FieldError({ name, errors }) {
     </span>
   ) : null;
 }
-function Onboard({ userId, profile }) {
+function Onboard({ userId, profile, isAdmin = false }) {
   const [draft, setDraft] = useState(() => fromProfile(profile));
   const current = useRef(draft),
     server = useRef({
@@ -269,6 +357,10 @@ function Onboard({ userId, profile }) {
     setMessage("");
     try {
       if (kind !== "logout-now") await flush(kind === "advance" && step === 2);
+      if (kind === "admin" && isAdmin) {
+        window.location.assign("/admin");
+        return;
+      }
       if (kind === "logout" || kind === "logout-now") {
         try {
           await api("/api/auth/logout", { method: "POST", body: {} });
@@ -370,6 +462,18 @@ function Onboard({ userId, profile }) {
             >
               {leaving ? "继续填写" : "稍后填写"}
             </button>
+            {isAdmin && (
+              <button
+                type="button"
+                disabled={busy || conflict}
+                onClick={() => action("admin")}
+              >
+                进入管理后台
+              </button>
+            )}
+            {isAdmin && conflict && (
+              <a href="/admin">不保存本页修改，进入管理后台</a>
+            )}
           </div>
           <div className="jx-progress" aria-hidden="true">
             {STEPS.map((_, i) => (

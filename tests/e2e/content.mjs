@@ -71,7 +71,12 @@ async function pageResponse(content, url, origin = "https://fixture.test") {
   );
 }
 
-export async function seedFixtureContent(db, root, env) {
+export async function seedFixtureContent(
+  db,
+  root,
+  env,
+  { alreadyBootstrapped = false } = {}
+) {
   const manifest = JSON.parse(
     await readFile(
       path.join(root, "apps/api/content/public-pages.json"),
@@ -83,10 +88,16 @@ export async function seedFixtureContent(db, root, env) {
   const blank = await pageResponse(content, contentURL("home"));
   assert.equal(
     blank.status,
-    503,
-    "Unseeded database must not claim successful content rendering"
+    alreadyBootstrapped ? 200 : 503,
+    "Content bootstrap state"
   );
-  await importContent({ db, manifest, assets });
+  const seeded = await importContent({ db, manifest, assets });
+  if (alreadyBootstrapped)
+    assert.equal(
+      seeded.changed,
+      false,
+      "Admin built-in import matches frozen source manifest/assets"
+    );
   // Compare fully assembled API documents, including all independently stored
   // categories/entries, before and after running the same import again.
   const a = await snapshots(content, manifest);
