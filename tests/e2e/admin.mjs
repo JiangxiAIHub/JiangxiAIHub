@@ -894,11 +894,24 @@ export async function adminBrowser(browser, base, mock, guard) {
     assert.ok(
       (await (await ctx.request.get(base + "/api/me")).json()).user.admin
     );
-    // An authorized bootstrap admin can access administration before personal
-    // onboarding, but the public community still requires their profile.
+    // Administrators are never blocked by their own optional onboarding; they
+    // can open it from the account menu and close it without signing out.
     await page.goto(base + "/");
     const onboarding = page.getByRole("dialog", { name: /完善入会资料/ });
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await expect(onboarding).toHaveCount(0);
+    const menu = page.getByRole("button", { name: "账号菜单" });
+    await menu.click();
+    await page.getByRole("button", { name: "完善入会资料" }).click();
     await expect(onboarding).toBeVisible();
+    await onboarding.getByRole("button", { name: "稍后填写" }).click();
+    await expect(onboarding).toHaveCount(0);
+    assert.ok(
+      (await (await ctx.request.get(base + "/api/me")).json()).user.admin,
+      "Closing optional onboarding keeps the admin signed in"
+    );
+    await menu.click();
+    await page.getByRole("button", { name: "完善入会资料" }).click();
     await onboarding.getByRole("button", { name: "进入管理后台" }).click();
     await expect(page).toHaveURL(base + "/admin");
     assert.equal(
@@ -908,7 +921,7 @@ export async function adminBrowser(browser, base, mock, guard) {
       "Admin entry does not fabricate membership completion"
     );
     await page.goto(base + "/");
-    await expect(onboarding).toBeVisible();
+    await expect(onboarding).toHaveCount(0);
     const filled = await ctx.request.post(base + "/api/me/onboarding", {
       headers: { Origin: base },
       data: {

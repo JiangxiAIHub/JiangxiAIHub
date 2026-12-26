@@ -24,7 +24,7 @@ const clean = (draft) =>
       typeof v === "string" ? v.trim() : v,
     ])
   );
-function SessionLinks({ user, profile }) {
+function SessionLinks({ user, profile, onOnboard }) {
   const location = useLocation();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -130,13 +130,27 @@ function SessionLinks({ user, profile }) {
           <span className="jx-account-name">{label}</span>
           <small>
             {user.admin === true
-              ? "管理员"
+              ? profile?.completed
+                ? "管理员"
+                : "管理员 · 入会资料待完善"
               : profile?.completed
               ? "社区成员"
               : "入会资料待完善"}
           </small>
         </div>
         {user.admin === true && <a href="/admin">管理后台</a>}
+        {onOnboard && (
+          <button
+            type="button"
+            className="jx-account-action"
+            onClick={() => {
+              setMenu("closed");
+              onOnboard();
+            }}
+          >
+            完善入会资料
+          </button>
+        )}
         <a href="/">社区首页</a>
         <button type="button" disabled={pending} onClick={logout}>
           {pending ? "退出中…" : "退出登录"}
@@ -154,15 +168,29 @@ function SessionLinks({ user, profile }) {
 export function CommunityShell({ session }) {
   const user = session?.user,
     profile = session?.profile;
+  const isAdmin = user?.admin === true;
+  // Members must finish onboarding before using the community. Administrators
+  // operate the site: their own profile is optional and never blocks a page.
+  const [adminOnboard, setAdminOnboard] = useState(false);
+  const pending = !!(user && profile && !profile.completed);
   return (
     <>
-      <SessionLinks user={user} profile={profile} />
-      {user && profile && !profile.completed && (
+      <SessionLinks
+        user={user}
+        profile={profile}
+        onOnboard={
+          pending && isAdmin && !adminOnboard
+            ? () => setAdminOnboard(true)
+            : undefined
+        }
+      />
+      {pending && (!isAdmin || adminOnboard) && (
         <Onboard
           key={user.id}
           userId={user.id}
           profile={profile}
-          isAdmin={user.admin === true}
+          isAdmin={isAdmin}
+          onClose={isAdmin ? () => setAdminOnboard(false) : undefined}
         />
       )}
     </>
@@ -177,7 +205,7 @@ function FieldError({ name, errors }) {
     </span>
   ) : null;
 }
-function Onboard({ userId, profile, isAdmin = false }) {
+function Onboard({ userId, profile, isAdmin = false, onClose }) {
   const [draft, setDraft] = useState(() => fromProfile(profile));
   const current = useRef(draft),
     server = useRef({
@@ -357,6 +385,10 @@ function Onboard({ userId, profile, isAdmin = false }) {
     setMessage("");
     try {
       if (kind !== "logout-now") await flush(kind === "advance" && step === 2);
+      if (kind === "close" && onClose) {
+        if (alive.current) onClose();
+        return;
+      }
       if (kind === "admin" && isAdmin) {
         window.location.assign("/admin");
         return;
@@ -425,7 +457,9 @@ function Onboard({ userId, profile, isAdmin = false }) {
       onKeyDown={keepFocus}
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) setLeaving(true);
+        if (busy) return;
+        if (onClose) action("close");
+        else setLeaving(true);
       }}
     >
       <div className="jx-panel">
@@ -455,13 +489,23 @@ function Onboard({ userId, profile, isAdmin = false }) {
         <section className="jx-form-side">
           <div className="jx-topline">
             <span>新成员入会 · {step + 1} / 3</span>
-            <button
-              type="button"
-              onClick={() => setLeaving((v) => !v)}
-              disabled={busy}
-            >
-              {leaving ? "继续填写" : "稍后填写"}
-            </button>
+            {onClose ? (
+              <button
+                type="button"
+                onClick={() => action("close")}
+                disabled={busy || conflict}
+              >
+                稍后填写
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setLeaving((v) => !v)}
+                disabled={busy}
+              >
+                {leaving ? "继续填写" : "稍后填写"}
+              </button>
+            )}
             {isAdmin && (
               <button
                 type="button"

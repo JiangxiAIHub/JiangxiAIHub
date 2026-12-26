@@ -165,9 +165,10 @@ export async function membership(browser, context, base, mock, guard) {
       .getByRole("textbox", { name: /验证码/ })
       .fill(mock.mail.get(email));
     await alt.getByRole("button", { name: /验证并登录/ }).click();
+    // The dialog opens after hydration; allow slower CI/workspace machines.
     await expect(
       alt.getByRole("dialog", { name: /完善入会资料/ })
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20000 });
     const state = await get(other);
     assert.notEqual(state.user.id, owner);
     assert.equal(state.profile.nickname, "");
