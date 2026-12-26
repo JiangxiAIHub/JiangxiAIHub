@@ -1,0 +1,13 @@
+import { apiURL } from "../../proxy.mjs";
+export async function readSession(request) {
+  const cookie = request.headers.get("cookie");
+  if (!cookie) return { user: null, profile: null };
+  const response = await fetch(apiURL("/api/me"), {
+    headers: { cookie },
+    redirect: "error",
+    signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok)
+    throw new Response("账号服务暂时不可用，请稍后重试。", { status: 503 });
+  return response.json();
+}

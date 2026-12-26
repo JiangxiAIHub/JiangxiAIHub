@@ -1,0 +1,219 @@
+/* ===== Page-specific styles for AI 日报 page ===== */
+.aidaily-hero {
+  position: relative;
+  padding: 120px 0 64px;
+  background: radial-gradient(
+      ellipse at 30% 20%,
+      rgba(74, 125, 247, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 80% 80%,
+      rgba(217, 119, 87, 0.08),
+      transparent 55%
+    ),
+    var(--bg);
+  overflow: hidden;
+}
+.aidaily-hero .container {
+  position: relative;
+  z-index: 1;
+}
+.aidaily-hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(34px, 6vw, 56px);
+  font-weight: 900;
+  line-height: 1.15;
+  margin: 14px 0 18px;
+}
+.aidaily-hero p {
+  font-size: clamp(15px, 2vw, 18px);
+  color: var(--text-2);
+  max-width: 640px;
+  line-height: 1.8;
+}
+.aidaily-hero .hero-pulse {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 8px 16px;
+  background: rgba(74, 125, 247, 0.08);
+  border: 1px solid rgba(74, 125, 247, 0.18);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tech-blue, #2b6df7);
+}
+.aidaily-hero .hero-pulse .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+  animation: pulse-ring 2s ease-out infinite;
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(34, 197, 94, 0);
+  }
+}
+
+/* 资讯来源网格 */
+.src-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 18px;
+  margin-top: 36px;
+}
+.src-card {
+  padding: 26px 22px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.src-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  border-color: rgba(74, 125, 247, 0.25);
+}
+.src-card .src-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.src-card h4 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.src-card p {
+  font-size: 13px;
+  color: var(--text-2);
+  line-height: 1.6;
+  margin: 0;
+}
+.src-card .src-tag {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: rgba(74, 125, 247, 0.08);
+  color: var(--tech-blue, #2b6df7);
+}
+
+/* 价值卡片 */
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+  margin-top: 36px;
+}
+.value-item {
+  padding: 32px 26px;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, rgba(0, 0, 0, 0.06));
+  border-radius: 18px;
+  text-align: center;
+}
+.value-item .vi-num {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #4a7df7, #2b6df7);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.value-item h4 {
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.value-item p {
+  font-size: 14px;
+  color: var(--text-2);
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* CTA 区 */
+.aidaily-cta {
+  margin-top: 48px;
+  padding: 56px 40px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  text-align: center;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.aidaily-cta::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+      circle at 30% 40%,
+      rgba(74, 125, 247, 0.15),
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 70% 70%,
+      rgba(217, 119, 87, 0.12),
+      transparent 45%
+    );
+  pointer-events: none;
+}
+.aidaily-cta > * {
+  position: relative;
+  z-index: 1;
+}
+.aidaily-cta h3 {
+  font-family: var(--serif);
+  font-size: clamp(22px, 4vw, 32px);
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+.aidaily-cta p {
+  font-size: 15px;
+  opacity: 0.8;
+  max-width: 520px;
+  margin: 0 auto 28px;
+  line-height: 1.8;
+}
+.aidaily-cta .btn {
+  font-size: 16px;
+  padding: 14px 32px;
+}
+
+@media (max-width: 540px) {
+  .aidaily-hero {
+    padding: 90px 0 44px;
+  }
+  .src-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .src-card {
+    padding: 20px 16px;
+  }
+  .aidaily-cta {
+    padding: 40px 22px;
+  }
+}

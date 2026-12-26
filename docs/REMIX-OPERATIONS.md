@@ -1,0 +1,46 @@
+# 社区站：运行与上线检查
+
+## 架构
+
+```
+浏览器（同源 HTTPS）
+  └─ Remix Web :3000 → 静态资源 / 服务端页面 / 登录页
+       └─ /api/* 受限转发 → 独立 Node API :4001
+                              ├─ d1v OAuth 与 ES256/JWKS 验证
+                              ├─ Resend 邮箱验证码
+                              └─ d1v Neon PostgreSQL / 本地 SQLite
+```
+
+公开内容来自原站迁移种子。站点导航、栏目信息、正文/活动条目、图片引用通过规范化的公共内容表持久化；SSR loader 向独立 API 读取，不静态内嵌编辑内容，也不读取私密申请资料。16 个公开入口、旧链接映射及交互见 [路由验收表](PAGE-PARITY.md)。在线运行时由 `apps/web` 的 Remix 路由负责；仓库根的旧 HTML/JS 和旧的静态部署脚本仅用于迁移对照/回滚，不应作为新版站点入口。Web 不连接数据库或读取 OAuth 密钥。在生产应以两个独立进程/容器运行，它们也可分布在不同主机，通过内网 API_ORIGIN 通信。不要为只添加登录的需求把成员资料暴露在公开名录。
+
+## 本地开发
+
+1. 安装 Node.js **24.x**。在仓库根运行 `npm ci`。
+2. 复制 `.env.example` 为根目录 `.env`。不配置提供方也可浏览全站：登录页明确显示不可用，不会发送假验证码或伪造成功。
+3. 首次运行前，用 `npm run seed:content` 导入公开内容。该导入操作在使用项目数据库时有写入效果，先确认环境仅指向开发库。然后 `npm run dev` 同时开启 Remix 和独立 API。访问 **http://127.0.0.1:3000**（须与 `PUBLIC_ORIGIN` 完全相同）。该命令读取根目录的 `.env`。开发用 SQLite 默认写入根目录 `.data/community.sqlite`。
+4. `npm test` 运行鉴权/校验/草稿恢复测试。浏览器验收：`npm run build`，`npx --no-install playwright install chromium`，`npm run test:e2e`。测试自动分配端口、建立独立临时数据库，模拟邮件与签名 OIDC 服务；不会动用真实成员或发送真实邮件。
+
+## d1v 配置（管理员部署时）
+
+- 在获准的 d1v 项目中启用 database、email、Sign in with d1v。取平台提供的 **DATABASE_URL**（池化 Neon PostgreSQL）、**RESEND_API_KEY / RESEND_FROM_EMAIL** 和 **D1V_OAUTH_ISSUER / CLIENT_ID / CLIENT_SECRET**。生成独立高熵 **AUTH_SECRET**。勿把这些变量以 VITE_ 前缀暴露，也不要把 .env 提交到 Git。
+- 指定唯一公开 `PUBLIC_ORIGIN`（如 `https://jiangxiai.top`），在 d1v 域名配置精确匹配 `https://jiangxiai.top/api/auth/d1v/callback`。使用可发信的已验证发件域；真实提供方回调、退信和实际邮件收取需凭证持有人在 staging 单独验收。[d1v 官方环境表](https://www.d1v.ai/docs/environment) · [官方登录说明](https://www.d1v.ai/docs/sign-in-with-d1v) · [具体鉴权约束](auth.md)。
+- API 启动时执行幂等建表；空库必须先经管理员运行独立的内容导入命令，不会自动写入、覆盖编辑内容或回退静态内嵌正文。数据库角色必须有对应表/索引及 CRUD 权限，数据库连接走 TLS 并用部署平台的秘密存储。生产 Neon 通过 `@neondatabase/serverless` 的 WebSocket Pool 连接，无需常驻本地 Postgres。SQLite 只适合单实例、可靠持久磁盘和可验证备份，不适合无状态/弹性多实例。
+- 根目录 `npm ci && npm run build`，然后由进程管理器分别启动 `npm run start:api`、`npm run start:web`，均应设置 `NODE_ENV=production`。生产启动不自动读根 .env：通过服务管理器注入各自变量。Web 只需 `PUBLIC_ORIGIN/PORT/HOST/API_ORIGIN`；API 需要 `PUBLIC_ORIGIN/API_PORT/API_HOST` 和上述服务端凭证。默认仅监听 127.0.0.1，跨容器时显式设置内部接口与 API_ORIGIN，不向公网开放 API 端口。
+- TLS 反向代理将**整个站点**（包括 /api）转到 Web，保留 Host，禁止缓存个人响应和会话 Cookie，**不要**用旧 nginx 的 `try_files …index.html` 或 `python -m http.server`。本 PR 不替换正在运行的服务器、不下发任何域名或平台配置。
+- 验证：访问 /、/login、/events 和旧 .html；确认 /api/health 和 /api/auth/options；用获准的测试账户完成两种登录、草稿保存→退出→续填→完成，检查下次不再提示。备份成员数据库，限制审核运营访问；联系方式、自我介绍、登录标识不提供公开查询接口。已有技术名录与私密申请资料没有合并。[资料/权限约定](profile.md)。
+
+本次不实现运营审核后台、自动拉群或批量通知。资料提交并不等于审核通过，也不会擅自发给组织者。
+
+## 公共内容和对象存储
+
+公共内容种子与入会资料分别存储。首先导入并验证内容表、路由、原始资源路径和 SHA-256；核对项目及资产书面许可后，才将授权媒体上传至该社区的开发环境 d1v Storage 并验证可公开读取对象的内容类型、大小和摘要。导入验证过的媒体映射（不要将密钥、签名 URL 或用户私密资料加入种子），页面 API 输出已映射的长期对象链接。开发可以保留现有仓库管理的路径；启用 REQUIRE_D1V_STORAGE=1 时未完成对象映射不得冒充迁移成功。生产切换必须逐步核验，不由 PR 自动部署。
+
+现有冻结种子包括 15 个页面正文及 1 个共享导航/页脚、66 个区段、250 个条目；含 32 张图库照片、38 个原始新闻槽（1 个原站无来源，明确保留为空白来源）、8 个原始同城圈条目、49 条媒体路径（48 个唯一 SHA-256）。所有公共 API 路由均为只读，资料不会混入私密入会数据。导入远程数据库需显式 `--allow-remote-db`；已有不同的内容快照被保护，只有确认覆盖时传 `--replace`。默认开发模式不访问远程数据库，不生成假对象链接；`REQUIRE_D1V_STORAGE=1` 时 49 个路径均必须通过严格映射检查。
+
+开发环境映射已核验后，可在确认 DATABASE_URL 指向授权开发项目的前提下执行：
+
+```sh
+npm run seed:content -- --media-map .data/d1v-assets.json --allow-remote-db
+```
+
+以上命令不自动创建云项目，也不发送邮件。首次导入安全地创建内容表；入会、身份、会话表不参与内容快照替换。

@@ -1,0 +1,146 @@
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { once } from "node:events";
+import { createServer } from "node:net";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { createApp } from "../../apps/api/src/app.mjs";
+import { openDatabase } from "../../apps/api/src/db.mjs";
+import { serve } from "../../apps/api/src/http.mjs";
+import { fixtureEnv, provider } from "./provider.mjs";
+import { publicPages } from "./public.mjs";
+import { membership } from "./member.mjs";
+import { httpAcceptance } from "./http.mjs";
+import { seedFixtureContent, contentHTTP } from "./content.mjs";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+if (!existsSync(path.join(root, "apps/web/build/server/index.js")))
+  throw new Error("Build the Remix app first: npm run build");
+const temp = await mkdtemp(path.join(tmpdir(), "jiangxi-e2e-"));
+async function availablePort() {
+  const probe = createServer().listen(0, "127.0.0.1");
+  await once(probe, "listening");
+  const port = probe.address().port;
+  await new Promise((resolve) => probe.close(resolve));
+  return port;
+}
+const now = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+let db, api, web, browser;
+try {
+  const webPort = await availablePort(),
+    apiPort = await availablePort();
+  if (webPort === apiPort)
+    throw new Error("Local ephemeral port collision; retry once");
+  const base = "http://127.0.0.1:" + webPort,
+    apiOrigin = "http://127.0.0.1:" + apiPort;
+  // Deliberately do NOT inherit API/database/provider credentials from the shell.
+  const env = {
+    ...fixtureEnv,
+    NODE_ENV: "test",
+    PUBLIC_ORIGIN: base,
+    API_ORIGIN: apiOrigin,
+    API_HOST: "127.0.0.1",
+    API_PORT: String(apiPort),
+    DATABASE_PATH: path.join(temp, "test.sqlite"),
+  };
+  const mock = await provider();
+  db = await openDatabase(env);
+  const handle = await createApp({ db, env, fetchImpl: mock.fetchImpl });
+  api = serve({ handle, env });
+  api.listen(apiPort, "127.0.0.1");
+  if (!api.listening) await once(api, "listening");
+  web = spawn(process.execPath, ["server.mjs"], {
+    cwd: path.join(root, "apps/web"),
+    stdio: ["ignore", "pipe", "pipe"],
+    env: {
+      PATH: process.env.PATH,
+      PORT: String(webPort),
+      HOST: "127.0.0.1",
+      API_ORIGIN: apiOrigin,
+      PUBLIC_ORIGIN: base,
+      NODE_ENV: "production",
+    },
+  });
+  let log = "";
+  for (const stream of [web.stdout, web.stderr])
+    stream.on("data", (d) => {
+      log = (log + String(d)).slice(-3000);
+    });
+  let ready = false;
+  for (let i = 0; i < 160; i++) {
+    if (web.exitCode !== null)
+      throw new Error("Web stopped before ready: " + log);
+    try {
+      const r = await fetch(base + "/api/auth/options");
+      if (r.ok) {
+        let o = await r.json();
+        if (o.d1v && o.email) {
+          ready = true;
+          break;
+        }
+      }
+    } catch {}
+    await now(100);
+  }
+  if (!ready)
+    throw new Error("Timed out waiting for public web/API entry: " + log);
+  // Real SSR must fail closed on a completely empty DB, before any seed.
+  const emptyHome = await fetch(base + "/");
+  assert.equal(
+    emptyHome.status,
+    503,
+    "Real frontend cannot serve baked public page when database is empty"
+  );
+  assert.ok(!(await emptyHome.text()).includes("江西 AI 圈实践观察"));
+  const fixture = await seedFixtureContent(db, root, env);
+  const selection = process.argv[2] || "all";
+  if (!["all", "http", "public", "membership"].includes(selection))
+    throw new Error("Expected http, public, membership or all");
+  if (selection === "all" || selection === "http") {
+    await httpAcceptance(base, mock);
+    await contentHTTP(base, db, fixture, root);
+  }
+  if (selection !== "http") {
+    const chromiumPath = process.env.CHROMIUM_PATH || undefined;
+    browser = await chromium.launch({
+      executablePath: chromiumPath,
+      headless: true,
+      args: [
+        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1",
+      ],
+    });
+    // Only the loopback web origin is reachable from browser pages. The D1V start URL is
+    // fulfilled by a more-specific local route before any IdP redirect occurs.
+    const guard = async (ctx) =>
+      ctx.route("**/*", (r) => {
+        const u = new URL(r.request().url());
+        return u.origin === base ? r.continue() : r.abort("blockedbyclient");
+      });
+    const context = await browser.newContext();
+    await guard(context);
+
+    if (selection !== "membership") await publicPages(context, base);
+    if (selection !== "public")
+      await membership(browser, context, base, mock, guard);
+  }
+  console.log(
+    "PASS: temporary local database, no production provider requests"
+  );
+} finally {
+  await browser?.close();
+  if (web && web.exitCode === null) {
+    const stopped = once(web, "exit");
+    web.kill("SIGTERM");
+    await stopped;
+  }
+  if (api) {
+    api.closeAllConnections();
+    await new Promise((resolve) => api.close(resolve));
+  }
+  if (db) await db.close();
+  await rm(temp, { recursive: true, force: true });
+}

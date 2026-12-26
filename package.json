@@ -1,0 +1,20 @@
+{
+  "name": "jiangxi-ai-hub",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build -w @jx/web",
+    "start:api": "npm start -w @jx/api",
+    "start:web": "npm start -w @jx/web",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "node tests/e2e/run.mjs",
+    "seed:content": "node scripts/seed-content.mjs"
+  }
+}

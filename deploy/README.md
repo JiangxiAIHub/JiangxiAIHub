@@ -1,3 +1,5 @@
+> **旧版静态站部署说明。** 新版 Remix/Node 服务请使用 [运行与上线检查](../docs/REMIX-OPERATIONS.md)，不要用下列脚本部署新站。
+
 # jiangxiai.top 阿里云部署指南
 
 ## 一、购买阿里云轻量应用服务器
