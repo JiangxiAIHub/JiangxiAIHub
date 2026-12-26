@@ -203,6 +203,7 @@ test("seed preview writes nothing, confirm digest, idempotent import; all normal
     entries: 250,
     assets: 49,
     remoteAssets: 0,
+    localAssets: 8,
   });
   assert.equal(
     (await db.prepare("SELECT COUNT(*) AS n FROM editorial_entries").get()).n,

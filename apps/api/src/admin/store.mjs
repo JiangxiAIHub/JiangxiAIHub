@@ -92,6 +92,7 @@ export function countsOf(pages, assets) {
     ),
     assets: assets.length,
     remoteAssets: assets.filter((a) => a.fileId && a.url).length,
+    localAssets: assets.filter((a) => LOCAL_ONLY_ASSETS.has(a.path)).length,
   };
 }
 // Raw editor records retain original asset paths and never expose auth/profile data.

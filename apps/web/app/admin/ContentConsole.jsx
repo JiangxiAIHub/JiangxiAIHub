@@ -25,6 +25,7 @@ const groupLabels = {
   entries: "条目",
   assets: "素材",
   remoteAssets: "已映射素材",
+  localAssets: "本站直出素材",
 };
 const typeLabels = {
   "rich-block": "正文与布局",
