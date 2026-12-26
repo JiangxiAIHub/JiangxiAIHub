@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { json, redirect } from "@remix-run/node";
-import { Link, useLoaderData, useNavigate } from "@remix-run/react";
+import { Link, useLoaderData, useNavigate, useNavigation } from "@remix-run/react";
 import { requestAPI } from "../lib/api.server.js";
 import { api } from "../onboarding/model.mjs";
 import { AppearanceSelect } from "../components/Appearance";
@@ -8,6 +8,7 @@ import { BrandIdentity } from "../components/BrandIdentity";
 import Members from "../admin/Members.jsx";
 import ContentConsole from "../admin/ContentConsole.jsx";
 import "../admin/admin.css";
+import "../admin/workspace.css";
 
 const tabs = [
   ["members", "成员管理", "审核与入会资料"],
@@ -84,6 +85,7 @@ export async function loader({ request }) {
 export default function Admin() {
   const data = useLoaderData();
   const navigate = useNavigate();
+  const navigation = useNavigation();
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   async function logout() {
@@ -110,8 +112,16 @@ export default function Admin() {
       </main>
     );
   const { user, tab } = data;
+  // Mark only a requested sibling route as pending; the server-confirmed
+  // section remains the current page until Remix commits the new loader.
+  const requested =
+    navigation.state === "loading" && navigation.location?.pathname === "/admin"
+      ? new URLSearchParams(navigation.location.search).get("tab")
+      : null;
+  const pendingTab = requested !== tab && tabs.some(([id]) => id === requested)
+    ? requested : null;
   return (
-    <div className="jx-admin">
+    <div className="jx-admin jx-workspace">
       <header className="jx-admin-top">
         <div className="jx-admin-brand">
           <a href="/">
@@ -150,6 +160,7 @@ export default function Admin() {
                 to={"/admin?tab=" + id}
                 preventScrollReset
                 aria-current={tab === id ? "page" : undefined}
+                data-pending={pendingTab === id || undefined}
               >
                 <TabIcon id={id} />
                 <span>{label}</span>
@@ -159,7 +170,7 @@ export default function Admin() {
           </nav>
           <div className="jx-admin-privacy">所有管理操作由服务端验证权限。</div>
         </aside>
-        <main className="jx-admin-main" id="main-content">
+        <main className="jx-admin-main" id="main-content" aria-busy={pendingTab ? true : undefined}>
           {tab === "members" ? (
             <Members key={user.id} ownerId={user.id} />
           ) : (

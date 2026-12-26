@@ -141,7 +141,21 @@ export function PublicNavigation({
                   setMenuState((s) => (s === "pinned" ? "closed" : "pinned"))
                 }
               >
-                更多 <span className="nav-drop-caret" aria-hidden="true" />
+                <span>更多</span>
+                <svg
+                  className="jx-nav-chevron"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
               <div id="moreLinks" className="nav-drop-menu" hidden={!more}>
                 {links(nav.secondary)}
@@ -153,32 +167,34 @@ export function PublicNavigation({
               </Link>
             )}
           </div>
-          <AppearanceSelect />
-          {account}
-          <button
-            className="nav-toggle"
-            type="button"
-            id="navToggle"
-            ref={menuButton}
-            aria-label={expanded ? "关闭菜单" : "菜单"}
-            aria-expanded={expanded}
-            disabled={!ready}
-            aria-controls="primaryNav"
-            onClick={() => {
-              setExpanded(!expanded);
-              if (!expanded)
-                requestAnimationFrame(() =>
-                  navRoot.current
-                    ?.querySelector<HTMLAnchorElement>("#primaryNav > a")
-                    ?.focus()
-                );
-              setMenuState("closed");
-            }}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
+          <div className="jx-nav-tools">
+            <AppearanceSelect />
+            {account}
+            <button
+              className="nav-toggle"
+              type="button"
+              id="navToggle"
+              ref={menuButton}
+              aria-label={expanded ? "关闭菜单" : "菜单"}
+              aria-expanded={expanded}
+              disabled={!ready}
+              aria-controls="primaryNav"
+              onClick={() => {
+                setExpanded(!expanded);
+                if (!expanded)
+                  requestAnimationFrame(() =>
+                    navRoot.current
+                      ?.querySelector<HTMLAnchorElement>("#primaryNav > a")
+                      ?.focus()
+                  );
+                setMenuState("closed");
+              }}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
         </div>
       </nav>
     </>

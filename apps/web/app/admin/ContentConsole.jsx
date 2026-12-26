@@ -831,7 +831,7 @@ function ContentEditor({
           <p>管理当前数据库中的页面、栏目和有序条目。</p>
         </div>
         <div className="cc-actions">
-          <span className={dirty ? "cc-pill cc-unsaved" : "cc-pill"}>
+          <span className={dirty ? "cc-pill cc-unsaved cc-sync-state" : "cc-pill cc-sync-state"} role="status" aria-atomic="true">
             {dirty ? "有未保存更改" : "与数据库一致"}
           </span>
           <Button disabled={busy} onClick={reload}>

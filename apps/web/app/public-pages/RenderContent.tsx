@@ -111,6 +111,9 @@ function render(
       </Link>
     );
   }
+  // Clip only the documentary photograph. Its caption and every control stay still.
+  if (node.tag === "img" && anc[anc.length - 1]?.cls.has("hero-photo"))
+    return <div className="jx-scene-frame">{createElement("img", attrs)}</div>;
   return createElement(node.tag, attrs, ...children);
 }
 export function SectionContent({ section }: { section: Section }) {

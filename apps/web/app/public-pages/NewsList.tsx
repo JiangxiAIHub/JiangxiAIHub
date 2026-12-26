@@ -11,6 +11,7 @@ const filters = [
 ] as const;
 export function NewsList({ news }: { news: NewsRecord[] }) {
   const [filter, setFilter] = useState<string>("all");
+  const [didFilter, setDidFilter] = useState(false);
   const visible = news.filter((n) => filter === "all" || n.type === filter);
   return (
     <>
@@ -27,7 +28,10 @@ export function NewsList({ news }: { news: NewsRecord[] }) {
             aria-pressed={key === filter}
             className={`news-type-tab${key === filter ? " active" : ""}`}
             data-type-filter={key}
-            onClick={() => setFilter(key)}
+            onClick={() => {
+              setDidFilter(true);
+              setFilter(key);
+            }}
           >
             {label} (
             {key === "all"
@@ -38,7 +42,12 @@ export function NewsList({ news }: { news: NewsRecord[] }) {
         ))}
       </div>
       <p className="jx-result-count" role="status">
-        共 {visible.length} 条记录
+        <span
+          key={filter}
+          className={didFilter ? "jx-filter-receipt" : undefined}
+        >
+          共 {visible.length} 条记录
+        </span>
       </p>
       <div className="news-timeline" id="newsTimeline">
         {visible.map((n) => {

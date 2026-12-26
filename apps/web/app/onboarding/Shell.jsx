@@ -17,6 +17,7 @@ import {
 import { BrandMark } from "../components/BrandIdentity";
 import "./community.css";
 import "./avatar.css";
+import "./flow-motion.css";
 
 const clean = (draft) =>
   Object.fromEntries(
@@ -59,6 +60,7 @@ function SessionLinks({ user, profile, onOnboard }) {
     return location.pathname === "/login" ? null : (
       <a
         className="jx-account-link"
+        aria-label="登录 / 注册"
         href={
           "/login?returnTo=" +
           encodeURIComponent(
@@ -66,7 +68,7 @@ function SessionLinks({ user, profile, onOnboard }) {
           )
         }
       >
-        登录 / 注册
+        登录<span className="jx-register-suffix"> / 注册</span>
       </a>
     );
 
@@ -237,7 +239,8 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
     currentInput = useRef(null);
   const [step, setStep] = useState(() => resumeStep(draft)),
     [errors, setErrors] = useState({}),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [travel, setTravel] = useState(null);
   const [save, setSave] = useState(""),
     [message, setMessage] = useState(""),
     [conflict, setConflict] = useState(false),
@@ -425,6 +428,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
       }
       if (kind === "advance" || kind === "back") {
         setErrors({});
+        setTravel(kind === "back" ? "back" : "forward");
         setStep((s) => s + (kind === "back" ? -1 : 1));
       }
     } catch (e) {
@@ -463,10 +467,15 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
     }
   }
   const roleHint = "已选 " + draft.roles.length + " / 2";
+  const restored = (profile.revision ?? 0) > 0;
+  const saveTone = conflict || save === "未保存" ? "error"
+    : save === "保存中…" ? "saving"
+    : save === "修改待保存" ? "pending"
+    : save === "草稿已保存" || restored ? "saved" : "idle";
   return (
     <dialog
       ref={dialog}
-      className="jx-dialog"
+      className="jx-dialog jx-member-flow"
       aria-label="完善入会资料"
       onKeyDown={keepFocus}
       onCancel={(e) => {
@@ -583,7 +592,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                   ][step]
                 }
               </p>
-              <fieldset disabled={busy || conflict} className="jx-fields">
+              <fieldset key={step} disabled={busy || conflict} className="jx-fields" data-travel={travel || undefined}>
                 {step === 0 && (
                   <>
                     <label htmlFor="jx-nickname">称呼 / 昵称</label>
@@ -649,7 +658,8 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                       className="jx-roles"
                       id="jx-roles"
                       tabIndex="-1"
-                      aria-describedby="jx-role-hint"
+                      aria-invalid={!!errors.roles}
+                      aria-describedby={errors.roles ? "jx-role-hint jx-err-roles" : "jx-role-hint"}
                     >
                       <legend>
                         当前身份{" "}
@@ -730,8 +740,9 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                 )}
               </fieldset>
               <div className="jx-foot">
-                <span className="jx-status" role="status">
-                  {save || "下次登录可继续填写"}
+                <span className="jx-status jx-save-receipt" data-state={saveTone} role="status" aria-atomic="true">
+                  <span className="jx-receipt-sign" aria-hidden="true"/>
+                  {save || (restored ? "已接上次草稿" : "下次登录可继续填写")}
                 </span>
                 <div className="jx-buttons">
                   {step > 0 && (

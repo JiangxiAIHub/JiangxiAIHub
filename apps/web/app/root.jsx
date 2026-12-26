@@ -29,6 +29,8 @@ export const links = () => [
   { rel: "stylesheet", href: "/public-interactions.css" },
   { rel: "stylesheet", href: "/theme.css" },
   { rel: "stylesheet", href: "/color-mode.css" },
+  { rel: "stylesheet", href: "/site-rhythm.css" },
+  { rel: "stylesheet", href: "/public-motion.css" },
 ];
 const isControlPath = (path) => path === "/admin" || path.startsWith("/admin/");
 const minimalLayout = (path) => isControlPath(path) || path === "/login";
