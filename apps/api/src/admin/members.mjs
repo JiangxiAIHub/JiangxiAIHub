@@ -20,6 +20,7 @@ function member(row) {
   return {
     id: row.id,
     ...(row.display_name ? { displayName: row.display_name } : {}),
+    ...(row.role === "admin" ? { admin: true } : {}),
     profile: { ...profile, completed, revision: row.profile_revision },
     status: completed ? row.status || "pending" : "incomplete",
     reviewRevision: row.review_revision ?? 0,
@@ -27,7 +28,7 @@ function member(row) {
   };
 }
 const select = `
- SELECT u.id,u.display_name,p.draft_json,p.completed_at,p.revision AS profile_revision,
+ SELECT u.id,u.display_name,u.role,p.draft_json,p.completed_at,p.revision AS profile_revision,
  r.status,r.revision AS review_revision,r.reviewed_at
  FROM private_member_profiles p JOIN auth_users u ON u.id=p.user_id
  LEFT JOIN admin_member_reviews r ON r.user_id=u.id

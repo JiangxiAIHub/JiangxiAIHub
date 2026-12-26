@@ -4,20 +4,23 @@ import assert from "node:assert/strict";
 import { makeHandler } from "../../api/index.mjs";
 import { openDatabase } from "../../apps/api/src/db.mjs";
 import { provider, fixtureEnv } from "./provider.mjs";
+import { setRoleByEmail } from "../../apps/api/src/auth/roles.mjs";
 
 const db = await openDatabase({ DATABASE_PATH: ":memory:" });
 const origin = "https://jx-qa-no-network-dev.d0v.xyz";
 const email = "admin@example.test";
 const env = {
   ...fixtureEnv,
-  ADMIN_EMAILS: email,
   D1V_OAUTH_APP_ORIGINS: "https://jx-qa-no-network.d0v.xyz " + origin,
 };
 try {
   // Fail closed before any database or provider access when a valid production
   // origin, approved database, or sufficiently strong secret is missing.
   await assert.rejects(() =>
-    makeHandler({ db, env: { ...env, PUBLIC_ORIGIN: "http://localhost:3000" } })
+    makeHandler({
+      db,
+      env: { ...env, PUBLIC_ORIGIN: "http://localhost:3000" },
+    })
   );
   await assert.rejects(() =>
     makeHandler({
@@ -35,6 +38,9 @@ try {
   await assert.rejects(() => makeHandler({ env }));
   const mock = await provider();
   const handle = await makeHandler({ db, env, fetchImpl: mock.fetchImpl });
+  // The first administrator is appointed in the database by the operator tool
+  // (scripts/admin-role.mjs grant); no deployment variable confers admin.
+  await setRoleByEmail(db, email, "admin", { provision: true });
   let cookie = "";
   async function req(path, method = "GET", data, other = {}, host = origin) {
     return handle(

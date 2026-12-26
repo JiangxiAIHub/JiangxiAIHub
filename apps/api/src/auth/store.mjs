@@ -1,4 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { ensureRoleColumn } from "./roles.mjs";
 
 export const randomToken = () => randomBytes(32).toString("base64url");
 export const digest = (value) =>
@@ -6,7 +7,9 @@ export const digest = (value) =>
 export const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
 export function authStore(db) {
-  const ready = db.exec(`
+  const ready = db
+    .exec(
+      `
     CREATE TABLE IF NOT EXISTS auth_users (
       id TEXT PRIMARY KEY, email TEXT UNIQUE, display_name TEXT
     );
@@ -31,7 +34,9 @@ export function authStore(db) {
       bucket TEXT PRIMARY KEY, uses INTEGER NOT NULL, expires BIGINT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS auth_limit_expiry ON auth_limits(expires);
-  `);
+  `
+    )
+    .then(() => ensureRoleColumn(db));
   async function prune(now) {
     for (const table of [
       "auth_sessions",
@@ -108,7 +113,7 @@ export function authStore(db) {
     const row = await db
       .prepare(
         `
-      SELECT u.id, u.display_name, u.email FROM auth_sessions s
+      SELECT u.id, u.display_name, u.email, u.role FROM auth_sessions s
       JOIN auth_users u ON u.id=s.user_id WHERE s.key_hash=? AND s.expires>?
     `
       )
@@ -118,6 +123,7 @@ export function authStore(db) {
           id: row.id,
           ...(row.email ? { email: row.email } : {}),
           ...(row.display_name ? { displayName: row.display_name } : {}),
+          role: row.role === "admin" ? "admin" : "member",
         }
       : null;
   }

@@ -12,6 +12,7 @@ import { createApp } from "../../apps/api/src/app.mjs";
 import { openDatabase } from "../../apps/api/src/db.mjs";
 import { serve } from "../../apps/api/src/http.mjs";
 import { fixtureEnv, provider } from "./provider.mjs";
+import { setRoleByEmail } from "../../apps/api/src/auth/roles.mjs";
 import { publicPages } from "./public.mjs";
 import { membership } from "./member.mjs";
 import { httpAcceptance } from "./http.mjs";
@@ -46,7 +47,6 @@ try {
   // Deliberately do NOT inherit API/database/provider credentials from the shell.
   const env = {
     ...fixtureEnv,
-    ADMIN_EMAILS: adminEmail,
     D1V_MEDIA_MAP: path.join(temp, "invalid-fixture-media-map.json"),
     NODE_ENV: "test",
     PUBLIC_ORIGIN: base,
@@ -63,9 +63,13 @@ try {
   const mock = await provider();
   db = await openDatabase(env);
   let handle = await createApp({ db, env, fetchImpl: mock.fetchImpl });
+  // Operator appointment in the database (what scripts/admin-role.mjs does).
+  await setRoleByEmail(db, adminEmail, "admin", { provision: true });
   const resetAdmin = async (value) => {
-    env.ADMIN_EMAILS = value;
-    handle = await createApp({ db, env, fetchImpl: mock.fetchImpl });
+    // Simulates the operator removing/restoring the role directly in the DB.
+    await db
+      .prepare("UPDATE auth_users SET role=? WHERE email=?")
+      .run(value ? "admin" : "member", adminEmail);
   };
   api = serve({ handle: (request) => handle(request), env });
   api.listen(apiPort, "127.0.0.1");

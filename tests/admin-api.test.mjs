@@ -16,8 +16,13 @@ const admin = {
   id: "fixture-admin",
   email: "admin@example.invalid",
   displayName: "审核员",
+  role: "admin",
 };
-const member = { id: "fixture-member", email: "member@example.invalid" };
+const member = {
+  id: "fixture-member",
+  email: "member@example.invalid",
+  role: "member",
+};
 const draft = { id: "fixture-draft", email: "draft@example.invalid" };
 const png = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+Xr1sAAAAASUVORK5CYII=",
@@ -32,7 +37,7 @@ const fixture = async (
 ) => {
   const db = await openDatabase({ DATABASE_PATH: ":memory:" });
   t.after(() => db.close());
-  const env = { PUBLIC_ORIGIN: origin, ADMIN_EMAILS: admin.email, ...extraEnv };
+  const env = { PUBLIC_ORIGIN: origin, ...extraEnv };
   await createAuth({ db, env });
   const profiles = await createProfile({ db, env });
   const publicContent = await createContent({ db, env }),
@@ -83,8 +88,31 @@ const fixture = async (
   };
   return { db, profiles, call, pub, seed };
 };
-test("admin is verified-email allowlist only; unsafe methods require CSRF, owner, revision", async (t) => {
-  const { call, seed } = await fixture(t);
+test("admin is the database role on a verified account only; unsafe methods require CSRF, owner, revision", async (t) => {
+  const { call, seed } = await fixture(t, { ADMIN_EMAILS: member.email });
+  // A deployment variable no longer confers admin, and an email alone is not a role.
+  assert.equal(
+    (await call("/api/admin/session", "GET", undefined, null, member)).status,
+    403
+  );
+  assert.equal(
+    (
+      await call("/api/admin/session", "GET", undefined, null, {
+        ...admin,
+        role: "member",
+      })
+    ).status,
+    403
+  );
+  assert.equal(
+    (
+      await call("/api/admin/session", "GET", undefined, null, {
+        id: "no-email-admin",
+        role: "admin",
+      })
+    ).status,
+    403
+  );
   assert.equal(
     (await call("/api/admin/session", "GET", undefined, null, null)).status,
     401
@@ -560,4 +588,92 @@ test("serverless dev may import a trusted verified map from server-only env, nev
     commit.body.revision
   );
   assert.equal(again.body.unchanged, true);
+});
+
+test("admins manage the database role: grant existing verified accounts, revoke, never remove the last admin", async (t) => {
+  const { db, call } = await fixture(t);
+  const other = { id: "fixture-other", email: "other@example.invalid" };
+  await db
+    .prepare("INSERT INTO auth_users(id,email,role) VALUES(?,?,'admin')")
+    .run(admin.id, admin.email);
+  await db
+    .prepare("INSERT INTO auth_users(id,email) VALUES(?,?)")
+    .run(other.id, other.email);
+  await db
+    .prepare("INSERT INTO auth_users(id,email) VALUES(?,NULL)")
+    .run("fixture-no-email");
+  const list = await call("/api/admin/admins");
+  assert.equal(list.status, 200);
+  assert.deepEqual(
+    list.body.admins.map((a) => a.email),
+    [admin.email]
+  );
+  assert.equal(
+    (await call("/api/admin/admins", "GET", undefined, null, member)).status,
+    403
+  );
+  assert.equal(
+    (
+      await call(
+        "/api/admin/admins",
+        "POST",
+        { email: other.email, confirm: true },
+        null,
+        member
+      )
+    ).status,
+    403
+  );
+  assert.equal(
+    (await call("/api/admin/admins", "POST", { email: other.email })).status,
+    422,
+    "explicit confirmation required"
+  );
+  assert.equal(
+    (
+      await call("/api/admin/admins", "POST", {
+        email: "nobody@example.invalid",
+        confirm: true,
+      })
+    ).body.error,
+    "user_not_found",
+    "console never creates accounts"
+  );
+  assert.equal(
+    (
+      await call("/api/admin/admins/fixture-no-email", "PATCH", {
+        role: "admin",
+        confirm: true,
+      })
+    ).body.error,
+    "verified_email_required"
+  );
+  const granted = await call("/api/admin/admins", "POST", {
+    email: " Other@Example.invalid ",
+    confirm: true,
+  });
+  assert.equal(granted.status, 200);
+  assert.equal(granted.body.changed, true);
+  assert.deepEqual(
+    granted.body.admins.map((a) => a.email).sort(),
+    [admin.email, other.email].sort()
+  );
+  const revoked = await call("/api/admin/admins/" + other.id, "PATCH", {
+    role: "member",
+    confirm: true,
+  });
+  assert.equal(revoked.status, 200);
+  assert.deepEqual(
+    revoked.body.admins.map((a) => a.email),
+    [admin.email]
+  );
+  const last = await call("/api/admin/admins/" + admin.id, "PATCH", {
+    role: "member",
+    confirm: true,
+  });
+  assert.equal(last.status, 409);
+  assert.equal(last.body.error, "last_admin");
+  const audit = await call("/api/admin/audit");
+  assert.ok(audit.body.items.some((e) => e.action === "admin_grant"));
+  assert.ok(audit.body.items.some((e) => e.action === "admin_revoke"));
 });

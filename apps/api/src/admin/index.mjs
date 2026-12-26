@@ -10,9 +10,17 @@ import {
   publish,
   seedInput,
   fail,
+  audit,
 } from "./store.mjs";
 import { listMembers, getMember, reviewMember } from "./members.mjs";
 import { verifyAsset } from "./assets.mjs";
+import {
+  isAdminUser,
+  listAdmins,
+  setRoleByEmail,
+  setRoleById,
+  RoleError,
+} from "../auth/roles.mjs";
 const headers = {
   "Cache-Control": "private, no-store",
   Vary: "Cookie",
@@ -20,6 +28,14 @@ const headers = {
   "Referrer-Policy": "no-referrer",
 };
 const reply = (body, status = 200) => Response.json(body, { status, headers });
+async function roleChange(fn) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err instanceof RoleError) fail(err.status, err.code);
+    throw err;
+  }
+}
 const publicUser = (user) => ({
   id: user.id,
   ...(typeof user.displayName === "string" && user.displayName
@@ -61,10 +77,6 @@ async function body(request, max = 1024 * 1024) {
     reader.releaseLock();
   }
 }
-const normalizeEmail = (v) =>
-  String(v || "")
-    .trim()
-    .toLowerCase();
 const accept = new Set(["GET", "POST", "PUT", "PATCH"]);
 export async function createAdmin({
   db,
@@ -73,18 +85,9 @@ export async function createAdmin({
   rootDir = fileURLToPath(new URL("../../../..", import.meta.url)),
 }) {
   await db.exec(auditSql);
-  // Auth's session lookup supplies canonical emails only after verified login.
-  // Client-submitted email, display names and user IDs never confer admin access.
-  const allowed = new Set(
-    String(env.ADMIN_EMAILS || "")
-      .split(",")
-      .map(normalizeEmail)
-      .filter((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
-  );
-  const isAdmin = (user) =>
-    !!user?.id &&
-    typeof user.email === "string" &&
-    allowed.has(normalizeEmail(user.email));
+  // The role comes from the database row joined to the verified session; client
+  // fields, display names, emails or deployment variables never confer admin.
+  const isAdmin = isAdminUser;
   const locked = (fn) =>
     db.transaction(async (tx) => {
       await tx.lock("editorial-snapshot");
@@ -285,6 +288,75 @@ export async function createAdmin({
               changes: JSON.parse(changes_json),
             })),
           });
+        }
+        if (path === "/api/admin/admins") {
+          if (method === "GET") return reply({ admins: await listAdmins(db) });
+          if (method !== "POST") fail(405, "method_not_allowed");
+          const input = await body(request, 4096);
+          if (
+            input.confirm !== true ||
+            typeof input.email !== "string" ||
+            Object.keys(input).some((k) => !["email", "confirm"].includes(k))
+          )
+            fail(422, "validation");
+          return reply(
+            await db.transaction(async (tx) => {
+              await tx.lock("admin-roles");
+              const result = await roleChange(() =>
+                setRoleByEmail(tx, input.email, "admin")
+              );
+              if (result.changed)
+                await audit(
+                  tx,
+                  user,
+                  "admin_grant",
+                  result.id,
+                  "member",
+                  "admin"
+                );
+              return {
+                admin: { id: result.id, email: result.email },
+                changed: result.changed,
+                admins: await listAdmins(tx),
+              };
+            })
+          );
+        }
+        if (path.startsWith("/api/admin/admins/")) {
+          const id = decodeURIComponent(
+            path.slice("/api/admin/admins/".length)
+          );
+          if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) fail(404, "not_found");
+          if (method !== "PATCH") fail(405, "method_not_allowed");
+          const input = await body(request, 4096);
+          if (
+            input.confirm !== true ||
+            !["admin", "member"].includes(input.role) ||
+            Object.keys(input).some((k) => !["role", "confirm"].includes(k))
+          )
+            fail(422, "validation");
+          return reply(
+            await db.transaction(async (tx) => {
+              await tx.lock("admin-roles");
+              const result = await roleChange(() =>
+                setRoleById(tx, id, input.role)
+              );
+              if (result.changed)
+                await audit(
+                  tx,
+                  user,
+                  input.role === "admin" ? "admin_grant" : "admin_revoke",
+                  result.id,
+                  input.role === "admin" ? "member" : "admin",
+                  input.role
+                );
+              return {
+                changed: result.changed,
+                self: result.id === user.id,
+                admins: await listAdmins(tx),
+              };
+            })
+          );
         }
         if (path === "/api/admin/members") {
           if (method !== "GET") fail(405, "method_not_allowed");
