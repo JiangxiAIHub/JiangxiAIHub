@@ -123,9 +123,14 @@ export async function publicPages(context, origin) {
     assert.match(result.headers()["content-type"], /^image\//);
     media.add(src);
   }
+  // The original first FAQ is open on arrival; exercise both transitions.
   const faq = page.locator("#faq details").first();
-  await faq.locator("summary").click();
   await expect(faq).toHaveAttribute("open", "");
+  await faq.locator("summary").click();
+  await expect(faq).not.toHaveAttribute("open", "");
+  await expect(faq).toHaveJSProperty("open", false);
+  await faq.locator("summary").click();
+  await expect(faq).toHaveJSProperty("open", true);
   const more = page.getByRole("button", { name: "更多", exact: true });
   await more.click();
   await expect(
