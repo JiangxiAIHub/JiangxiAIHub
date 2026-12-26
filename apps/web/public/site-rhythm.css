@@ -483,3 +483,17 @@
     margin-bottom: 0;
   }
 }
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .home-v3 .hero-city-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :root[data-theme="jx"] .home-v3 .hero-city-rail > * {
+    min-width: 0;
+    text-align: center;
+  }
+  :root[data-theme="jx"] .home-v3 .hero .hero-sub {
+    text-wrap: balance;
+  }
+}

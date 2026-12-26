@@ -136,6 +136,15 @@ export async function publicPages(context, origin) {
           layout.linksEnd <= layout.tools + 1,
         "Desktop destinations overlap " + width
       );
+    if (width <= 640) {
+      const columns = await page
+        .locator(".hero-city-rail")
+        .evaluate(
+          (rail) =>
+            getComputedStyle(rail).gridTemplateColumns.split(/\s+/).length
+        );
+      assert.equal(columns, 3, "Equal city-label columns on narrow screens");
+    }
     const icon = await page.locator(".jx-appearance").boundingBox();
     assert.ok(
       icon.width >= 44 && icon.height >= 44,
