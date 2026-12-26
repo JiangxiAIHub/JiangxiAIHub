@@ -21,20 +21,20 @@ export default function NotFound() {
           </div>
           <div className="error-nav-grid">
             <Link to="/events" className="error-nav-card">
-              <strong>实战与见闻 ➔</strong>
+              <strong>活动与共学 ➔</strong>
               <span>本地 AI 落地纪实与技术沙龙</span>
             </Link>
             <Link to="/solutions" className="error-nav-card">
-              <strong>落地方案 ➔</strong>
+              <strong>项目与共创 ➔</strong>
               <span>智能体架构与实操工作流</span>
             </Link>
             <Link to="/ecosystem" className="error-nav-card">
-              <strong>生态体系 ➔</strong>
+              <strong>同城生态 ➔</strong>
               <span>全省城市交流与项目协同脉络</span>
             </Link>
             <Link to="/about" className="error-nav-card">
-              <strong>关于莫西 ➔</strong>
-              <span>主理人实战历程与研发初心</span>
+              <strong>关于社区 ➔</strong>
+              <span>使命、城市与社区团队</span>
             </Link>
           </div>
         </div>

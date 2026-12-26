@@ -1,0 +1,388 @@
+/* Shared appearance preference. Defaults to the OS during SSR; no JS is
+   needed for the first paint, including embedded route-error/login pages. */
+:root[data-appearance="system"] {
+  color-scheme: light dark;
+}
+:root[data-appearance="light"] {
+  color-scheme: light;
+}
+:root[data-appearance="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="jx"] {
+  --jx-bg: light-dark(#f6f9fb, #111f2b);
+  --jx-bg-2: light-dark(#eaf0f5, #213443);
+  --jx-surface: light-dark(#ffffff, #182936);
+  --jx-ink: light-dark(#102d49, #ebf4fa);
+  --jx-ink-2: light-dark(#344f64, #c4d5e3);
+  --jx-muted: light-dark(#50677a, #aec3d2);
+  --jx-line: light-dark(rgba(12, 41, 64, 0.09), #304554);
+  --jx-line-2: light-dark(rgba(12, 41, 64, 0.16), #486173);
+  --jx-stroke: light-dark(#8096a7, #819fb5);
+  --jx-focus: light-dark(#0075a7, #8bd8fa);
+  --jx-accent: light-dark(#07568b, #11628c);
+  --jx-action-hover: light-dark(#07446d, #1976a0);
+  --jx-dark-fill: light-dark(#102d49, #243e55);
+  --jx-accent-ink: light-dark(#07446d, #93d2f7);
+  --jx-accent-soft: light-dark(#e8f4fa, #203e51);
+  --jx-accent-2: light-dark(#28a8c8, #7bd4ea);
+  --jx-green: light-dark(#1f7a4d, #9cddad);
+  --jx-shadow-1: 0 2px 10px rgb(0 0 0 / 8%);
+  --jx-shadow-2: 0 8px 28px rgb(0 0 0 / 14%);
+  --jx-shadow-3: 0 18px 50px rgb(0 0 0 / 22%);
+  background: var(--jx-bg);
+  color: var(--jx-ink);
+}
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) {
+  --ink-0: var(--jx-surface);
+  --ink-50: var(--jx-bg);
+  --ink-100: var(--jx-bg-2);
+  --ink-200: var(--jx-line-2);
+  --ink-300: var(--jx-stroke);
+  --soil-500: var(--jx-accent-ink);
+  --swiss-orange-text: var(--jx-accent-ink);
+  --swiss-orange-surface: var(--jx-accent);
+}
+:root[data-theme="jx"] .jx-appearance {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--jx-ink-2);
+  flex: 0 0 auto;
+  border: 1px solid var(--jx-line-2);
+  border-radius: 8px;
+  background: var(--jx-surface);
+  min-height: 36px;
+  padding: 0 4px 0 7px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+:root[data-theme="jx"] .jx-appearance select {
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  min-height: 34px;
+  border-radius: 5px;
+  padding: 0 1px;
+  width: auto;
+  max-width: 80px;
+}
+:root[data-theme="jx"] .jx-appearance select:focus-visible {
+  outline: 2px solid var(--jx-focus);
+  outline-offset: 2px;
+}
+:root[data-theme="jx"] .jx-signin-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+:root[data-theme="jx"] :is(.jx-signin-masthead, .jx-service-message) {
+  background: var(--jx-surface);
+}
+:root[data-theme="jx"] .jx-admin .cc-console {
+  --cc-bg: var(--jx-surface);
+  --cc-line: var(--jx-line-2);
+  --cc-ink: var(--jx-ink);
+  --cc-muted: var(--jx-muted);
+}
+:root[data-theme="jx"] :is(.jx-admin-error, .cc-warning, .jx-field-error) {
+  color: light-dark(#b42318, #ffb4ab);
+}
+:root[data-theme="jx"] .jx-dialog :is(.jx-stepper, .jx-fields, .jx-foot) {
+  color: var(--jx-ink-2);
+}
+:root[data-theme="jx"] .jx-dialog .jx-fields [aria-invalid="true"] {
+  border-color: light-dark(#b42318, #ffb4ab);
+}
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .nav {
+  background: color-mix(in srgb, var(--jx-surface) 96%, transparent) !important;
+}
+:root[data-theme="jx"] .nav .nav-links {
+  gap: clamp(2px, 0.4vw, 8px);
+}
+:root[data-theme="jx"] .nav .nav-inner {
+  gap: clamp(5px, 0.6vw, 12px);
+}
+:root[data-theme="jx"] .nav .nav-cta {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+:root[data-theme="jx"] .nav .nav-links > a:not(.nav-cta),
+:root[data-theme="jx"] .nav .nav-drop-trigger {
+  font-size: clamp(12px, 1.1vw, 15px);
+  padding-inline: clamp(6px, 0.65vw, 12px);
+}
+:root[data-theme="jx"] .nav .nav-toggle span {
+  background: var(--jx-ink);
+}
+:root[data-theme="jx"] :is(.hero, .page-hero) .grad {
+  color: var(--jx-accent-ink);
+  background: none;
+}
+:root[data-theme="jx"] .g-item:focus-within {
+  outline-color: var(--jx-focus);
+}
+/* Keep media pixels faithful; white QR backgrounds and wordmarks retain an
+   explicit backing plate, not a page-wide inversion filter. */
+:root[data-theme="jx"] :is(.qr-frame, .article-qr, .footer .brand-logo) {
+  background: white;
+}
+:root[data-theme="jx"] .home-v3 .hero .hero-title {
+  font-size: clamp(36px, 4.2vw, 58px);
+  letter-spacing: -0.035em;
+}
+:root[data-theme="jx"] .home-v3 .hero .hero-sub {
+  max-width: 34em;
+}
+:root[data-theme="jx"] .home-v3 .hero-actions :is(.btn-primary, .btn-ghost) {
+  box-shadow: none;
+}
+:root[data-theme="jx"] .home-v3 .hero-city-rail {
+  display: flex;
+  flex-wrap: wrap;
+}
+:root[data-theme="jx"] .home-v3 .hero-city-rail > * {
+  flex: 1 1 54px;
+}
+@media (max-width: 1100px) {
+  :root[data-theme="jx"] .nav .nav-inner {
+    justify-content: space-between;
+  }
+  :root[data-theme="jx"] .nav .nav-links.show .nav-drop-menu {
+    border: 0;
+  }
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .nav .nav-inner {
+    gap: 5px;
+  }
+  :root[data-theme="jx"] .nav .brand-logo {
+    max-width: 90px;
+    object-fit: contain;
+  }
+  :root[data-theme="jx"] .nav .jx-appearance {
+    padding: 0 4px;
+  }
+  :root[data-theme="jx"] .nav .jx-appearance svg {
+    display: none;
+  }
+  :root[data-theme="jx"] .nav .jx-account-link {
+    padding: 8px 9px;
+    font-size: 0.75rem;
+  }
+  :root[data-theme="jx"] .jx-admin-top > div:last-of-type {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  :root[data-theme="jx"] .jx-admin-top .jx-admin-ident {
+    font-size: 0.72rem;
+  }
+}
+/* Named legacy mid-tones and fixed template colours are bridged explicitly. */
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) {
+  --ink-400: var(--jx-muted);
+  --ink-600: var(--jx-ink-2);
+  --ink-800: var(--jx-ink);
+  --text-primary: var(--jx-ink);
+  --text-secondary: var(--jx-muted);
+  --surface-card: var(--jx-surface);
+  --border-light: var(--jx-line-2);
+}
+:root[data-theme="jx"] :is(input, textarea)::placeholder {
+  color: var(--jx-muted);
+  opacity: 0.9;
+}
+:root[data-theme="jx"] .error-code {
+  background: none;
+  color: var(--jx-ink);
+  -webkit-text-fill-color: currentColor;
+}
+:root[data-theme="jx"] .article-breadcrumb span {
+  color: var(--jx-muted) !important;
+}
+:root[data-theme="jx"] .article-cta-card .wechat-btn {
+  background: #087a46;
+  color: white;
+}
+:root[data-theme="jx"] .article-cta-card .wechat-btn:hover {
+  background: #075b36;
+  color: white;
+}
+/* Equal contrast in both modes for dark feature panels and pale section labels. */
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .section-tag {
+  color: var(--jx-accent-ink) !important;
+}
+:root[data-theme="jx"]
+  :is(.home-v3, .subpage-v3)
+  .footer
+  .public-security-record {
+  color: #c5d8e7;
+}
+:root[data-theme="jx"] .home-v3 .home-partners-copy span {
+  color: var(--jx-muted);
+}
+:root[data-theme="jx"] #main-content .eco-map-core .fact-stamp {
+  --swiss-orange-text: #93d2f7;
+  --jx-accent-ink: #93d2f7;
+  --jx-accent-2: #93d2f7;
+  color: #93d2f7 !important;
+}
+:root[data-theme="jx"] .subpage-v3 .core-icon-box {
+  color: white;
+}
+:root[data-theme="jx"] .subpage-v3 .tal-cta-banner h2 span {
+  color: #93d2f7 !important;
+}
+
+/* Preserve an early route into the community, not a tall marketing-only fold. */
+:root[data-theme="jx"] .home-v3 .hero-stats {
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)) !important;
+}
+:root[data-theme="jx"] .home-v3 .hero-stats li {
+  padding-block: 14px;
+}
+:root[data-theme="jx"] .home-v3 .hero-stats strong {
+  font-size: clamp(25px, 2.55vw, 34px);
+}
+@media (min-width: 981px) {
+  :root[data-theme="jx"] .home-v3 .hero {
+    padding-top: calc(var(--nav-h, 68px) + 34px);
+    padding-bottom: 28px;
+  }
+  :root[data-theme="jx"] .home-v3 .hero-layout {
+    row-gap: 28px;
+    align-items: center;
+  }
+}
+/* Four peer community tasks: no arbitrary "featured" hierarchy. */
+:root[data-theme="jx"] .home-v3 #value .value-card {
+  background: var(--jx-surface);
+  border: 1px solid var(--jx-line-2) !important;
+  border-radius: 16px;
+  box-shadow: none;
+}
+:root[data-theme="jx"] .home-v3 #value .value-card p {
+  color: var(--jx-muted);
+}
+:root[data-theme="jx"] .home-v3 #value .value-card h3 {
+  color: var(--jx-ink);
+}
+:root[data-theme="jx"] .home-v3 #value .value-card .value-icon {
+  background: var(--jx-accent-soft);
+  color: var(--jx-accent-ink);
+}
+:root[data-theme="jx"] .home-v3 #value .value-card .value-cta {
+  color: var(--jx-accent-ink) !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-decoration: none;
+  padding: 8px 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+:root[data-theme="jx"] .home-v3 #value .value-card .value-cta::after {
+  content: "→";
+  transition: transform 0.15s ease;
+}
+:root[data-theme="jx"] .home-v3 #value .value-card .value-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:root[data-theme="jx"] .home-v3 #value .value-card:hover,
+:root[data-theme="jx"] .home-v3 #value .value-card:focus-within {
+  transform: none;
+  border-color: var(--jx-accent-ink) !important;
+}
+
+/* The model-generated alpha mark is paired with real, accessible type.
+ * Small light backing in dark mode keeps the fine navy bridge/cats legible.
+ * The registered original remains available to CMS users and exports. */
+:root[data-theme="jx"] .jx-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  color: var(--jx-ink);
+  line-height: 1.15;
+  flex-shrink: 0;
+}
+:root[data-theme="jx"] .jx-brand-mark {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  display: block;
+  object-fit: contain;
+  border-radius: 10px;
+  background: light-dark(transparent, #e3f4f8);
+}
+:root[data-theme="jx"] .jx-brand-label {
+  font-family: var(--jx-font);
+  font-weight: 780;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+}
+:root[data-theme="jx"] .footer .jx-brand-lockup {
+  color: #f4f9fd;
+}
+:root[data-theme="jx"] .footer .jx-brand-mark {
+  background: #e3f4f8;
+}
+:root[data-theme="jx"] .jx-admin-brand a:has(.jx-brand-lockup)::before {
+  content: none;
+}
+:root[data-theme="jx"] .jx-admin-brand .jx-brand-lockup {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  color: var(--jx-ink);
+}
+:root[data-theme="jx"] .jx-admin-brand .jx-brand-label {
+  padding: 0;
+  border: 0;
+  color: var(--jx-ink);
+}
+:root[data-theme="jx"] .jx-admin-brand .jx-brand-mark {
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 8px;
+}
+:root[data-theme="jx"] .jx-join-brand .jx-brand-mark {
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .nav .jx-brand-lockup {
+    gap: 5px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-mark {
+    width: 30px;
+    height: 30px;
+    padding: 2px;
+    border-radius: 7px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  :root[data-theme="jx"] .nav .jx-brand-mark {
+    width: 26px;
+    height: 26px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    font-size: 12px;
+  }
+  :root[data-theme="jx"] .nav .jx-appearance select {
+    max-width: 69px;
+  }
+}
+:root[data-theme="jx"] .footer .brand:has(.jx-brand-lockup) {
+  display:flex; align-items:center; width:auto; height:auto; margin-bottom:12px;
+}

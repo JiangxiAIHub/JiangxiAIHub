@@ -1,0 +1,110 @@
+/* Member flows: motion conveys a changed step or state, never delays input.
+   Native controls stay intact; fields aren't remounted as the draft autosaves. */
+.jx-member-flow {
+  --jx-field-error: light-dark(#a33028, #ffaca2);
+  --jx-flow-fast: var(--jx-motion-fast, 120ms);
+  --jx-flow-step: var(--jx-motion-normal, 180ms);
+  --jx-flow-ease: var(--jx-ease, cubic-bezier(.2,.75,.25,1));
+}
+.jx-member-flow .jx-stepper li {
+  position: relative;
+  border-top-color: var(--jx-line-2);
+}
+.jx-member-flow .jx-stepper li::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--jx-accent);
+  border-radius: 2px;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+.jx-member-flow .jx-stepper li[aria-current="step"]::before,
+.jx-member-flow .jx-stepper li[data-done="true"]::before { transform: scaleX(1); }
+.jx-member-flow .jx-stepper li[data-done="true"]::before { background: var(--jx-accent-2); }
+.jx-member-flow .jx-stepper li[data-done="true"] > span {
+  background: var(--jx-accent-soft);
+  color: var(--jx-accent-ink);
+}
+.jx-member-flow :is(.jx-roles label,.jx-segment label):focus-within {
+  z-index: 1;
+}
+:root[data-theme="jx"] .jx-member-flow :is(input,select,textarea)[aria-invalid="true"],
+:root[data-theme="jx"] .jx-member-flow .jx-fields [aria-invalid="true"] {
+  border-color: var(--jx-field-error);
+}
+.jx-member-flow .jx-err { color: var(--jx-field-error); }
+.jx-member-flow .jx-save-receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+.jx-save-receipt .jx-receipt-sign {
+  box-sizing: border-box;
+  display: inline-block;
+  inline-size: .62rem;
+  block-size: .62rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+.jx-save-receipt[data-state="pending"] .jx-receipt-sign { border-style: dotted; }
+.jx-save-receipt[data-state="saving"] .jx-receipt-sign { border-right-color: transparent; }
+.jx-save-receipt[data-state="saved"] { color: var(--jx-accent-ink); }
+.jx-save-receipt[data-state="saved"] .jx-receipt-sign {
+  width: .64rem; height: .36rem; border: solid currentColor; border-width: 0 0 1.75px 1.75px;
+  border-radius: 0; transform: translateY(-.07rem) rotate(-45deg);
+}
+.jx-save-receipt[data-state="error"] { color: var(--jx-field-error); }
+.jx-member-flow #jx-code {
+  font-variant-numeric: tabular-nums; letter-spacing: .15em;
+}
+.jx-member-flow #jx-code::placeholder { letter-spacing: normal; }
+@media (max-width: 640px) {
+  .jx-member-flow .jx-fields :is(input,select,textarea) { scroll-margin-block: 1.25rem; }
+  .jx-member-flow .jx-buttons .jx-link { min-height: 44px; }
+  .jx-member-flow .jx-foot { gap: .65rem .5rem; }
+  .jx-member-flow .jx-foot .jx-buttons { gap: .4rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jx-member-flow .jx-stepper li::before {
+    transition: transform var(--jx-flow-step) var(--jx-flow-ease);
+  }
+  .jx-member-flow .jx-stepper li > span,
+  .jx-member-flow .jx-roles label,
+  .jx-member-flow .jx-segment span {
+    transition: color var(--jx-flow-fast) ease, background-color var(--jx-flow-fast) ease,
+                border-color var(--jx-flow-fast) ease;
+  }
+  .jx-member-flow .jx-fields[data-travel] {
+    --jx-entry-x: 4px;
+    animation: jx-fields-arrive var(--jx-flow-step) var(--jx-flow-ease);
+  }
+  .jx-member-flow .jx-fields[data-travel="back"] { --jx-entry-x: -4px; }
+  .jx-member-flow #jx-code, .jx-member-flow .jx-err {
+    animation: jx-feedback-appear var(--jx-flow-fast) ease-out;
+  }
+  .jx-save-receipt[data-state="saving"] .jx-receipt-sign {
+    animation: jx-saving-turn .8s linear infinite;
+  }
+}
+@keyframes jx-fields-arrive {
+  from { transform: translateX(var(--jx-entry-x)); opacity: .88; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes jx-feedback-appear { from { opacity: .75; } to { opacity: 1; } }
+@keyframes jx-saving-turn { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jx-member-flow :is(.jx-fields[data-travel],.jx-err,#jx-code,.jx-receipt-sign) {
+    animation: none;
+  }
+  .jx-member-flow .jx-stepper li::before,
+  .jx-member-flow :is(.jx-stepper li > span,.jx-roles label,.jx-segment span) {
+    transition: none;
+  }
+}

@@ -12,7 +12,9 @@ export async function membership(browser, context, base, mock, guard) {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.setDefaultTimeout(8000);
-  await page.setViewportSize({ width: 375, height: 812 });
+  // A short phone viewport approximates the space left by a software keyboard.
+  await page.setViewportSize({ width: 375, height: 545 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const url = (path) => base + path;
   const get = async (ctx) => (await ctx.request.get(url("/api/me"))).json();
   const mutate = (ctx, data, method = "PATCH", origin = base) =>
@@ -53,6 +55,28 @@ export async function membership(browser, context, base, mock, guard) {
     "Auth parameters removed from final address"
   );
   assert.equal((await get(context)).profile.completed, false);
+  await expect(dialog.locator('[aria-current="step"]')).toContainText(
+    "基本信息"
+  );
+  await dialog.getByRole("button", { name: "下一步" }).click();
+  const invalidNick = dialog.getByRole("textbox", { name: /称呼|昵称/ });
+  await expect(invalidNick).toBeFocused();
+  await expect(invalidNick).toHaveAttribute("aria-invalid", "true");
+  await expect(invalidNick).toHaveAttribute("aria-describedby", /jx-err-nickname/);
+  await expect(dialog.locator("#jx-err-nickname")).toHaveCSS("animation-name", "none");
+  assert.ok(await invalidNick.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  }), "Focused invalid field is accessible in a short viewport");
+  await dialog.getByText("手机号", { exact: true }).click();
+  await expect(
+    dialog.getByRole("textbox", { name: "手机号码" })
+  ).toHaveAttribute("inputmode", "tel");
+  await dialog
+    .getByText("微信号", { exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
   const owner = (await get(context)).user.id;
   const cookie = (await context.cookies(base)).find((c) =>
     c.name.endsWith("jx_session")
@@ -142,12 +166,21 @@ export async function membership(browser, context, base, mock, guard) {
   await dialog.getByRole("button", { name: /下一步/ }).click();
   const academic = dialog.getByRole("checkbox", { name: /高校教师/ });
   await expect(academic).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "你目前的身份是？" })).toBeFocused();
+  await expect(dialog.locator('[data-travel="forward"]')).toHaveCSS("animation-name", "none");
+  await expect(dialog.locator('.jx-save-receipt')).toHaveAttribute("data-state", "saved");
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await expect(dialog.locator('[aria-current="step"]')).toContainText(
+    "当前身份"
+  );
   await expect
     .poll(async () => (await get(context)).profile.nickname)
     .toBe(nick);
   await page.reload();
   await expect(dialog).toBeVisible();
   await expect(academic).toBeVisible();
+  await expect(dialog.locator(".jx-save-receipt")).toHaveText("已接上次草稿");
   const initial = await get(context);
   assert.equal(initial.profile.contactValue, wechat);
   assert.equal(initial.profile.completed, false);
@@ -157,15 +190,29 @@ export async function membership(browser, context, base, mock, guard) {
   await expect(dialog).toHaveCount(0);
   // A distinct account signs in via the actual email UI. No shortcuts or
   // shared storage; only the external delivery of the message is simulated.
-  const other = await browser.newContext();
+  const other = await browser.newContext({
+    colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+  });
   await guard(other);
   try {
     const alt = await other.newPage();
     const email = "another-member@example.test";
     await alt.goto(url("/login"));
-    await alt.getByRole("textbox", { name: /邮箱/ }).first().fill(email);
+    await alt.getByRole("button", { name: /发送验证码/ }).click();
+    const emailField = alt.getByRole("textbox", { name: /邮箱/ }).first();
+    await expect(emailField).toBeFocused();
+    await expect(emailField).toHaveAttribute("aria-invalid", "true");
+    await expect(emailField).toHaveAttribute("aria-describedby", "jx-login-error");
+    await emailField.fill(email);
+    await expect(emailField).toHaveAttribute("aria-invalid", "false");
     await alt.getByRole("button", { name: /发送验证码/ }).click();
     await expect.poll(() => mock.mail.has(email)).toBe(true);
+    const codeField = alt.getByRole("textbox", { name: /验证码/ });
+    await expect(codeField).toBeFocused();
+    await expect(codeField).toHaveAttribute("aria-describedby", "jx-code-hint");
+    await alt.getByRole("button", { name: /验证并登录/ }).click();
+    await expect(codeField).toHaveAttribute("aria-invalid", "true");
+    await expect(codeField).toHaveAttribute("aria-describedby", "jx-login-error");
     await alt
       .getByRole("textbox", { name: /验证码/ })
       .fill(mock.mail.get(email));
@@ -224,7 +271,9 @@ export async function membership(browser, context, base, mock, guard) {
   const website = await page.content();
   assert.ok(!website.includes("unused-fixture-upstream-token"));
   for (const token of mock.responses) assert.ok(!website.includes(token));
-  const anon = await browser.newContext();
+  const anon = await browser.newContext({
+    colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+  });
   await guard(anon);
   try {
     const privateMe = await anon.request.get(url("/api/me"));

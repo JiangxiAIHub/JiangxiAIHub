@@ -198,16 +198,16 @@ test("seed preview writes nothing, confirm digest, idempotent import; all normal
   const { db, pub, call, seed } = await fixture(t);
   const data = await seed();
   assert.deepEqual(data.counts, {
-    pages: 16,
-    sections: 66,
-    entries: 250,
+    pages: 17,
+    sections: 72,
+    entries: 249,
     assets: 49,
     remoteAssets: 0,
     localAssets: 8,
   });
   assert.equal(
     (await db.prepare("SELECT COUNT(*) AS n FROM editorial_entries").get()).n,
-    250
+    249
   );
   for (const p of data.manifest.pages)
     assert.deepEqual((await pub(p.slug)).body.page, p);
@@ -722,4 +722,23 @@ test("asset verification follows only D1V's single redirect to a signed R2 objec
   );
   assert.equal(r.status, 422);
   assert.equal(seen.length, 1, "a redirect to any other host is never fetched");
+});
+
+test("community upgrade uses the editor snapshot, refuses uninitialized or mixed inputs, and validates preview before commit", async t => {
+  const {call,seed,db}=await fixture(t);
+  const body={mode:"community-hub-v2"};
+  const base="/api/admin/content/import/";
+  assert.equal((await call(base+"preview","POST",body)).status,409);
+  const initial=await seed();
+  assert.equal((await call(base+"preview","POST",{...body,manifest:initial.manifest},initial.revision)).status,422);
+  const preview=await call(base+"preview","POST",body,initial.revision);
+  assert.equal(preview.status,200);assert.equal(preview.body.unchanged,true);
+  assert.equal((await call(base+"commit","POST",{...body,confirm:true,previewDigest:"incorrect"},initial.revision)).status,409);
+  const applied=await call(base+"commit","POST",{...body,confirm:true,previewDigest:preview.body.previewDigest},initial.revision);
+  assert.equal(applied.status,200);assert.deepEqual(applied.body.assets,initial.assets);
+  // Simulate a newly written personal reference, not one from the old seed.
+  await db.prepare("UPDATE editorial_pages SET title=? WHERE slug=?").run("莫西的新活动","changelog");
+  const conflict=await call(base+"preview","POST",body,initial.revision);
+  assert.equal(conflict.status,409);assert.equal(conflict.body.error,"community_migration_conflict");
+  assert.ok(conflict.body.paths.some(p=>p.includes("changelog")));
 });

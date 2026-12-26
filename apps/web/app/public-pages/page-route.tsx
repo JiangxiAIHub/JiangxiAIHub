@@ -7,7 +7,7 @@ import type { PublicContent } from "./content-model";
 export function publicMeta(page?: PublicContent | null): MetaDescriptor[] {
   if (!page)
     return [
-      { title: "页面未找到 ｜ 莫西 · 智能实战笔记" },
+      { title: "页面未找到 ｜ 江西 AI 圈" },
       { name: "robots", content: "noindex, nofollow" },
     ];
   // Only expected public metadata fields. Reject script strings with HTML

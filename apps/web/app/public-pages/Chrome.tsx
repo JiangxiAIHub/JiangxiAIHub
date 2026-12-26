@@ -1,6 +1,8 @@
 import { Link, NavLink, useLocation } from "@remix-run/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem, PublicContent } from "./content-model";
+import { AppearanceSelect } from "../components/Appearance";
+import { BrandIdentity } from "../components/BrandIdentity";
 import { SectionContent } from "./RenderContent";
 import { safeAttributes, safeHref } from "./safe-attributes";
 
@@ -14,11 +16,14 @@ export function PublicNavigation({
   const nav = data.nav;
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [menuState, setMenuState] = useState<"closed" | "hovered" | "pinned">(
     "closed"
   );
   const more = menuState !== "closed";
   const [scrolled, setScrolled] = useState(false);
+  const navRoot = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
   const dropdown = useRef<HTMLDivElement>(null);
@@ -30,10 +35,12 @@ export function PublicNavigation({
   useEffect(() => {
     const scroll = () => setScrolled(window.scrollY > 12);
     const outside = (e: PointerEvent) => {
+      if (e.target instanceof Node && !navRoot.current?.contains(e.target))
+        setExpanded(false);
       if (e.target instanceof Node && !dropdown.current?.contains(e.target))
         setMenuState("closed");
     };
-    const wide = window.matchMedia("(min-width: 801px)");
+    const wide = window.matchMedia("(min-width: 1101px)");
     const resize = () => {
       if (wide.matches) setExpanded(false);
     };
@@ -82,12 +89,20 @@ export function PublicNavigation({
       </a>
       <nav
         className={`nav${scrolled ? " scrolled" : ""}`}
+        ref={navRoot}
+        onBlur={(e) => {
+          if (
+            e.relatedTarget &&
+            !e.currentTarget.contains(e.relatedTarget as Node)
+          )
+            close();
+        }}
         id="nav"
         aria-label="主导航"
       >
         <div className="container nav-inner">
           <Link to="/" className="brand" onClick={close}>
-            <img {...safeAttributes(nav.brand)} className="brand-logo" />
+            <BrandIdentity attributes={safeAttributes(nav.brand)} />
           </Link>
           <div
             className={`nav-links${expanded ? " show" : ""}`}
@@ -100,7 +115,7 @@ export function PublicNavigation({
               onPointerEnter={(e) => {
                 if (
                   e.pointerType === "mouse" &&
-                  window.matchMedia("(hover: hover) and (min-width: 801px)")
+                  window.matchMedia("(hover: hover) and (min-width: 1101px)")
                     .matches
                 ) {
                   setMenuState((s) => (s === "closed" ? "hovered" : s));
@@ -120,12 +135,27 @@ export function PublicNavigation({
                 className="nav-drop-trigger"
                 type="button"
                 aria-expanded={more}
+                disabled={!ready}
                 aria-controls="moreLinks"
                 onClick={() =>
                   setMenuState((s) => (s === "pinned" ? "closed" : "pinned"))
                 }
               >
-                更多 <span className="nav-drop-caret" aria-hidden="true" />
+                <span>更多</span>
+                <svg
+                  className="jx-nav-chevron"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
               <div id="moreLinks" className="nav-drop-menu" hidden={!more}>
                 {links(nav.secondary)}
@@ -137,24 +167,34 @@ export function PublicNavigation({
               </Link>
             )}
           </div>
-          {account}
-          <button
-            className="nav-toggle"
-            type="button"
-            id="navToggle"
-            ref={menuButton}
-            aria-label={expanded ? "关闭菜单" : "菜单"}
-            aria-expanded={expanded}
-            aria-controls="primaryNav"
-            onClick={() => {
-              setExpanded(!expanded);
-              setMenuState("closed");
-            }}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
+          <div className="jx-nav-tools">
+            <AppearanceSelect />
+            {account}
+            <button
+              className="nav-toggle"
+              type="button"
+              id="navToggle"
+              ref={menuButton}
+              aria-label={expanded ? "关闭菜单" : "菜单"}
+              aria-expanded={expanded}
+              disabled={!ready}
+              aria-controls="primaryNav"
+              onClick={() => {
+                setExpanded(!expanded);
+                if (!expanded)
+                  requestAnimationFrame(() =>
+                    navRoot.current
+                      ?.querySelector<HTMLAnchorElement>("#primaryNav > a")
+                      ?.focus()
+                  );
+                setMenuState("closed");
+              }}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
         </div>
       </nav>
     </>

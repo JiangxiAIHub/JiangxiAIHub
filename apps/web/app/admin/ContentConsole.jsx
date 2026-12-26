@@ -51,6 +51,9 @@ const typeLabels = {
 };
 const typeLabel = (kind) => typeLabels[kind] || kind || "未分类";
 const errText = (error) => {
+  if (error?.data?.error === "community_migration_conflict")
+    return `有 ${error.data.count} 处个人档案迁移冲突，未写入。请核对：${(error.data.paths || []).join("；")}`;
+
   if (error?.status === 409)
     return error.data?.error === "delete_confirmation_required"
       ? "删除涉及其他资料，请确认完整变更范围后重试。"
@@ -828,7 +831,7 @@ function ContentEditor({
           <p>管理当前数据库中的页面、栏目和有序条目。</p>
         </div>
         <div className="cc-actions">
-          <span className={dirty ? "cc-pill cc-unsaved" : "cc-pill"}>
+          <span className={dirty ? "cc-pill cc-unsaved cc-sync-state" : "cc-pill cc-sync-state"} role="status" aria-atomic="true">
             {dirty ? "有未保存更改" : "与数据库一致"}
           </span>
           <Button disabled={busy} onClick={reload}>
@@ -1589,7 +1592,7 @@ async function jsonFile(file) {
   return { payload, digest, name: file.name };
 }
 function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
-  const [mode, setMode] = useState("seed"),
+  const [mode, setMode] = useState(snapshot.revision ? "community" : "seed"),
     [file, setFile] = useState(null),
     [storageMode, setStorageMode] = useState("d1v"),
     [preview, setPreview] = useState(null),
@@ -1602,7 +1605,7 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
     setVerified(false);
   }, [mode, file, storageMode, revision]);
   const body = () => ({
-    ...(mode === "seed" ? { seed: true } : { manifest: file?.payload }),
+    ...(mode === "community" ? { mode: "community-hub-v2" } : mode === "seed" ? { seed: true } : { manifest: file?.payload }),
     ...(mode === "seed" ? { mode: storageMode } : {}),
   });
   async function choose(f) {
@@ -1687,12 +1690,16 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
         <h3>1. 选择数据来源</h3>
         <div className="cc-choice">
           <label>
+            <input type="radio" checked={mode === "community"} disabled={!revision} onChange={() => setMode("community")} />
+            升级为社区版 <span>推荐用于已有数据库。保留未涉及的编辑和图片映射；发生冲突时不写入。</span>
+          </label>
+          <label>
             <input
               type="radio"
               checked={mode === "seed"}
               onChange={() => setMode("seed")}
             />
-            内置历史内容 <span>从版本固定的迁移清单导入</span>
+            内置社区清单 <span>适用于空库；已有数据请优先使用社区升级</span>
           </label>
           <label>
             <input
@@ -1776,6 +1783,9 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
               ) || "无"}
               。{preview.unchanged ? " 无变化。" : ""}
             </p>
+            {mode === "community" && !preview.unchanged && (
+              <p className="cc-note">升级所移除的首页相册引用会归档至发起人专页；不会删除任何图片文件或存储对象。</p>
+            )}
             {Object.values(preview.removed || {}).some(
               (v) => Array.isArray(v) && v.length > 0
             ) && (

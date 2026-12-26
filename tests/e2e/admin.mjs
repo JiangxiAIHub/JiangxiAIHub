@@ -217,7 +217,7 @@ export async function adminBootstrap(base, mock) {
       "Admin seed transaction publishes real SSR data"
     );
     const seeded = await body(await admin.get(adminPath + "/content"), 200);
-    assert.equal(seeded.manifest.pages.length, 16);
+    assert.equal(seeded.manifest.pages.length, 17);
     assert.equal(seeded.assets.length, 49);
     // Valid repeat is a fresh preview against the newly published revision.
     const h = exactHeaders(base, owner, seeded.revision);
@@ -670,8 +670,8 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
           kind === "gallery-photo"
             ? "caption"
             : kind === "news-record"
-              ? "summary"
-              : "title";
+            ? "summary"
+            : "title";
         assert.equal(
           after[field],
           m.marker,
@@ -870,6 +870,7 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
 
 export async function adminBrowser(browser, base, mock, guard) {
   const ctx = await browser.newContext({
+    colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
     viewport: { width: 1280, height: 800 },
   });
   await guard(ctx);
@@ -957,6 +958,8 @@ export async function adminBrowser(browser, base, mock, guard) {
       const link = nav.getByRole("link", { name: new RegExp(title) });
       await expect(link).toBeVisible();
       await link.click();
+      await expect(link).toHaveAttribute("aria-current", "page");
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
       await expect(
         page.getByRole("heading", { name: title, exact: true })
       ).toBeVisible();
@@ -1011,6 +1014,8 @@ export async function adminBrowser(browser, base, mock, guard) {
       .click();
     const title = page.getByLabel(/页面标题/);
     await title.fill("QA-BROWSER-ADMIN-TITLE");
+    const sync = page.locator('.cc-sync-state[role="status"]');
+    await expect(sync).toHaveText("有未保存更改");
     const save = page.getByRole("button", { name: "保存更改", exact: true });
     await save.click();
     await expect
@@ -1026,6 +1031,7 @@ export async function adminBrowser(browser, base, mock, guard) {
       /<title>QA-BROWSER-ADMIN-TITLE<\/title>/
     );
     await expect(save).toBeDisabled();
+    await expect(sync).toHaveText("与数据库一致");
     await title.fill(home.title);
     await save.click();
     await expect
@@ -1044,7 +1050,10 @@ export async function adminBrowser(browser, base, mock, guard) {
     const oldRevision = (
       await (await ctx.request.get(base + adminPath + "/content")).json()
     ).revision;
-    await page.getByLabel("媒体迁移模式").selectOption("local");
+    await expect(
+      page.getByText("升级为社区版", { exact: false }).first()
+    ).toBeVisible();
+    await page.getByRole("radio", { name: /升级为社区版/ }).check();
     await page.getByRole("button", { name: "验证并预览", exact: true }).click();
     await expect(
       page.getByText("清单与现有数据库一致", { exact: true })
@@ -1071,6 +1080,7 @@ export async function adminBrowser(browser, base, mock, guard) {
       "Reconfirm same migration unchanged"
     );
     const mobile = await browser.newContext({
+      colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
       viewport: { width: 375, height: 812 },
       isMobile: true,
       hasTouch: true,
@@ -1085,6 +1095,23 @@ export async function adminBrowser(browser, base, mock, guard) {
       await expect(smallLink).toBeVisible();
       await smallLink.tap();
       await expect(small).toHaveURL(base + "/admin");
+      await small.emulateMedia({ reducedMotion: "reduce" });
+      const mobileNav = small.getByRole("navigation", { name: "后台栏目" });
+      const destinations = mobileNav.getByRole("link");
+      await expect(destinations).toHaveCount(5);
+      for (const width of [320, 390]) {
+        await small.setViewportSize({ width, height: 812 });
+        assert.ok(await destinations.evaluateAll((links) => links.every((el) => {
+          const r = el.getBoundingClientRect();
+          return r.x >= 0 && r.right <= innerWidth + 1 && r.width >= 44 &&
+            r.height >= 44 && el.scrollWidth <= el.clientWidth + 1 &&
+            getComputedStyle(el, "::before").transitionProperty === "none";
+        })), `All five tabs must fit at ${width}px with 44px touch targets and no motion`);
+      }
+      const importTab = mobileNav.getByRole("link", { name: /数据导入/ });
+      await importTab.tap();
+      await expect(importTab).toHaveAttribute("aria-current", "page");
+      await expect(small.getByRole("heading", { name: "数据导入", exact: true })).toBeVisible();
       assert.ok(
         await small.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth + 1
@@ -1094,7 +1121,9 @@ export async function adminBrowser(browser, base, mock, guard) {
     } finally {
       await mobile.close();
     }
-    const regular = await browser.newContext();
+    const regular = await browser.newContext({
+      colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+    });
     await guard(regular);
     try {
       await regular.route(base + "/api/auth/d1v/start**", async (route) => {

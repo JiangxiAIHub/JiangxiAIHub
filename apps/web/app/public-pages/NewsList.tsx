@@ -6,11 +6,12 @@ import type { NewsRecord } from "./content-model";
 
 const filters = [
   ["all", "全部记录"],
-  ["wechat", "✍️ 实战笔记 · 完备复盘"],
-  ["media", "🌐 外界见闻 · 公开记录"],
+  ["wechat", "实战笔记"],
+  ["media", "外界见闻"],
 ] as const;
 export function NewsList({ news }: { news: NewsRecord[] }) {
   const [filter, setFilter] = useState<string>("all");
+  const [didFilter, setDidFilter] = useState(false);
   const visible = news.filter((n) => filter === "all" || n.type === filter);
   return (
     <>
@@ -27,7 +28,10 @@ export function NewsList({ news }: { news: NewsRecord[] }) {
             aria-pressed={key === filter}
             className={`news-type-tab${key === filter ? " active" : ""}`}
             data-type-filter={key}
-            onClick={() => setFilter(key)}
+            onClick={() => {
+              setDidFilter(true);
+              setFilter(key);
+            }}
           >
             {label} (
             {key === "all"
@@ -37,8 +41,13 @@ export function NewsList({ news }: { news: NewsRecord[] }) {
           </button>
         ))}
       </div>
-      <p className="sr-only" role="status">
-        共 {visible.length} 条记录
+      <p className="jx-result-count" role="status">
+        <span
+          key={filter}
+          className={didFilter ? "jx-filter-receipt" : undefined}
+        >
+          共 {visible.length} 条记录
+        </span>
       </p>
       <div className="news-timeline" id="newsTimeline">
         {visible.map((n) => {

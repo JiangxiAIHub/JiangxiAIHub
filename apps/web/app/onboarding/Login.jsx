@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "@remix-run/react";
 import { api, safeReturn } from "./model.mjs";
 import "./community.css";
+import "./flow-motion.css";
 
 const loginError = (err) =>
   err?.status === 429
@@ -19,11 +20,13 @@ export default function Login() {
   const [email, setEmail] = useState(""),
     [code, setCode] = useState(""),
     [stage, setStage] = useState("request"),
-    [busy, setBusy] = useState(false),
+    [pending, setPending] = useState(null),
+    [invalid, setInvalid] = useState(null),
     [message, setMessage] = useState(""),
     [notice, setNotice] = useState(""),
     [options, setOptions] = useState(null),
     [cooldown, setCooldown] = useState(0);
+  const busy = pending !== null;
   const lock = useRef(false),
     codeInput = useRef(null),
     emailInput = useRef(null);
@@ -51,13 +54,15 @@ export default function Login() {
   async function send(kind) {
     if (lock.current || (kind === "request" && cooldown)) return;
     lock.current = true;
-    setBusy(true);
+    setPending(kind);
+    setInvalid(null);
     setMessage("");
     setNotice("");
     try {
       const address = email.trim();
       if (kind === "request") {
         if (!emailInput.current?.checkValidity() || !address) {
+          setInvalid("email");
           setMessage("请输入有效的邮箱地址。");
           emailInput.current?.focus();
           return;
@@ -74,6 +79,7 @@ export default function Login() {
         codeInput.current?.focus();
       } else {
         if (!/^\d{6}$/.test(code)) {
+          setInvalid("code");
           setMessage("请输入邮件中的 6 位验证码。");
           codeInput.current?.focus();
           return;
@@ -89,16 +95,16 @@ export default function Login() {
       if (e.status === 429) setCooldown(Math.min(3600, e.retryAfter || 60));
     } finally {
       lock.current = false;
-      setBusy(false);
+      setPending(null);
     }
   }
   return (
-    <main className="jx-login">
+    <main className="jx-login jx-member-flow">
       <section className="jx-login-card">
         <div className="jx-kicker">
-          <i /> 江西 AI 圈 · 成员入口
+          成员入口
         </div>
-        <h1>欢迎回到江西 AI 圈</h1>
+        <h1>登录江西 AI 圈</h1>
         <p>第一次来？登录后，用一份简短的自我介绍认识同城伙伴。</p>
         {warning && (
           <p className="jx-notice" role="alert">
@@ -133,6 +139,8 @@ export default function Login() {
           >
             <label htmlFor="jx-email">邮箱</label>
             <input
+              aria-invalid={invalid === "email"}
+              aria-describedby={invalid === "email" ? "jx-login-error" : undefined}
               id="jx-email"
               autoComplete="email"
               ref={emailInput}
@@ -143,12 +151,17 @@ export default function Login() {
               value={email}
               placeholder="name@example.com"
               readOnly={stage === "verify" || busy}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (invalid === "email") { setInvalid(null); setMessage(""); }
+              }}
             />
             {stage === "verify" && (
               <>
                 <label htmlFor="jx-code">邮箱验证码</label>
                 <input
+                  aria-invalid={invalid === "code"}
+                  aria-describedby={[notice && "jx-code-hint", invalid === "code" && "jx-login-error"].filter(Boolean).join(" ") || undefined}
                   id="jx-code"
                   name="code"
                   ref={codeInput}
@@ -158,7 +171,10 @@ export default function Login() {
                   maxLength={6}
                   required
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    if (invalid === "code") { setInvalid(null); setMessage(""); }
+                  }}
                   placeholder="6 位数字"
                 />
               </>
@@ -168,8 +184,8 @@ export default function Login() {
               className="jx-primary jx-wide"
               disabled={busy || (stage === "request" && cooldown > 0)}
             >
-              {busy
-                ? "处理中…"
+              {pending === "verify" ? "正在验证…"
+                : pending === "request" && stage === "request" ? "正在发送…"
                 : stage === "verify"
                 ? "验证并登录"
                 : "发送验证码"}
@@ -182,7 +198,7 @@ export default function Login() {
                   disabled={busy || cooldown > 0}
                   onClick={() => send("request")}
                 >
-                  {cooldown
+                  {pending === "request" ? "正在发送…" : cooldown
                     ? "重新发送（" + cooldown + " 秒）"
                     : "重新发送验证码"}
                 </button>
@@ -191,6 +207,7 @@ export default function Login() {
                   type="button"
                   disabled={busy}
                   onClick={() => {
+                    setInvalid(null);
                     setStage("request");
                     setCode("");
                     setNotice("");
@@ -205,12 +222,12 @@ export default function Login() {
           </form>
         )}
         {notice && (
-          <p role="status" className="jx-status">
+          <p role="status" id="jx-code-hint" className="jx-status">
             {notice}
           </p>
         )}
         {message && (
-          <p className="jx-notice" role="alert">
+          <p id="jx-login-error" className="jx-notice" role="alert">
             {message}
           </p>
         )}

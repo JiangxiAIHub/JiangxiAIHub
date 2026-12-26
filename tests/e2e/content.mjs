@@ -222,7 +222,7 @@ export async function seedFixtureContent(
     "Remote-only reader treats local replacement as unavailable"
   );
   console.log(
-    "PASS content seed: 16 pages incl shared chrome, " +
+    "PASS content seed: 17 pages incl shared chrome, " +
       manifest.pages.reduce((n, p) => n + p.sections.length, 0) +
       " sections; duplicate import identical; empty DB and required remote storage fail closed; synthetic 41-asset map (8 local brand assets) validated recursively, incomplete/wrong hash/signed map rejected"
   );
@@ -261,7 +261,7 @@ export async function contentHTTP(base, db, fixture, root) {
   try {
     const r = await client.get("/api/public/pages");
     assert.equal(r.status(), 200);
-    assert.equal((await r.json()).pages.length, 16);
+    assert.equal((await r.json()).pages.length, 17);
     let renderedUnits = 0;
     for (const [route, heading] of pages.filter((a) => a[0] !== "/404")) {
       const p = await get(nameFromRoute(route));
@@ -312,7 +312,7 @@ export async function contentHTTP(base, db, fixture, root) {
     const photos = entries(await get("home")).filter(
       (e) => e.kind === "gallery-photo"
     );
-    assert.equal(photos.length, 32);
+    assert.equal(photos.length, 25);
     assert.deepEqual(
       Object.fromEntries(
         ["city", "ganke", "enterprise", "campus", "ecosystem"].map((c) => [
@@ -320,7 +320,7 @@ export async function contentHTTP(base, db, fixture, root) {
           photos.filter((e) => e.category === c).length,
         ])
       ),
-      { city: 10, ganke: 6, enterprise: 4, campus: 8, ecosystem: 4 }
+      { city: 6, ganke: 3, enterprise: 4, campus: 8, ecosystem: 4 }
     );
     const media = await client.get("/api/public/assets");
     assert.equal(media.status(), 200);
@@ -408,7 +408,7 @@ export async function contentHTTP(base, db, fixture, root) {
     console.log(
       "PASS content HTTP: " +
         renderedUnits +
-        " visible semantic units rendered from DB, page/detail SSR + same public API, filters 38/20/18, 32 source photos, 49 asset SHA/size and local HTTP readbacks, guarded DB replacement visible without rebuild"
+        " visible semantic units rendered from DB, page/detail SSR + same public API, filters 38/20/18, 25 public source photos, 49 asset SHA/size and local HTTP readbacks, guarded DB replacement visible without rebuild"
     );
   } finally {
     await client.dispose();

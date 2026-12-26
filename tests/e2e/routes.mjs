@@ -10,11 +10,12 @@ export const pages = [
   ["/solutions", "实操", "solutions contact"],
   ["/talents", "赣籍", ""],
   ["/events/ganzhou-ai-launch", "凝聚赣南 AI 创业力量", ""],
-  ["/events/ganzhou-ai-visit", "莫西赴赣州交流", ""],
+  ["/events/ganzhou-ai-visit", "赣州现场", ""],
   ["/events/jiangxi-ai-ecosystem", "正在共建的本地 AI 生态", ""],
   ["/events/jingdezhen-ai", "瓷都 AI 探索", ""],
   ["/events/opc-chengmai-ai", "从澄迈 OPC 下沉乡镇", ""],
   ["/events/yichun-ai-meet", "宜春 AI 圈第 1 期", ""],
+  ["/people/moxi", "莫西", ""],
   ["/404", "页面不存在", ""],
 ];
 export const cities = [

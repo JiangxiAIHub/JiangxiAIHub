@@ -95,9 +95,67 @@ export async function publicPages(context, origin) {
     /不存在|未找到/
   );
   await page.goto(origin + "/");
+  const wordmark = page.locator("#nav .jx-brand-lockup");
+  await expect(wordmark.locator(".jx-brand-label")).toHaveText("江西 AI 圈");
+  const mark = wordmark.locator("img");
+  await expect(mark).toHaveAttribute("src", "/brand/community-mark.webp");
+  await expect
+    .poll(() => mark.evaluate((img) => img.naturalWidth))
+    .toBeGreaterThan(0);
+  for (const width of [320, 375, 390, 900, 1100, 1101, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1
+      ),
+      "Brand/navigation viewport " + width
+    );
+    const layout = await page.evaluate(() => {
+      const rect = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const brand = rect("#nav .brand"),
+        tools = rect(".jx-nav-tools");
+      const links = rect("#primaryNav");
+      return {
+        brand: brand.right,
+        tools: tools.left,
+        end: tools.right,
+        linksStart: links.left,
+        linksEnd: links.right,
+        visible: links.width > 0,
+      };
+    });
+    assert.ok(
+      layout.brand <= layout.tools + 1 && layout.end <= width + 1,
+      "Header controls overlap " + width
+    );
+    if (width >= 1101)
+      assert.ok(
+        layout.visible &&
+          layout.brand <= layout.linksStart + 1 &&
+          layout.linksEnd <= layout.tools + 1,
+        "Desktop destinations overlap " + width
+      );
+    if (width <= 640) {
+      const columns = await page
+        .locator(".hero-city-rail")
+        .evaluate(
+          (rail) =>
+            getComputedStyle(rail).gridTemplateColumns.split(/\s+/).length
+        );
+      assert.equal(columns, 3, "Equal city-label columns on narrow screens");
+    }
+    const icon = await page.locator(".jx-appearance").boundingBox();
+    assert.ok(
+      icon.width >= 44 && icon.height >= 44,
+      "Appearance hit target " + width
+    );
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
   const gallery = page.locator("#gallery"),
     photos = gallery.locator(".g-item:visible");
   await expect(photos).toHaveCount(9);
+  await expect(gallery.getByRole("status")).toContainText(/9 组，共 25/);
   await gallery.getByRole("button", { name: /更多/ }).click();
   await expect(photos).toHaveCount(18);
   await gallery.getByRole("button", { name: /高校/ }).click();
@@ -115,7 +173,7 @@ export async function publicPages(context, origin) {
   await page.keyboard.press("Escape");
   await expect(first).toBeFocused();
   await gallery.getByRole("button", { name: "全部", exact: true }).click();
-  for (const count of [18, 27, 32]) {
+  for (const count of [18, 25]) {
     await gallery.getByRole("button", { name: /更多/ }).click();
     await expect(photos).toHaveCount(count);
   }
@@ -139,7 +197,7 @@ export async function publicPages(context, origin) {
   const more = page.getByRole("button", { name: "更多", exact: true });
   await more.click();
   await expect(
-    page.getByRole("link", { name: "同行名录", exact: true }).first()
+    page.getByRole("link", { name: "关于社区", exact: true }).first()
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(more).toBeFocused();
@@ -147,6 +205,7 @@ export async function publicPages(context, origin) {
   await expect(page.locator(".news-item:visible")).toHaveCount(38);
   await page.getByRole("button", { name: /实战笔记/ }).click();
   await expect(page.locator(".news-item:visible")).toHaveCount(20);
+  await expect(page.locator(".jx-result-count")).toHaveText("共 20 条记录");
   await page.getByRole("button", { name: /外界见闻/ }).click();
   await expect(page.locator(".news-item:visible")).toHaveCount(18);
   await page.getByRole("button", { name: /全部/ }).click();
@@ -162,10 +221,101 @@ export async function publicPages(context, origin) {
   const menu = page.getByRole("button", { name: /菜单/ });
   await menu.click();
   await expect(menu).toHaveAttribute("aria-expanded", "true");
+  const moreMobile = page.getByRole("button", { name: "更多", exact: true });
+  await moreMobile.click();
+  await expect(moreMobile).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.getByRole("link", { name: "关于社区", exact: true }).first()
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(moreMobile).toBeFocused();
+  await expect(moreMobile).toHaveAttribute("aria-expanded", "false");
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  await page.setViewportSize({ width: 900, height: 700 });
+  await menu.click();
+  const firstLink = page.locator("#primaryNav > a").first();
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(firstLink).toBeHidden();
+  const mode = page.getByRole("combobox", { name: "外观" });
+  const theme = page.locator("html");
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await mode.selectOption("system");
+  await expect(page.locator(".jx-appearance-icon")).toHaveCSS(
+    "animation-name",
+    "none"
+  );
+  await mode.focus();
+  await page.keyboard.press("End");
+  await expect(mode).toHaveValue("dark");
+  await page.keyboard.press("Home");
+  await expect(mode).toHaveValue("system");
+  await expect(theme).toHaveAttribute("data-appearance", "system");
+  const background = () =>
+    page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.background = "var(--jx-surface)";
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    });
+  await expect.poll(background).toBe("rgb(24, 41, 54)");
+  await mode.selectOption("light");
+  await expect.poll(background).toBe("rgb(255, 255, 255)");
+  await mode.selectOption("dark");
+  await page.reload();
+  // Server output, not a client-only local storage effect.
+  const darkSSR = await context.request.get(origin + "/login");
+  assert.match(await darkSSR.text(), /<html[^>]+data-appearance="dark"/);
+  await expect(theme).toHaveAttribute("data-appearance", "dark");
+  await expect.poll(background).toBe("rgb(24, 41, 54)");
+  await page.goto(origin + "/login");
+  await expect(mode).toHaveValue("dark");
+  await mode.selectOption("system");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(background).toBe("rgb(255, 255, 255)");
   assert.deepEqual(warnings, [], "No page runtime errors");
   await page.close();
+
+  // Touch-native public navigation (isolated context, same local origin).
+  const touch = await context.browser().newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+  try {
+    await touch.route("**/*", (r) =>
+      new URL(r.request().url()).origin === origin
+        ? r.continue()
+        : r.abort("blockedbyclient")
+    );
+    const phone = await touch.newPage();
+    await phone.goto(origin + "/");
+    const toggle = phone.getByRole("button", { name: "菜单" });
+    await toggle.tap();
+    await expect(phone.locator("#primaryNav")).toBeVisible();
+    await expect(phone.locator("#primaryNav")).toHaveCSS(
+      "animation-name",
+      "none"
+    );
+    const more = phone.getByRole("button", { name: "更多", exact: true });
+    await more.tap();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await phone
+      .getByRole("link", { name: "关于社区", exact: true })
+      .first()
+      .tap();
+    await expect(phone).toHaveURL(origin + "/about");
+    await expect(phone.locator("#primaryNav")).toBeHidden();
+  } finally {
+    await touch.close();
+  }
   console.log(
     "PASS public: " +
       pages.length +

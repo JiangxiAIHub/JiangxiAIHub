@@ -3,8 +3,8 @@
   --cc-line: #dce3e8;
   --cc-ink: #1b2733;
   --cc-muted: #667687;
-  --cc-accent: #a33a16;
-  --cc-accent-dark: #7e2c11;
+  --cc-accent: var(--jx-accent);
+  --cc-accent-dark: var(--jx-accent-ink);
   color: var(--cc-ink);
   font-size: 14px;
   min-width: 0;
@@ -73,7 +73,7 @@
   padding: 8px 12px;
   border: 1px solid var(--cc-line);
   border-radius: 7px;
-  background: white;
+  background: light-dark(white, #182936);
   color: var(--cc-ink);
   font-weight: 600;
   text-decoration: none;
@@ -104,7 +104,7 @@
   border-color: #a72c25;
 }
 .cc-danger-quiet {
-  color: #a72c25;
+  color: light-dark(#a72c25, #ffb4ab);
 }
 .cc-button:disabled,
 .cc-console :disabled {
@@ -113,18 +113,18 @@
 }
 .cc-pill {
   font-size: 12px;
-  color: #486257;
-  background: #e7f4ec;
+  color: light-dark(#486257, #b4c5d3);
+  background: light-dark(#e7f4ec, #12212c);
   border-radius: 30px;
   padding: 6px 10px;
   white-space: nowrap;
 }
 .cc-pill.cc-unsaved {
-  background: #ffebca;
-  color: #8a5506;
+  background: light-dark(#ffebca, #392d23);
+  color: light-dark(#8a5506, #ffc38c);
 }
 .cc-panel {
-  background: #fff;
+  background: light-dark(#fff, #182936);
   border: 1px solid var(--cc-line);
   border-radius: 11px;
   padding: 20px;
@@ -149,7 +149,7 @@
   display: block;
 }
 .cc-pages {
-  background: white;
+  background: light-dark(white, #182936);
   border: 1px solid var(--cc-line);
   border-radius: 10px;
   padding: 13px;
@@ -180,7 +180,7 @@
 .cc-list-item,
 .cc-entry {
   border: 1px solid transparent;
-  background: #f6f8f9;
+  background: light-dark(#f6f8f9, #182936);
   border-radius: 6px;
   display: flex;
   flex-direction: column;
@@ -208,8 +208,8 @@
 .cc-list-item.active,
 .cc-entry.active,
 .cc-media-item[aria-pressed="true"] {
-  border-color: #d28d76;
-  background: #fff6ee;
+  border-color: var(--jx-focus);
+  background: var(--jx-accent-soft);
   box-shadow: inset 3px 0 0 var(--cc-accent);
 }
 .cc-field {
@@ -223,7 +223,7 @@
 .cc-field > span {
   font-weight: 600;
   font-size: 12px;
-  color: #405160;
+  color: light-dark(#405160, #92cfef);
 }
 .cc-field input,
 .cc-field textarea,
@@ -231,11 +231,11 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  border: 1px solid #cbd5de;
+  border: 1px solid light-dark(#cbd5de, #536b7e);
   border-radius: 6px;
-  background: white;
+  background: light-dark(white, #182936);
   padding: 8px 10px;
-  color: #142635;
+  color: light-dark(#142635, #92cfef);
   outline: none;
 }
 .cc-field textarea {
@@ -272,7 +272,7 @@
 }
 .cc-overline {
   display: block;
-  color: #697987;
+  color: light-dark(#697987, #b4c5d3);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -286,7 +286,7 @@
   margin-bottom: 12px;
 }
 .cc-chips button {
-  background: #f5f7f8;
+  background: light-dark(#f5f7f8, #182936);
   border: 1px solid var(--cc-line);
   border-radius: 6px;
   padding: 7px 9px;
@@ -296,13 +296,13 @@
   text-align: left;
 }
 .cc-chips button[aria-pressed="true"] {
-  background: #fceee6;
-  border-color: #d28d76;
-  color: #7e2c11;
+  background: var(--jx-accent-soft);
+  border-color: var(--jx-focus);
+  color: var(--jx-accent-ink);
 }
 .cc-chips button span {
   font-size: 11px;
-  color: #697987;
+  color: light-dark(#697987, #b4c5d3);
 }
 .cc-entry-list {
   display: grid;
@@ -314,7 +314,7 @@
 }
 .cc-entry > span {
   font-size: 11px;
-  color: #7e2c11;
+  color: var(--jx-accent-ink);
   font-weight: 700;
 }
 .cc-entry-pane {
@@ -327,7 +327,7 @@
   border-radius: 8px;
   padding: 10px 13px;
   margin: 12px 0;
-  background: #fff;
+  background: light-dark(#fff, #182936);
 }
 .cc-details summary {
   cursor: pointer;
@@ -351,7 +351,7 @@
 .cc-create .cc-panel {
   width: min(480px, 94vw);
   border: 1px solid var(--cc-line);
-  background: white;
+  background: light-dark(white, #182936);
   border-radius: 14px;
   padding: 25px;
   box-shadow: 0 25px 90px #15212e33;
@@ -393,14 +393,14 @@ dialog.cc-dialog {
   overflow-wrap: anywhere;
 }
 .cc-warning {
-  background: #fff2db;
-  color: #7e3e06;
+  background: light-dark(#fff2db, #392d23);
+  color: light-dark(#7e3e06, #ffb4ab);
   border: 1px solid #efd3a6;
 }
 .cc-success {
-  background: #edf8ef;
-  color: #325c3f;
-  border: 1px solid #c3dec8;
+  background: light-dark(#edf8ef, #182936);
+  color: light-dark(#325c3f, #9cddad);
+  border: 1px solid light-dark(#c3dec8, #536b7e);
 }
 .cc-json,
 .cc-console code {
@@ -411,7 +411,7 @@ dialog.cc-dialog {
 .cc-json {
   max-height: 24rem;
   overflow: auto;
-  background: #f6f8fa;
+  background: light-dark(#f6f8fa, #182936);
   border-radius: 6px;
   padding: 10px;
 }
@@ -441,7 +441,7 @@ dialog.cc-dialog {
 .cc-media-item {
   border: 1px solid var(--cc-line);
   border-radius: 8px;
-  background: #f6f8f9;
+  background: light-dark(#f6f8f9, #182936);
   padding: 7px;
   color: var(--cc-ink);
   text-align: left;
@@ -453,7 +453,7 @@ dialog.cc-dialog {
   width: 100%;
   object-fit: cover;
   border-radius: 5px;
-  background: #e8e9ea;
+  background: light-dark(#e8e9ea, #12212c);
 }
 .cc-media-item strong,
 .cc-media-item small {
@@ -469,7 +469,7 @@ dialog.cc-dialog {
   max-height: 300px;
   width: 100%;
   object-fit: contain;
-  background: #f4f5f5;
+  background: light-dark(#f4f5f5, #182936);
   border-radius: 8px;
   margin-top: 12px;
 }
@@ -506,8 +506,8 @@ dialog.cc-dialog {
   cursor: pointer;
 }
 .cc-choice label:has(:checked) {
-  background: #fff6ee;
-  border-color: #d28d76;
+  background: var(--jx-accent-soft);
+  border-color: var(--jx-focus);
 }
 .cc-choice label > span {
   display: block;
@@ -593,7 +593,7 @@ dialog.cc-dialog {
   overflow: auto;
   border: 1px solid var(--cc-line);
   border-radius: 8px;
-  background: white;
+  background: light-dark(white, #182936);
   position: relative;
   pointer-events: none;
 }

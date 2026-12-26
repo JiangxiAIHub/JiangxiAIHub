@@ -260,7 +260,7 @@ export async function createAdmin({
                 current,
                 result,
                 "content_import",
-                input.seed === true ? "legacy-seed" : "custom-manifest",
+                input.mode === "community-hub-v2" ? input.mode : input.seed === true ? "legacy-seed" : "custom-manifest",
                 input.confirmDeletes
               );
             })

@@ -1,5 +1,6 @@
 // Allowlist for canonicalizing old public bookmarks (never redirect to a user-supplied URL).
 export const legacyPaths: Record<string, string> = {
+  "/people/moxi.html": "/people/moxi",
   "/404.html": "/404",
   "/about.html": "/about",
   "/aidaily.html": "/aidaily",

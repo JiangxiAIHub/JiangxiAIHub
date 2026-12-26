@@ -149,7 +149,9 @@ try {
         const u = new URL(r.request().url());
         return u.origin === base ? r.continue() : r.abort("blockedbyclient");
       });
-    const context = await browser.newContext();
+    const context = await browser.newContext({
+      colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+    });
     await guard(context);
 
     if (selection !== "membership" && selection !== "admin")

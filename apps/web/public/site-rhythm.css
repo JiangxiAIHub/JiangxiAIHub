@@ -1,0 +1,499 @@
+/* Community UX rhythm: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64.
+   Native controls keep their existing semantics; movement never delays input. */
+:root[data-theme="jx"] {
+  --jx-r-sm: 8px;
+  --jx-r: 14px;
+  --jx-r-lg: 20px;
+  --jx-motion-fast: 120ms;
+  --jx-motion-normal: 180ms;
+  --jx-motion-slow: 280ms;
+  --jx-body-size: clamp(15px, 0.94rem + 0.08vw, 16px);
+  --jx-body-line: 1.68;
+  --jx-section-heading: clamp(28px, 3.1vw, 40px);
+  --jx-display-heading: clamp(34px, 4.5vw, 58px);
+}
+
+:root[data-theme="jx"] body {
+  font-family: var(--jx-font);
+  font-size: var(--jx-body-size);
+  line-height: var(--jx-body-line);
+}
+:root[data-theme="jx"] .home-v3 .hero .hero-title {
+  font-size: var(--jx-display-heading);
+  font-weight: 780;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .section-title {
+  font-size: var(--jx-section-heading) !important;
+  font-weight: 750;
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+}
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .section-sub {
+  font-size: var(--jx-body-size);
+  line-height: 1.72;
+}
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .hero-stats strong,
+:root[data-theme="jx"] .jx-stepper [aria-current="step"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 01. One calm header row: brand, destinations, compact utility cluster. */
+:root[data-theme="jx"] .nav {
+  transition: background var(--jx-motion-normal) var(--jx-ease),
+    border-color var(--jx-motion-normal) var(--jx-ease),
+    box-shadow var(--jx-motion-normal) var(--jx-ease);
+}
+:root[data-theme="jx"] .nav .nav-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+:root[data-theme="jx"] .nav .nav-links {
+  min-width: 0;
+  justify-content: center;
+  gap: 4px;
+}
+:root[data-theme="jx"] .jx-nav-tools {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+:root[data-theme="jx"] .nav .jx-brand-label {
+  font-weight: 750;
+  letter-spacing: -0.012em;
+}
+:root[data-theme="jx"] .nav .jx-brand-lockup {
+  gap: 8px;
+}
+:root[data-theme="jx"] .nav .nav-links > a:not(.nav-cta),
+:root[data-theme="jx"] .nav .nav-drop-trigger {
+  padding-inline: 10px;
+  min-height: 40px;
+  color: var(--jx-ink-2);
+  border-radius: var(--jx-r-sm);
+  letter-spacing: 0;
+  font-weight: 550;
+  transition: background var(--jx-motion-fast) var(--jx-ease),
+    color var(--jx-motion-fast) var(--jx-ease);
+}
+:root[data-theme="jx"]
+  .nav
+  .nav-links
+  > a:not(.nav-cta):is(.active, [aria-current="page"]) {
+  background: var(--jx-accent-soft);
+  color: var(--jx-accent-ink);
+  font-weight: 680;
+}
+:root[data-theme="jx"] .nav .nav-cta {
+  border-radius: var(--jx-r-sm);
+  box-shadow: none;
+  transition: background var(--jx-motion-fast) var(--jx-ease),
+    box-shadow var(--jx-motion-fast) var(--jx-ease);
+}
+:root[data-theme="jx"] .nav .nav-cta:hover {
+  transform: none;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+}
+:root[data-theme="jx"] .nav .nav-drop-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+:root[data-theme="jx"] .jx-nav-chevron {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  transition: transform var(--jx-motion-normal) var(--jx-ease);
+}
+:root[data-theme="jx"] .nav-drop-trigger[aria-expanded="true"] .jx-nav-chevron {
+  transform: rotate(180deg);
+}
+:root[data-theme="jx"] .nav .nav-drop-menu {
+  padding: 6px;
+  border: 1px solid var(--jx-line-2);
+}
+:root[data-theme="jx"] .nav .nav-dropdown.open .nav-drop-menu:not([hidden]) {
+  animation: jx-disclosure-enter var(--jx-motion-normal) var(--jx-ease) both;
+}
+@keyframes jx-disclosure-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 02. Native appearance select with an honest, mode-specific icon.
+   The transparent native select covers the entire 44px surface, so touch,
+   VoiceOver/keyboard and the platform popup continue working. */
+:root[data-theme="jx"] .jx-appearance {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--jx-line-2);
+  border-radius: var(--jx-r-sm);
+  background: var(--jx-surface);
+  color: var(--jx-ink-2);
+  cursor: pointer;
+  transition: background var(--jx-motion-fast) var(--jx-ease),
+    border-color var(--jx-motion-fast) var(--jx-ease),
+    color var(--jx-motion-fast) var(--jx-ease);
+}
+:root[data-theme="jx"] .jx-appearance select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  max-width: none;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+}
+:root[data-theme="jx"] .jx-appearance .jx-appearance-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  animation: jx-icon-settle var(--jx-motion-fast) var(--jx-ease) both;
+}
+@keyframes jx-icon-settle {
+  from {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+:root[data-theme="jx"] .jx-appearance:has(select:focus-visible) {
+  outline: 2px solid var(--jx-focus);
+  outline-offset: 3px;
+}
+:root[data-theme="jx"] .jx-appearance:has(select:disabled) {
+  opacity: 0.65;
+  cursor: wait;
+}
+:root[data-theme="jx"]
+  :is(.nav, .jx-signin-masthead, .jx-admin-top)
+  :is(.jx-account-link, .jx-avatar-trigger) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--jx-r-sm);
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition: background var(--jx-motion-fast) var(--jx-ease),
+    border-color var(--jx-motion-fast) var(--jx-ease);
+}
+:root[data-theme="jx"] .jx-signin-masthead {
+  gap: 8px;
+}
+:root[data-theme="jx"] .jx-signin-controls {
+  gap: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="jx"] .jx-appearance:hover,
+  :root[data-theme="jx"] :is(.jx-account-link, .jx-avatar-trigger):hover {
+    background: var(--jx-accent-soft);
+    color: var(--jx-accent-ink);
+    border-color: var(--jx-stroke);
+  }
+}
+
+/* 03. Mobile/tablet navigation disclosure. A fully keyboard-accessible
+   non-modal sheet: left-aligned rows, visible active state, full-width CTA.
+   The burger resolves to a close glyph without changing hit area. */
+@media (max-width: 1100px) {
+  :root[data-theme="jx"] .nav .nav-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  :root[data-theme="jx"] .nav .brand {
+    justify-self: start;
+    min-width: 0;
+  }
+  :root[data-theme="jx"] .nav .nav-toggle {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: var(--jx-r-sm);
+    background: transparent;
+    border: 1px solid var(--jx-line-2);
+  }
+  :root[data-theme="jx"] .nav .nav-toggle span {
+    width: 18px;
+    height: 2px;
+    background: var(--jx-ink);
+    border-radius: 1px;
+    transition: transform var(--jx-motion-normal) var(--jx-ease),
+      opacity var(--jx-motion-fast) var(--jx-ease);
+  }
+  :root[data-theme="jx"] .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  :root[data-theme="jx"] .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+  :root[data-theme="jx"] .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  :root[data-theme="jx"] .nav .nav-links.show {
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 12px max(16px, calc((100vw - 40rem) / 2)) 16px;
+    animation: jx-disclosure-enter var(--jx-motion-normal) var(--jx-ease) both;
+  }
+  :root[data-theme="jx"] .nav .nav-links.show > a:not(.nav-cta),
+  :root[data-theme="jx"] .nav .nav-links.show .nav-drop-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    font-size: 15px;
+    padding: 8px 14px;
+  }
+  :root[data-theme="jx"] .nav .nav-links.show .nav-drop-trigger {
+    justify-content: space-between;
+  }
+  :root[data-theme="jx"] .nav .nav-links.show .nav-drop-menu:not([hidden]) {
+    margin: 2px 0 4px 14px;
+    border-left: 1px solid var(--jx-line-2);
+    padding: 0 0 0 12px;
+    box-shadow: none;
+    transform: none;
+    animation: none;
+  }
+  :root[data-theme="jx"] .nav .nav-links.show .nav-drop-menu a {
+    min-height: 44px;
+    justify-content: flex-start;
+    text-align: left;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  :root[data-theme="jx"] .nav .nav-links.show .nav-cta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 8px;
+  }
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .jx-nav-tools {
+    gap: 6px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-lockup {
+    gap: 5px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-mark {
+    width: 31px;
+    height: 31px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    font-size: 14px;
+  }
+  :root[data-theme="jx"] .nav .jx-account-link {
+    padding: 0 12px;
+    font-size: 14px;
+    min-width: 52px;
+  }
+  :root[data-theme="jx"] .nav .jx-register-suffix {
+    display: none;
+  }
+  :root[data-theme="jx"] .nav .jx-appearance {
+    padding: 0;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  :root[data-theme="jx"] .jx-nav-tools {
+    gap: 4px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-lockup {
+    gap: 4px;
+  }
+  :root[data-theme="jx"] .nav .jx-brand-label {
+    font-size: 12px;
+  }
+  :root[data-theme="jx"] .jx-signin-controls {
+    gap: 6px;
+  }
+}
+
+/* Reduce Motion is sticky across nested surfaces and future motion lanes. */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="jx"] {
+    --jx-motion-fast: 0ms;
+    --jx-motion-normal: 0ms;
+    --jx-motion-slow: 0ms;
+    scroll-behavior: auto !important;
+  }
+  :root[data-theme="jx"]
+    :is(
+      .nav,
+      .nav-links,
+      .nav-dropdown,
+      .nav-drop-menu,
+      .nav-toggle span,
+      .jx-appearance,
+      .jx-appearance-icon,
+      .jx-nav-chevron,
+      .jx-account-link,
+      .jx-avatar-trigger
+    ) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (min-width: 1101px) {
+  :root[data-theme="jx"] .nav .nav-links > a:not(.nav-cta),
+  :root[data-theme="jx"] .nav .nav-drop-trigger {
+    font-size: 15px;
+    font-weight: 500;
+  }
+  :root[data-theme="jx"]
+    .nav
+    .nav-links
+    > a:not(.nav-cta):is(.active, [aria-current="page"]) {
+    position: relative;
+    background: transparent;
+    color: var(--jx-accent-ink);
+    font-weight: 680;
+  }
+  :root[data-theme="jx"]
+    .nav
+    .nav-links
+    > a:not(.nav-cta):is(.active, [aria-current="page"])::after {
+    content: "";
+    display: block !important;
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 4px;
+    height: 2px;
+    width: auto;
+    background: var(--jx-accent-ink);
+    border-radius: 2px;
+    transform: none;
+  }
+}
+@keyframes jx-more-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (min-width: 1101px) and (prefers-reduced-motion: no-preference) {
+  :root[data-theme="jx"] .nav .nav-dropdown.open .nav-drop-menu:not([hidden]) {
+    animation-name: jx-more-enter;
+  }
+}
+:root[data-theme="jx"] .nav .jx-appearance .jx-appearance-icon {
+  display: block;
+}
+@media (max-width: 1100px) {
+  :root[data-theme="jx"] .nav .nav-inner {
+    padding-inline-start: max(16px, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  }
+  :root[data-theme="jx"] .nav .nav-links.show {
+    max-height: calc(
+      100dvh - var(--nav-h, 64px) - env(safe-area-inset-bottom, 0px)
+    );
+    padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Shared primary/secondary public action geometry. Filter chips remain
+   compact pills; substantive actions are intentionally rectangular. */
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .btn {
+  border-radius: 10px !important;
+  min-height: 44px;
+}
+:root[data-theme="jx"] :is(.home-v3, .subpage-v3) .btn:active {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="jx"] :is(.home-v3, .subpage-v3) .btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .home-v3 .hero .hero-title {
+    font-size: clamp(29px, 7.8vw, 38px);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+  :root[data-theme="jx"] .home-v3 .hero .hero-title > span {
+    display: block;
+  }
+  :root[data-theme="jx"] .home-v3 .hero .hero-title > br {
+    display: none;
+  }
+  :root[data-theme="jx"] .home-v3 .hero .hero-sub {
+    max-width: none;
+    width: auto;
+    font-size: 16px;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  :root[data-theme="jx"] .home-v3 .hero-layout {
+    row-gap: 24px;
+  }
+  :root[data-theme="jx"] .home-v3 .hero-actions {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 640px) {
+  :root[data-theme="jx"] .home-v3 .hero-city-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  :root[data-theme="jx"] .home-v3 .hero-city-rail > * {
+    min-width: 0;
+    text-align: center;
+  }
+  :root[data-theme="jx"] .home-v3 .hero .hero-sub {
+    text-wrap: balance;
+  }
+}

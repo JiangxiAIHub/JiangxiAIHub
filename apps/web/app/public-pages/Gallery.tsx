@@ -14,6 +14,7 @@ const pageSize = 9;
 
 export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
   const [category, setCategory] = useState<string>("all");
+  const [didFilter, setDidFilter] = useState(false);
   const [limit, setLimit] = useState(pageSize);
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -55,6 +56,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
             className={`g-filter${category === key ? " active" : ""}`}
             aria-pressed={category === key}
             onClick={() => {
+              setDidFilter(true);
               setCategory(key);
               setLimit(pageSize);
             }}
@@ -63,8 +65,13 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
           </button>
         ))}
       </div>
-      <p className="sr-only" role="status">
-        已显示 {visible.length} 组，共 {matches.length} 组现场记录
+      <p className="jx-result-count" role="status">
+        <span
+          key={category}
+          className={didFilter ? "jx-filter-receipt" : undefined}
+        >
+          已显示 {visible.length} 组，共 {matches.length} 组现场记录
+        </span>
       </p>
       <div className="gallery-grid" id="galleryGrid">
         {visible.map((photo, n) => (
@@ -150,12 +157,21 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
         {selected && (
           <figure className="lb-figure">
             <img
+              key={selected.src}
               id="lbImg"
               src={safeHref(selected.src, true) ? selected.src : undefined}
               alt={selected.alt}
             />
             <figcaption id="lbCap" aria-live="polite">
-              {selected.tag} · {selected.caption}
+              <span
+                className="jx-photo-counter"
+                aria-label={`照片 ${index! + 1}，共 ${visible.length} 张`}
+              >
+                {index! + 1} / {visible.length}
+              </span>
+              <span>
+                {selected.tag} · {selected.caption}
+              </span>
             </figcaption>
           </figure>
         )}

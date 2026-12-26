@@ -3,6 +3,7 @@ import { Link } from "@remix-run/react";
 import { Gallery } from "./Gallery";
 import { NewsList } from "./NewsList";
 import { Icon } from "../components/Icon";
+import { BrandIdentity, isOfficialBrand } from "../components/BrandIdentity";
 import { chooseIcon, type IconAncestor } from "./icon-rules";
 import type {
   GalleryPhoto,
@@ -75,6 +76,13 @@ function render(
   const cls = new Set(
     typeof attrs.className === "string" ? attrs.className.split(/\s+/) : []
   );
+  if (
+    node.tag === "img" &&
+    cls.has("brand-logo") &&
+    isOfficialBrand(attrs.src)
+  ) {
+    return <BrandIdentity attributes={attrs} />;
+  }
   const here = [...anc, { tag: node.tag, cls }];
   const children: ReactNode[] = voidTags.has(node.tag)
     ? []
@@ -103,6 +111,9 @@ function render(
       </Link>
     );
   }
+  // Clip only the documentary photograph. Its caption and every control stay still.
+  if (node.tag === "img" && anc[anc.length - 1]?.cls.has("hero-photo"))
+    return <div className="jx-scene-frame">{createElement("img", attrs)}</div>;
   return createElement(node.tag, attrs, ...children);
 }
 export function SectionContent({ section }: { section: Section }) {
