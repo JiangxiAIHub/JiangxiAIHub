@@ -6,8 +6,8 @@ import type { NewsRecord } from "./content-model";
 
 const filters = [
   ["all", "全部记录"],
-  ["wechat", "✍️ 实战笔记 · 完备复盘"],
-  ["media", "🌐 外界见闻 · 公开记录"],
+  ["wechat", "实战笔记"],
+  ["media", "外界见闻"],
 ] as const;
 export function NewsList({ news }: { news: NewsRecord[] }) {
   const [filter, setFilter] = useState<string>("all");
@@ -37,7 +37,7 @@ export function NewsList({ news }: { news: NewsRecord[] }) {
           </button>
         ))}
       </div>
-      <p className="sr-only" role="status">
+      <p className="jx-result-count" role="status">
         共 {visible.length} 条记录
       </p>
       <div className="news-timeline" id="newsTimeline">

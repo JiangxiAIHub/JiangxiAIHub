@@ -6,7 +6,7 @@
 }
 .article-breadcrumb {
   font-size: 0.9rem;
-  color: #6b6357;
+  color: var(--jx-muted, #6b6357);
   margin-bottom: 24px;
 }
 .article-breadcrumb a {
@@ -15,7 +15,7 @@
   transition: color 0.2s;
 }
 .article-breadcrumb a:hover {
-  color: #e8451a;
+  color: var(--jx-accent, #e8451a);
 }
 .article-header {
   margin-bottom: 32px;
@@ -29,11 +29,11 @@
   flex-wrap: wrap;
   margin-bottom: 16px;
   font-size: 0.88rem;
-  color: #6b6357;
+  color: var(--jx-muted, #6b6357);
 }
 .article-badge {
-  background: #ffe5d6;
-  color: #c5320e;
+  background: var(--jx-accent-soft, #ffe5d6);
+  color: var(--jx-accent-ink, #c5320e);
   padding: 4px 10px;
   border-radius: 4px;
   font-weight: 600;
@@ -41,30 +41,30 @@
 .article-title {
   font-size: 2rem;
   line-height: 1.35;
-  color: #1b1815;
+  color: var(--jx-ink, #1b1815);
   margin: 12px 0;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 .article-lead {
-  color: #5b544a;
+  color: var(--jx-ink-2, #5b544a);
   font-size: 1.05rem;
   line-height: 1.65;
   margin: 16px 0 0;
-  border-left: 3px solid #e8451a;
+  border-left: 3px solid var(--jx-accent, #e8451a);
   padding-left: 14px;
-  background: rgba(232, 69, 26, 0.04);
+  background: var(--jx-accent-soft);
   padding: 12px 16px;
   border-radius: 0 8px 8px 0;
 }
 .article-content {
-  color: #2b261f;
+  color: var(--jx-ink-2, #2b261f);
   font-size: 1.08rem;
   line-height: 1.9;
 }
 .article-content p {
   margin: 20px 0;
-  color: #2b261f;
+  color: var(--jx-ink-2, #2b261f);
 }
 .article-content h2 {
   color: #15110c;
@@ -80,7 +80,7 @@
 }
 .article-content li {
   margin-bottom: 10px;
-  color: #2b261f;
+  color: var(--jx-ink-2, #2b261f);
 }
 .article-content strong {
   color: #15110c;
@@ -97,12 +97,12 @@
 }
 .article-cta-title {
   font-size: 1.2rem;
-  color: #1b1815;
+  color: var(--jx-ink, #1b1815);
   font-weight: 700;
   margin: 0 0 8px;
 }
 .article-cta-desc {
-  color: #6b6357;
+  color: var(--jx-muted, #6b6357);
   font-size: 0.95rem;
   margin: 0 0 24px;
 }
@@ -128,10 +128,10 @@
 .article-back-link {
   display: inline-block;
   margin-top: 24px;
-  color: #6b6357;
+  color: var(--jx-muted, #6b6357);
   text-decoration: none;
   font-size: 0.95rem;
 }
 .article-back-link:hover {
-  color: #e8451a;
+  color: var(--jx-accent, #e8451a);
 }

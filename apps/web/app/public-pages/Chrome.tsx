@@ -19,6 +19,7 @@ export function PublicNavigation({
   );
   const more = menuState !== "closed";
   const [scrolled, setScrolled] = useState(false);
+  const navRoot = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
   const dropdown = useRef<HTMLDivElement>(null);
@@ -30,10 +31,12 @@ export function PublicNavigation({
   useEffect(() => {
     const scroll = () => setScrolled(window.scrollY > 12);
     const outside = (e: PointerEvent) => {
+      if (e.target instanceof Node && !navRoot.current?.contains(e.target))
+        setExpanded(false);
       if (e.target instanceof Node && !dropdown.current?.contains(e.target))
         setMenuState("closed");
     };
-    const wide = window.matchMedia("(min-width: 801px)");
+    const wide = window.matchMedia("(min-width: 1101px)");
     const resize = () => {
       if (wide.matches) setExpanded(false);
     };
@@ -82,6 +85,14 @@ export function PublicNavigation({
       </a>
       <nav
         className={`nav${scrolled ? " scrolled" : ""}`}
+        ref={navRoot}
+        onBlur={(e) => {
+          if (
+            e.relatedTarget &&
+            !e.currentTarget.contains(e.relatedTarget as Node)
+          )
+            close();
+        }}
         id="nav"
         aria-label="主导航"
       >
@@ -100,7 +111,7 @@ export function PublicNavigation({
               onPointerEnter={(e) => {
                 if (
                   e.pointerType === "mouse" &&
-                  window.matchMedia("(hover: hover) and (min-width: 801px)")
+                  window.matchMedia("(hover: hover) and (min-width: 1101px)")
                     .matches
                 ) {
                   setMenuState((s) => (s === "closed" ? "hovered" : s));
@@ -148,6 +159,12 @@ export function PublicNavigation({
             aria-controls="primaryNav"
             onClick={() => {
               setExpanded(!expanded);
+              if (!expanded)
+                requestAnimationFrame(() =>
+                  navRoot.current
+                    ?.querySelector<HTMLAnchorElement>("#primaryNav > a")
+                    ?.focus()
+                );
               setMenuState("closed");
             }}
           >

@@ -94,20 +94,9 @@ export default function App() {
   if (pathname === "/login" || !chrome)
     return (
       <>
-        <header
-          style={{ padding: "1.25rem", borderBottom: "1px solid #e5e7eb" }}
-        >
-          <a
-            href="/"
-            aria-label="江西 AI 圈首页"
-            style={{
-              fontWeight: 700,
-              color: "inherit",
-              textDecoration: "none",
-            }}
-          >
-            江西 AI 圈
-          </a>
+        <header className="jx-signin-masthead">
+          <a href="/" aria-label="江西 AI 圈首页"><img src="/img/jiangxi-ai-logo-official.webp" width="120" height="44" alt="江西 AI 圈" /></a>
+          <a href="/">返回社区首页 <span aria-hidden="true">↗</span></a>
         </header>
         <Outlet />
       </>
@@ -127,7 +116,7 @@ export function ErrorBoundary() {
   const error = useRouteError();
   const status = isRouteErrorResponse(error) ? error.status : 500;
   return (
-    <main style={{ maxWidth: "48rem", padding: "5rem 1rem", margin: "auto" }}>
+    <main className="jx-service-message">
       <h1>{status === 404 ? "找不到这个页面" : "暂时无法加载页面"}</h1>
       <p>
         {status === 503

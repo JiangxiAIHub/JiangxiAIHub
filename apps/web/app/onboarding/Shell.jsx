@@ -134,8 +134,8 @@ function SessionLinks({ user, profile, onOnboard }) {
                 ? "管理员"
                 : "管理员 · 入会资料待完善"
               : profile?.completed
-                ? "社区成员"
-                : "入会资料待完善"}
+              ? "社区成员"
+              : "入会资料待完善"}
           </small>
         </div>
         {user.admin === true && <a href="/admin">管理后台</a>}
@@ -476,32 +476,17 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
       }}
     >
       <div className="jx-panel">
-        <aside className="jx-aside">
-          <div className="jx-kicker">
-            <i /> 江西 AI 圈
-          </div>
-          <p className="jx-aside-title">
-            从认识你
-            <br />
-            开始。
-          </p>
-          <ol aria-label="入会步骤">
-            {STEPS.map((v, i) => (
-              <li
-                key={v}
-                aria-current={i === step ? "step" : undefined}
-                data-done={i < step}
-              >
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                {v}
-              </li>
-            ))}
-          </ol>
-          <small>你的进度会保存到当前账号。</small>
-        </aside>
         <section className="jx-form-side">
           <div className="jx-topline">
-            <span>新成员入会 · {step + 1} / 3</span>
+            <span className="jx-join-brand">
+              <img
+                src="/img/jiangxi-ai-icon-official.png"
+                alt=""
+                width="32"
+                height="32"
+              />
+              江西 AI 圈 <span>／ 入会资料</span>
+            </span>
             {onClose ? (
               <button
                 type="button"
@@ -532,11 +517,20 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
               <a href="/admin">不保存本页修改，进入管理后台</a>
             )}
           </div>
-          <div className="jx-progress" aria-hidden="true">
-            {STEPS.map((_, i) => (
-              <i key={i} data-active={i <= step} />
-            ))}
-          </div>
+          {!leaving && (
+            <ol className="jx-stepper" aria-label="入会步骤">
+              {STEPS.map((name, i) => (
+                <li
+                  key={name}
+                  aria-current={i === step ? "step" : undefined}
+                  data-done={i < step}
+                >
+                  <span aria-hidden="true">{i < step ? "✓" : i + 1}</span>
+                  {name}
+                </li>
+              ))}
+            </ol>
+          )}
           {leaving ? (
             <div className="jx-leave">
               <h2 tabIndex="-1" ref={focusHeading}>
@@ -582,13 +576,13 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
               }}
             >
               <h2 ref={focusHeading} tabIndex="-1">
-                {["先认识一下你", "你现在的身份是？", "聊聊你自己"][step]}
+                {["怎么称呼你？", "你目前的身份是？", "介绍一下自己"][step]}
               </h2>
               <p className="jx-intro">
                 {
                   [
-                    "让伙伴知道怎么称呼你，也方便组织者联系你。",
-                    "最多选两项。两种身份交叉，也正是你的特色。",
+                    "留下称呼和家乡，方便活动签到、认识同城伙伴。",
+                    "选一至两项，方便伙伴了解你的专长。",
                     "从最近在做的事说起，或说说你希望在圈里遇见谁。",
                   ][step]
                 }
@@ -600,11 +594,11 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                     <input
                       {...field("nickname")}
                       autoComplete="nickname"
-                      placeholder="你希望大家怎么叫你？"
+                      placeholder="群内昵称或常用称呼"
                     />
                     <FieldError name="nickname" errors={errors} />
                     <fieldset className="jx-contact">
-                      <legend>审核后的联系方式</legend>
+                      <legend>联系方式</legend>
                       <div className="jx-segment">
                         {[
                           ["wechat", "微信号"],
@@ -625,7 +619,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                         ))}
                       </div>
                     </fieldset>
-                    <label htmlFor="jx-contactValue">
+                    <label className="sr-only" htmlFor="jx-contactValue">
                       {draft.contactType === "phone" ? "手机号码" : "微信号"}
                     </label>
                     <input
@@ -640,7 +634,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                       }
                     />
                     <small id="jx-contact-note">
-                      仅用于审核后拉群及同城活动通知，不在公开页面展示。
+                      仅供组织者在审核后联系你，不会公开。
                     </small>
                     <FieldError name="contactValue" errors={errors} />
                     <label htmlFor="jx-hometown">家乡</label>
@@ -741,7 +735,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
               </fieldset>
               <div className="jx-foot">
                 <span className="jx-status" role="status">
-                  {save || "只对当前账号保存草稿"}
+                  {save || "下次登录可继续填写"}
                 </span>
                 <div className="jx-buttons">
                   {step > 0 && (

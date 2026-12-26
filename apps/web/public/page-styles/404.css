@@ -10,7 +10,7 @@
   font-weight: 900;
   line-height: 1;
   margin-bottom: 12px;
-  background: linear-gradient(135deg, var(--primary, #ba1a1a) 0%, #85000d 100%);
+  background: var(--jx-ink);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -2px;
@@ -53,7 +53,7 @@
   display: block;
 }
 .error-nav-card:hover {
-  border-color: var(--primary, #ba1a1a);
+  border-color: var(--jx-accent);
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
 }
@@ -66,4 +66,9 @@
 .error-nav-card span {
   color: var(--text-secondary, #64748b);
   font-size: 13px;
+}
+:root[data-theme="jx"] .error-actions .btn-primary {
+  background:var(--jx-accent);
+  border-color:var(--jx-accent);
+  color:white;
 }

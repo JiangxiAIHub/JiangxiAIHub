@@ -98,6 +98,7 @@ export async function publicPages(context, origin) {
   const gallery = page.locator("#gallery"),
     photos = gallery.locator(".g-item:visible");
   await expect(photos).toHaveCount(9);
+  await expect(gallery.getByRole("status")).toContainText(/9 组，共 32/);
   await gallery.getByRole("button", { name: /更多/ }).click();
   await expect(photos).toHaveCount(18);
   await gallery.getByRole("button", { name: /高校/ }).click();
@@ -147,6 +148,7 @@ export async function publicPages(context, origin) {
   await expect(page.locator(".news-item:visible")).toHaveCount(38);
   await page.getByRole("button", { name: /实战笔记/ }).click();
   await expect(page.locator(".news-item:visible")).toHaveCount(20);
+  await expect(page.locator(".jx-result-count")).toHaveText("共 20 条记录");
   await page.getByRole("button", { name: /外界见闻/ }).click();
   await expect(page.locator(".news-item:visible")).toHaveCount(18);
   await page.getByRole("button", { name: /全部/ }).click();
@@ -164,6 +166,14 @@ export async function publicPages(context, origin) {
   await expect(menu).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+  await page.setViewportSize({ width: 900, height: 700 });
+  await menu.click();
+  const firstLink = page.locator("#primaryNav > a").first();
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(firstLink).toBeHidden();
   assert.deepEqual(warnings, [], "No page runtime errors");
   await page.close();
   console.log(

@@ -96,9 +96,9 @@ export default function Login() {
     <main className="jx-login">
       <section className="jx-login-card">
         <div className="jx-kicker">
-          <i /> 江西 AI 圈 · 成员入口
+          成员入口
         </div>
-        <h1>欢迎回到江西 AI 圈</h1>
+        <h1>登录江西 AI 圈</h1>
         <p>第一次来？登录后，用一份简短的自我介绍认识同城伙伴。</p>
         {warning && (
           <p className="jx-notice" role="alert">

@@ -3,8 +3,8 @@
   --cc-line: #dce3e8;
   --cc-ink: #1b2733;
   --cc-muted: #667687;
-  --cc-accent: #a33a16;
-  --cc-accent-dark: #7e2c11;
+  --cc-accent: var(--jx-accent);
+  --cc-accent-dark: var(--jx-accent-ink);
   color: var(--cc-ink);
   font-size: 14px;
   min-width: 0;

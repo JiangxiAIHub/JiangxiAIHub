@@ -63,7 +63,7 @@ export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
           </button>
         ))}
       </div>
-      <p className="sr-only" role="status">
+      <p className="jx-result-count" role="status">
         已显示 {visible.length} 组，共 {matches.length} 组现场记录
       </p>
       <div className="gallery-grid" id="galleryGrid">

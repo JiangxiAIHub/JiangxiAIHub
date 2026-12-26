@@ -53,6 +53,22 @@ export async function membership(browser, context, base, mock, guard) {
     "Auth parameters removed from final address"
   );
   assert.equal((await get(context)).profile.completed, false);
+  await expect(dialog.locator('[aria-current="step"]')).toContainText(
+    "基本信息"
+  );
+  await dialog.getByRole("button", { name: "下一步" }).click();
+  const invalidNick = dialog.getByRole("textbox", { name: /称呼|昵称/ });
+  await expect(invalidNick).toBeFocused();
+  await expect(invalidNick).toHaveAttribute("aria-invalid", "true");
+  await dialog.getByText("手机号", { exact: true }).click();
+  await expect(
+    dialog.getByRole("textbox", { name: "手机号码" })
+  ).toHaveAttribute("inputmode", "tel");
+  await dialog
+    .getByText("微信号", { exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
   const owner = (await get(context)).user.id;
   const cookie = (await context.cookies(base)).find((c) =>
     c.name.endsWith("jx_session")
@@ -142,6 +158,9 @@ export async function membership(browser, context, base, mock, guard) {
   await dialog.getByRole("button", { name: /下一步/ }).click();
   const academic = dialog.getByRole("checkbox", { name: /高校教师/ });
   await expect(academic).toBeVisible();
+  await expect(dialog.locator('[aria-current="step"]')).toContainText(
+    "当前身份"
+  );
   await expect
     .poll(async () => (await get(context)).profile.nickname)
     .toBe(nick);

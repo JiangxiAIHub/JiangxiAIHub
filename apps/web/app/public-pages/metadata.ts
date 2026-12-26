@@ -1,6 +1,6 @@
 // Original design language applies to the complete document, including navigation.
 const classes: Record<string, string> = {
-  "/404": "",
+  "/404": "subpage-v3",
   "/about": "subpage-v3",
   "/aidaily": "subpage-v3 page-editorial page-utility",
   "/changelog": "subpage-v3 page-editorial page-utility",
