@@ -1,0 +1,90 @@
+.jx-account {
+  position: relative;
+  flex: 0 0 auto;
+}
+.jx-account .jx-avatar-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid #ddc8b8;
+  border-radius: 100px;
+  background: #fff8ef;
+  padding: 0.25rem 0.55rem 0.25rem 0.25rem;
+  color: #553523;
+}
+.jx-avatar {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 100%;
+  background: #9a4224;
+  color: #fff;
+  font-size: 15px;
+}
+.jx-avatar-caret {
+  font-size: 13px;
+}
+.jx-account-popover {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: 195px;
+  z-index: 130;
+  padding: 0.35rem;
+  border: 1px solid #dac8b6;
+  border-radius: 12px;
+  background: #fffcf7;
+  color: #362a23;
+  box-shadow: 0 16px 40px #291c1430;
+  overflow-wrap: anywhere;
+}
+.jx-account-popover[hidden] {
+  display: none;
+}
+.jx-account-summary {
+  display: grid;
+  padding: 0.6rem 0.7rem;
+  border-bottom: 1px solid #e8dfd4;
+  gap: 0.2rem;
+}
+.jx-account-summary small {
+  font-size: 0.76rem;
+  color: #756353;
+}
+.jx-account-popover a,
+.jx-account .jx-account-popover button {
+  display: block;
+  text-align: left;
+  width: 100%;
+  padding: 0.65rem 0.7rem;
+  margin: 0.1rem 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #332820;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.jx-account-popover a:hover,
+.jx-account .jx-account-popover button:hover {
+  background: #f4e7d5;
+}
+.jx-account-popover .jx-err {
+  padding: 0.4rem;
+  display: block;
+  font-size: 0.75rem;
+}
+.jx-account :focus-visible {
+  outline: 2px solid #9a4224;
+  outline-offset: 2px;
+}
+@media (max-width: 480px) {
+  .jx-account-summary .jx-account-name {
+    display: block;
+  }
+  .jx-account .jx-avatar-trigger {
+    padding: 0.2rem 0.42rem 0.2rem 0.2rem;
+  }
+}

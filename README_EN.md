@@ -82,20 +82,11 @@ Fellow developers, engineers, entrepreneurs, and friends interested in One-Perso
 
 ---
 
-## 💻 Local Development & Quick Start
+## 💻 Local development: Remix community portal
 
-This project is built as a pure, dependency-free static web application. It requires no complex build tools or bundlers and is ready to run out of the box:
+With Node.js 24, run `npm ci`, copy `.env.example` to `.env`, run `npm run seed:content`, then run `npm run dev`. Open **http://127.0.0.1:3000**. The SSR frontend (`apps/web`) and JSON API (`apps/api`) run independently. Original content and historic links remain available. d1v sign-in and email codes use real providers only when configured. Incomplete onboarding resumes on the next sign-in; contacts remain private.
 
-```bash
-# Navigate to project directory
-cd compliant-site
-
-# Start a local static HTTP server
-python3 -m http.server 8088
-
-# Open in browser
-open http://localhost:8088/
-```
+Use managed d1v Neon PostgreSQL in production; SQLite is provided for local development. Structured editorial content is imported into separate public content tables and is served by API loaders at runtime, with verified object URL mappings for authorized d1v Storage media. [Setup & operations](docs/REMIX-OPERATIONS.md) · [Page inventory](docs/PAGE-PARITY.md) · [Authentication](docs/auth.md) · [Member profiles](docs/profile.md).
 
 ---
 

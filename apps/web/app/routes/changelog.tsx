@@ -1,0 +1,14 @@
+import { json, type MetaFunction } from "@remix-run/node";
+import { getPublicPage } from "../lib/content.server";
+import { PageRoute, publicMeta } from "../public-pages/page-route";
+export async function loader() {
+  const page = await getPublicPage("changelog", { optional: true });
+  return json({ page }, { status: page ? 200 : 404 });
+}
+export const meta: MetaFunction<typeof loader> = ({ data }) =>
+  publicMeta(data?.page);
+export default PageRoute;
+
+export const links = () => [
+  { rel: "stylesheet", href: "/page-styles/404.css" },
+];

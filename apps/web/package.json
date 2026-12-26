@@ -1,0 +1,22 @@
+{
+  "name": "@jx/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "remix vite:build",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@remix-run/node": "2.17.5",
+    "@remix-run/react": "2.17.5",
+    "express": "4.22.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@remix-run/dev": "2.17.5",
+    "vite": "^6.4.1",
+    "playwright": "1.58.2"
+  }
+}

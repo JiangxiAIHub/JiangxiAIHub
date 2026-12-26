@@ -82,20 +82,13 @@ AI 时代赋予了个体前所未有的生产力杠杆。“**一人公司**”�
 
 ---
 
-## 💻 本地运行与预览
+## 💻 社区站：Remix 前后端分离版
 
-本项目为纯静态现代 Web 站点，无需任何复杂构建工具，开箱即用：
+Node.js 24：`npm ci` → `cp .env.example .env` → `npm run seed:content` → `npm run dev`，打开 **http://127.0.0.1:3000**。公开内容保留原链接；登录后才填写社区资料，未完成的草稿下次继续。
 
-```bash
-# 进入项目目录
-cd compliant-site
-
-# 启动本地服务
-python3 -m http.server 8088
-
-# 浏览器访问
-open http://localhost:8088/
-```
+- `apps/web`：Remix SSR 页面、登录、入会引导；`apps/api`：d1v 登录、邮箱验证码、会话及私密资料。
+- d1v Neon PostgreSQL 用于生产，SQLite 用于本地开发。公开栏目、活动、图集及站点导航通过结构化数据种子一次导入数据库，页面从 API 读取；媒体迁移支持经授权的 d1v Storage 公共 URL 映射。未配置登录凭证时只浏览公开内容，不会模拟成功。
+- [部署与环境变量](docs/REMIX-OPERATIONS.md) · [页面迁移清单](docs/PAGE-PARITY.md) · [登录](docs/auth.md) · [私密资料](docs/profile.md)
 
 ---
 

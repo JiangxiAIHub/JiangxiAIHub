@@ -1,7 +1,6 @@
 # 依赖 / 开发工具
 remotion-videos/
 node_modules/
-package-lock.json
 
 # 系统 / 编辑器
 .DS_Store
@@ -21,3 +20,12 @@ Thumbs.db
 # 本机部署配置（服务器地址等，不进仓库）
 deploy/.env
 .env
+
+# Local workspace outputs and credentials
+.env.*
+!.env.example
+.data/
+*.sqlite*
+apps/web/build/
+playwright-report/
+test-results/
