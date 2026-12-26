@@ -57,6 +57,7 @@ export async function createAuth({
   env,
   fetchImpl = fetch,
   clock = () => Math.floor(Date.now() / 1000),
+  initializeSchema = true,
 }) {
   const configured =
     env.PUBLIC_ORIGIN ||
@@ -93,7 +94,7 @@ export async function createAuth({
     );
     return response;
   }
-  const store = authStore(db);
+  const store = authStore(db, { initializeSchema });
   await store.ready;
   const email = emailAuth({ env, store, fetchImpl }),
     oidc = d1vAuth({ env, store, fetchImpl, publicOrigin });

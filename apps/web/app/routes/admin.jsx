@@ -49,7 +49,7 @@ export const meta = () => [
   { title: "管理后台 · 江西 AI 圈" },
   { name: "robots", content: "noindex,nofollow" },
 ];
-export async function loader({ request }) {
+export async function loader({ request, context }) {
   const cookie = request.headers.get("cookie");
   const login = () => redirect("/login?returnTo=%2Fadmin", { headers });
   if (!cookie) return login();
@@ -59,7 +59,7 @@ export async function loader({ request }) {
       headers: { cookie, Accept: "application/json" },
       redirect: "error",
       signal: AbortSignal.timeout(5000),
-    });
+    }, context);
   } catch {
     throw new Response("管理服务暂时不可用。", { status: 503, headers });
   }

@@ -47,7 +47,7 @@ export function shouldRevalidate({
     defaultShouldRevalidate
   );
 }
-export const loader = async ({ request }) => {
+export const loader = async ({ request, context }) => {
   const pathname = new URL(request.url).pathname;
   const appearance = readAppearance(request.headers.get("cookie"));
   const privateHeaders = {
@@ -63,8 +63,8 @@ export const loader = async ({ request }) => {
       { headers: privateHeaders }
     );
   const [sessionResult, chromeResult] = await Promise.allSettled([
-    readSession(request),
-    getPublicPage("chrome"),
+    readSession(request, context),
+    getPublicPage("chrome", {}, context),
   ]);
   if (sessionResult.status === "rejected") throw sessionResult.reason;
   const session = sessionResult.value;

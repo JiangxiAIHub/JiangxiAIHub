@@ -6,8 +6,8 @@ export const digest = (value) =>
   createHash("sha256").update(value).digest("base64url");
 export const SESSION_SECONDS = 14 * 24 * 60 * 60;
 
-export function authStore(db) {
-  const ready = db
+export function authStore(db, { initializeSchema = true } = {}) {
+  const ready = initializeSchema ? db
     .exec(
       `
     CREATE TABLE IF NOT EXISTS auth_users (
@@ -36,7 +36,7 @@ export function authStore(db) {
     CREATE INDEX IF NOT EXISTS auth_limit_expiry ON auth_limits(expires);
   `
     )
-    .then(() => ensureRoleColumn(db));
+    .then(() => ensureRoleColumn(db)) : Promise.resolve();
   async function prune(now) {
     for (const table of [
       "auth_sessions",

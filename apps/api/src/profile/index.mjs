@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { emptyDraft, applyPatch } from "./validation.mjs";
 
-const migration = readFileSync(
+const schemaSQL = () => readFileSync(
   new URL("./schema-v1.sql", import.meta.url),
   "utf8"
 );
@@ -63,8 +63,8 @@ async function readJson(request) {
   }
 }
 
-export async function createProfile({ db, env = {}, isAdmin = () => false }) {
-  await db.exec(migration);
+export async function createProfile({ db, env = {}, isAdmin = () => false, initializeSchema = true }) {
+  if (initializeSchema) await db.exec(schemaSQL());
   const FIND =
     "SELECT draft_json, revision, completed_at FROM private_member_profiles WHERE user_id = ?";
   const UPSERT = `

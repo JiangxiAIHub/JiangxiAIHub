@@ -14,7 +14,7 @@ import {
   walkStrings,
 } from "./validate.mjs";
 
-const ddl = readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
+const schemaSQL = () => readFileSync(new URL("./schema.sql", import.meta.url), "utf8");
 const digest = (value) => createHash("sha256").update(value).digest("hex");
 const mediaTypes = {
   png: "image/png",
@@ -335,7 +335,7 @@ export async function importContent({
   replace = false,
 }) {
   const prepared = prepareContent({ manifest, assets, mediaMap });
-  await db.exec(ddl);
+  await db.exec(schemaSQL());
   return db.transaction(async (tx) => {
     await tx.lock("editorial-snapshot");
     const existing = await sourceRevision(tx);
@@ -523,8 +523,8 @@ async function readLimited(body, limit) {
   return Buffer.concat(chunks, size);
 }
 
-export async function createContent({ db, env = {}, fetchImpl = fetch }) {
-  await db.exec(ddl);
+export async function createContent({ db, env = {}, fetchImpl = fetch, initializeSchema = true }) {
+  if (initializeSchema) await db.exec(schemaSQL());
   let origin = "";
   try {
     if (env.PUBLIC_ORIGIN) origin = new URL(env.PUBLIC_ORIGIN).origin;

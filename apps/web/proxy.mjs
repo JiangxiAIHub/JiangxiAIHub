@@ -10,8 +10,8 @@ export const requestHeaders = [
   "x-profile-owner",
   "sec-fetch-site",
 ];
-export function apiURL(path) {
-  const base = new URL(process.env.API_ORIGIN || "http://127.0.0.1:4001");
+export function apiURL(path, origin = process.env.API_ORIGIN || "http://127.0.0.1:4001") {
+  const base = new URL(origin);
   if (
     !["http:", "https:"].includes(base.protocol) ||
     base.origin !== base.href.replace(/\/$/, "") ||

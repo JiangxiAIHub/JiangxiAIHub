@@ -83,8 +83,10 @@ export async function createAdmin({
   env = {},
   fetchImpl = fetch,
   rootDir = fileURLToPath(new URL("../../../..", import.meta.url)),
+  seedSource,
+  initializeSchema = true,
 }) {
-  await db.exec(auditSql);
+  if (initializeSchema) await db.exec(auditSql);
   // The role comes from the database row joined to the verified session; client
   // fields, display names, emails or deployment variables never confer admin.
   const isAdmin = isAdminUser;
@@ -246,6 +248,7 @@ export async function createAdmin({
                 body: input,
                 env,
                 rootDir,
+                seedSource,
               });
               const result = plan(current, next.manifest, next.assets, env);
               if (preview) return exposePlan(result);

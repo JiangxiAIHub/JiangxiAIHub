@@ -1,0 +1,65 @@
+name: Cloudflare Worker
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cloudflare/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix cloudflare
+      - run: npm run build:cloudflare
+      - run: npm run test:cloudflare
+      - run: npm test
+      - run: python3 tests/e2e/source-coverage.py
+      - run: node tests/e2e/vercel-adapter.mjs
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
+        with:
+          name: cloudflare-verified-output
+          path: cloudflare/.cloudflare/output/v1/
+          include-hidden-files: true
+          retention-days: 3
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CLOUDFLARE_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: cloudflare-production
+    concurrency:
+      group: jiangxiai-hub-cloudflare-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --prefix cloudflare
+      - uses: actions/download-artifact@v4
+        with:
+          name: cloudflare-verified-output
+          path: cloudflare/.cloudflare/output/v1/
+      - name: Deploy the exact verified Worker build
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npm run deploy

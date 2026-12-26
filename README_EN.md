@@ -56,7 +56,7 @@ npm run test:e2e:browser
 
 Tests use temporary local databases and synthetic authentication fixtures, not real email or production writes. The historical migration audit requires full Git history. Legacy `.html` bookmarks remain compatible through Remix redirects; the old static site files are no longer a deployment entry point.
 
-- [Operations](docs/REMIX-OPERATIONS.md) · [d1v development deployment](docs/D1V-PREVIEW.md)
+- [Operations](docs/REMIX-OPERATIONS.md) · [d1v development deployment](docs/D1V-PREVIEW.md) · [Cloudflare Workers deployment](docs/CLOUDFLARE-DEPLOYMENT.md)
 - [Page migration and source history](docs/PAGE-PARITY.md) · [Community content upgrade](docs/COMMUNITY-UPGRADE.md)
 - [Authentication](docs/auth.md) · [Member profiles](docs/profile.md) · [Admin API](docs/admin-api.md)
 - [Media migration](docs/d1v-storage-migration.md) · [Visual and interaction design](docs/UX-POLISH.md)

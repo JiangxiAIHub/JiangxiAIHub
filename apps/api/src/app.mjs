@@ -7,11 +7,16 @@ const reply = (status, error) =>
     { error },
     { status, headers: { "Cache-Control": "no-store" } }
   );
-export async function createApp({ db, env = process.env, fetchImpl = fetch }) {
-  const auth = await createAuth({ db, env, fetchImpl });
-  const content = await createContent({ db, env, fetchImpl });
-  const admin = await createAdmin({ db, env, fetchImpl });
-  const profiles = await createProfile({ db, env, isAdmin: admin.isAdmin });
+export async function createApp({
+  db, env = process.env, fetchImpl = fetch, initializeSchema = true, seedSource,
+}) {
+  const auth = await createAuth({ db, env, fetchImpl, initializeSchema });
+  const content = await createContent({ db, env, fetchImpl, initializeSchema });
+  const admin = await createAdmin({
+    db, env, fetchImpl, initializeSchema, seedSource,
+    ...(seedSource ? { rootDir: null } : {}),
+  });
+  const profiles = await createProfile({ db, env, isAdmin: admin.isAdmin, initializeSchema });
   return async function handle(request) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET")
