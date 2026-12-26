@@ -10,7 +10,7 @@
   font-weight: 900;
   line-height: 1;
   margin-bottom: 12px;
-  background: var(--jx-ink);
+  background: var(--jx-dark-fill);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   letter-spacing: -2px;

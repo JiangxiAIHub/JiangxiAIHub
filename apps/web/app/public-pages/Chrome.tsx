@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation } from "@remix-run/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NavItem, PublicContent } from "./content-model";
+import { AppearanceSelect } from "../components/Appearance";
 import { SectionContent } from "./RenderContent";
 import { safeAttributes, safeHref } from "./safe-attributes";
 
@@ -14,6 +15,8 @@ export function PublicNavigation({
   const nav = data.nav;
   const { pathname } = useLocation();
   const [expanded, setExpanded] = useState(false);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [menuState, setMenuState] = useState<"closed" | "hovered" | "pinned">(
     "closed"
   );
@@ -131,6 +134,7 @@ export function PublicNavigation({
                 className="nav-drop-trigger"
                 type="button"
                 aria-expanded={more}
+                disabled={!ready}
                 aria-controls="moreLinks"
                 onClick={() =>
                   setMenuState((s) => (s === "pinned" ? "closed" : "pinned"))
@@ -148,6 +152,7 @@ export function PublicNavigation({
               </Link>
             )}
           </div>
+          <AppearanceSelect />
           {account}
           <button
             className="nav-toggle"
@@ -156,6 +161,7 @@ export function PublicNavigation({
             ref={menuButton}
             aria-label={expanded ? "关闭菜单" : "菜单"}
             aria-expanded={expanded}
+            disabled={!ready}
             aria-controls="primaryNav"
             onClick={() => {
               setExpanded(!expanded);

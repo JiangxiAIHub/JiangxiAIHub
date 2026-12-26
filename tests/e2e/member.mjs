@@ -176,7 +176,9 @@ export async function membership(browser, context, base, mock, guard) {
   await expect(dialog).toHaveCount(0);
   // A distinct account signs in via the actual email UI. No shortcuts or
   // shared storage; only the external delivery of the message is simulated.
-  const other = await browser.newContext();
+  const other = await browser.newContext({
+    colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+  });
   await guard(other);
   try {
     const alt = await other.newPage();
@@ -243,7 +245,9 @@ export async function membership(browser, context, base, mock, guard) {
   const website = await page.content();
   assert.ok(!website.includes("unused-fixture-upstream-token"));
   for (const token of mock.responses) assert.ok(!website.includes(token));
-  const anon = await browser.newContext();
+  const anon = await browser.newContext({
+    colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+  });
   await guard(anon);
   try {
     const privateMe = await anon.request.get(url("/api/me"));

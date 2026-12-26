@@ -10,12 +10,12 @@
   margin-bottom: 24px;
 }
 .article-breadcrumb a {
-  color: #3d372e;
+  color: light-dark(#3d372e, #e8f1f8);
   text-decoration: none;
   transition: color 0.2s;
 }
 .article-breadcrumb a:hover {
-  color: var(--jx-accent, #e8451a);
+  color: var(--jx-accent-ink);
 }
 .article-header {
   margin-bottom: 32px;
@@ -67,7 +67,7 @@
   color: var(--jx-ink-2, #2b261f);
 }
 .article-content h2 {
-  color: #15110c;
+  color: light-dark(#15110c, #e8f1f8);
   font-size: 1.4rem;
   font-weight: 700;
   margin: 40px 0 16px;
@@ -83,12 +83,12 @@
   color: var(--jx-ink-2, #2b261f);
 }
 .article-content strong {
-  color: #15110c;
+  color: light-dark(#15110c, #e8f1f8);
 }
 /* 底部双轨导流卡片 */
 .article-cta-card {
-  background: #ffffff;
-  border: 1px solid #e5dfd5;
+  background: light-dark(#ffffff, #182936);
+  border: 1px solid light-dark(#e5dfd5, #536b7e);
   border-radius: 12px;
   padding: 32px 24px;
   text-align: center;
@@ -133,5 +133,5 @@
   font-size: 0.95rem;
 }
 .article-back-link:hover {
-  color: var(--jx-accent, #e8451a);
+  color: var(--jx-accent-ink);
 }

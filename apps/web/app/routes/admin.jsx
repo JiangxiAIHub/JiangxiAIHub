@@ -3,6 +3,7 @@ import { json, redirect } from "@remix-run/node";
 import { Link, useLoaderData, useNavigate } from "@remix-run/react";
 import { requestAPI } from "../lib/api.server.js";
 import { api } from "../onboarding/model.mjs";
+import { AppearanceSelect } from "../components/Appearance";
 import Members from "../admin/Members.jsx";
 import ContentConsole from "../admin/ContentConsole.jsx";
 import "../admin/admin.css";
@@ -119,6 +120,7 @@ export default function Admin() {
           <span className="jx-admin-ident">
             已验证管理员{user.displayName ? " · " + user.displayName : ""}
           </span>
+          <AppearanceSelect />
           <a href="/">社区首页</a>
           <button
             type="button"

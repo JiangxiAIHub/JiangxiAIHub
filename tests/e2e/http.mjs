@@ -155,7 +155,7 @@ export async function httpAcceptance(base, mock) {
     assert.notEqual(second.user.id, me.user.id);
     assert.equal(second.profile.contactValue, "");
     console.log(
-      "PASS HTTP: 16 SSR routes / 16 bookmarked legacy aliases with query / 404, real cookie jar, D1V signed exchange / email OTP, incomplete/account guards, fresh sign-in restores DB draft + SSR dialog, valid completion removes dialog, logout hides private data, identity isolation"
+      "PASS HTTP: 17 SSR routes / 17 bookmarked legacy aliases with query / 404, real cookie jar, D1V signed exchange / email OTP, incomplete/account guards, fresh sign-in restores DB draft + SSR dialog, valid completion removes dialog, logout hides private data, identity isolation"
     );
   } finally {
     await client.dispose();

@@ -33,7 +33,7 @@ const entry = (a) => ({
   url: storage + idOf(a),
 });
 const mediaMap = () => ({ version: 1, assets: mappable.map(entry) });
-const gallery = mappable.find((a) => a.path === "/img/gallery-01-nc2.webp");
+const gallery = mappable.find((a) => a.path === "/img/gallery-02-nc1.webp");
 const og = mappable.find((a) => a.path === "/img/og-cover.jpg");
 
 async function seeded(t, env = {}, fetchImpl) {
@@ -66,7 +66,7 @@ const page = async (content, slug) => {
 
 test("media proxy serves a mapped fileId with immutable cache headers and answers 304", async (t) => {
   const bytes = await readFile(
-    new URL("../img/gallery-01-nc2.webp", import.meta.url)
+    new URL("../img/gallery-02-nc1.webp", import.meta.url)
   );
   const { content, calls } = await seeded(
     t,

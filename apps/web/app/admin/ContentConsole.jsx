@@ -51,6 +51,9 @@ const typeLabels = {
 };
 const typeLabel = (kind) => typeLabels[kind] || kind || "未分类";
 const errText = (error) => {
+  if (error?.data?.error === "community_migration_conflict")
+    return `有 ${error.data.count} 处个人档案迁移冲突，未写入。请核对：${(error.data.paths || []).join("；")}`;
+
   if (error?.status === 409)
     return error.data?.error === "delete_confirmation_required"
       ? "删除涉及其他资料，请确认完整变更范围后重试。"
@@ -1589,7 +1592,7 @@ async function jsonFile(file) {
   return { payload, digest, name: file.name };
 }
 function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
-  const [mode, setMode] = useState("seed"),
+  const [mode, setMode] = useState(snapshot.revision ? "community" : "seed"),
     [file, setFile] = useState(null),
     [storageMode, setStorageMode] = useState("d1v"),
     [preview, setPreview] = useState(null),
@@ -1602,7 +1605,7 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
     setVerified(false);
   }, [mode, file, storageMode, revision]);
   const body = () => ({
-    ...(mode === "seed" ? { seed: true } : { manifest: file?.payload }),
+    ...(mode === "community" ? { mode: "community-hub-v2" } : mode === "seed" ? { seed: true } : { manifest: file?.payload }),
     ...(mode === "seed" ? { mode: storageMode } : {}),
   });
   async function choose(f) {
@@ -1687,12 +1690,16 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
         <h3>1. 选择数据来源</h3>
         <div className="cc-choice">
           <label>
+            <input type="radio" checked={mode === "community"} disabled={!revision} onChange={() => setMode("community")} />
+            升级为社区版 <span>推荐用于已有数据库。保留未涉及的编辑和图片映射；发生冲突时不写入。</span>
+          </label>
+          <label>
             <input
               type="radio"
               checked={mode === "seed"}
               onChange={() => setMode("seed")}
             />
-            内置历史内容 <span>从版本固定的迁移清单导入</span>
+            内置社区清单 <span>适用于空库；已有数据请优先使用社区升级</span>
           </label>
           <label>
             <input

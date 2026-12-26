@@ -98,7 +98,7 @@ export async function publicPages(context, origin) {
   const gallery = page.locator("#gallery"),
     photos = gallery.locator(".g-item:visible");
   await expect(photos).toHaveCount(9);
-  await expect(gallery.getByRole("status")).toContainText(/9 组，共 32/);
+  await expect(gallery.getByRole("status")).toContainText(/9 组，共 25/);
   await gallery.getByRole("button", { name: /更多/ }).click();
   await expect(photos).toHaveCount(18);
   await gallery.getByRole("button", { name: /高校/ }).click();
@@ -116,7 +116,7 @@ export async function publicPages(context, origin) {
   await page.keyboard.press("Escape");
   await expect(first).toBeFocused();
   await gallery.getByRole("button", { name: "全部", exact: true }).click();
-  for (const count of [18, 27, 32]) {
+  for (const count of [18, 25]) {
     await gallery.getByRole("button", { name: /更多/ }).click();
     await expect(photos).toHaveCount(count);
   }
@@ -140,7 +140,7 @@ export async function publicPages(context, origin) {
   const more = page.getByRole("button", { name: "更多", exact: true });
   await more.click();
   await expect(
-    page.getByRole("link", { name: "同行名录", exact: true }).first()
+    page.getByRole("link", { name: "关于社区", exact: true }).first()
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(more).toBeFocused();
@@ -174,6 +174,35 @@ export async function publicPages(context, origin) {
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(firstLink).toBeHidden();
+  const mode = page.getByRole("combobox", { name: "外观" });
+  const theme = page.locator("html");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await mode.selectOption("system");
+  await expect(theme).toHaveAttribute("data-appearance", "system");
+  const background = () =>
+    page.evaluate(() => {
+      const probe = document.createElement("div");
+      probe.style.background = "var(--jx-surface)";
+      document.body.append(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    });
+  await expect.poll(background).toBe("rgb(24, 41, 54)");
+  await mode.selectOption("light");
+  await expect.poll(background).toBe("rgb(255, 255, 255)");
+  await mode.selectOption("dark");
+  await page.reload();
+  // Server output, not a client-only local storage effect.
+  const darkSSR = await context.request.get(origin + "/login");
+  assert.match(await darkSSR.text(), /<html[^>]+data-appearance="dark"/);
+  await expect(theme).toHaveAttribute("data-appearance", "dark");
+  await expect.poll(background).toBe("rgb(24, 41, 54)");
+  await page.goto(origin + "/login");
+  await expect(mode).toHaveValue("dark");
+  await mode.selectOption("system");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(background).toBe("rgb(255, 255, 255)");
   assert.deepEqual(warnings, [], "No page runtime errors");
   await page.close();
   console.log(

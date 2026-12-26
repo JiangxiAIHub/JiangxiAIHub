@@ -217,7 +217,7 @@ export async function adminBootstrap(base, mock) {
       "Admin seed transaction publishes real SSR data"
     );
     const seeded = await body(await admin.get(adminPath + "/content"), 200);
-    assert.equal(seeded.manifest.pages.length, 16);
+    assert.equal(seeded.manifest.pages.length, 17);
     assert.equal(seeded.assets.length, 49);
     // Valid repeat is a fresh preview against the newly published revision.
     const h = exactHeaders(base, owner, seeded.revision);
@@ -670,8 +670,8 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
           kind === "gallery-photo"
             ? "caption"
             : kind === "news-record"
-              ? "summary"
-              : "title";
+            ? "summary"
+            : "title";
         assert.equal(
           after[field],
           m.marker,
@@ -870,6 +870,7 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
 
 export async function adminBrowser(browser, base, mock, guard) {
   const ctx = await browser.newContext({
+    colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
     viewport: { width: 1280, height: 800 },
   });
   await guard(ctx);
@@ -1044,7 +1045,10 @@ export async function adminBrowser(browser, base, mock, guard) {
     const oldRevision = (
       await (await ctx.request.get(base + adminPath + "/content")).json()
     ).revision;
-    await page.getByLabel("媒体迁移模式").selectOption("local");
+    await expect(
+      page.getByText("升级为社区版", { exact: false }).first()
+    ).toBeVisible();
+    await page.getByRole("radio", { name: /升级为社区版/ }).check();
     await page.getByRole("button", { name: "验证并预览", exact: true }).click();
     await expect(
       page.getByText("清单与现有数据库一致", { exact: true })
@@ -1071,6 +1075,7 @@ export async function adminBrowser(browser, base, mock, guard) {
       "Reconfirm same migration unchanged"
     );
     const mobile = await browser.newContext({
+      colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
       viewport: { width: 375, height: 812 },
       isMobile: true,
       hasTouch: true,
@@ -1094,7 +1099,9 @@ export async function adminBrowser(browser, base, mock, guard) {
     } finally {
       await mobile.close();
     }
-    const regular = await browser.newContext();
+    const regular = await browser.newContext({
+      colorScheme: process.env.E2E_COLOR_SCHEME === "dark" ? "dark" : "light",
+    });
     await guard(regular);
     try {
       await regular.route(base + "/api/auth/d1v/start**", async (route) => {

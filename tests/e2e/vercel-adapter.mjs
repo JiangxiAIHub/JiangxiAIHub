@@ -130,7 +130,7 @@ try {
       h
     )
   ).json();
-  assert.equal(preview.counts.pages, 16);
+  assert.equal(preview.counts.pages, 17);
   assert.equal((await req("/api/public/pages")).status, 503);
   const unseededHome = await req("/");
   assert.ok(
@@ -155,7 +155,7 @@ try {
   );
   assert.equal(commit.status, 200);
   const content = await commit.json();
-  assert.equal(content.manifest.pages.length, 16);
+  assert.equal(content.manifest.pages.length, 17);
   const homepage = await req("/");
   assert.equal(homepage.status, 200);
   assert.match(await homepage.text(), /江西 AI 圈/);

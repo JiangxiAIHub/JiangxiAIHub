@@ -1,3 +1,4 @@
+import { applyCommunityUpgrade, upgradeId } from "../content/community-upgrade.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -338,6 +339,21 @@ export async function publish(
 export async function seedInput({ before, body, env, rootDir }) {
   if (body.mediaMap !== undefined || body.assets !== undefined)
     fail(422, "unverified_media_mapping");
+  if (body.mode === upgradeId) {
+    if (body.seed !== undefined || body.manifest !== undefined)
+      fail(422, "validation", { message: "社区升级不接受替换清单。" });
+    if (!before.revision) fail(409, "uninitialized_content", { message: "空数据库请先使用内置清单。" });
+    const unmappable = before.assets.filter(a => LOCAL_ONLY_ASSETS.has(a.path) && (a.fileId || a.url));
+    if (unmappable.length) fail(409, "community_migration_conflict", {
+      message: "旧站仍有本地品牌图片的历史远端映射，请先人工核对。", paths: unmappable.map(a => a.path), count: unmappable.length
+    });
+    const { manifest, conflicts } = applyCommunityUpgrade(before.manifest);
+    if (conflicts.length) fail(409, "community_migration_conflict", {
+      message: "部分待迁移内容已有编辑，未写入。请先核对差异。",
+      paths: conflicts.slice(0, 30), count: conflicts.length
+    });
+    return { manifest, assets: before.assets };
+  }
   if (body.seed === true && body.manifest !== undefined)
     fail(422, "validation", { message: "请选择初始化或自定义清单之一。" });
   if (body.seed !== true) {

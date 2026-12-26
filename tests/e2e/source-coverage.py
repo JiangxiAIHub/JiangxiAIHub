@@ -1,7 +1,7 @@
 """Independent editorial migration audit against the frozen legacy Git objects.
 
 Run from the repository root with Python 3 (standard library only) and full
-history: python3 tests/e2e/source-coverage.py
+history and Node 22+: python3 tests/e2e/source-coverage.py
 This script doesn't generate or modify site content, fetch URLs, or use credentials.
 """
 from collections import Counter
@@ -146,7 +146,11 @@ def single(nodes, cls):
 
 
 def check():
-    manifest = json.loads(Path("apps/api/content/public-pages.json").read_text())
+    # Stage 1: prove the normalized legacy snapshot really preserved the HTML.
+    # Stage 2 (below): replay only the reviewed community patch against that
+    # snapshot, then independently verify rendering and attribution transfers.
+    prior = "ba59c4537b68add28c5e4b3f2558199cc1125578"
+    manifest = json.loads(subprocess.check_output(["git","show",prior+":apps/api/content/public-pages.json"]))
     pages = {p["slug"]:p for p in manifest["pages"]}
     all_paths = subprocess.check_output(["git","ls-tree","-r","--name-only",BASE],text=True).splitlines()
     source_paths = [p for p in all_paths if p.endswith(".html") and ("/" not in p or p.startswith("events/")) and p != "404.html"]
@@ -233,6 +237,45 @@ def check():
     if failures:
         for f in failures: print("MISSING:", *f, file=sys.stderr)
         raise AssertionError(f"{len(failures)} lost text units")
+
+    upgraded = json.loads(Path("apps/api/content/public-pages.json").read_text())
+    actual = subprocess.check_output(["node","--input-type=module","-e",
+        "import {applyCommunityUpgrade as up} from './apps/api/src/content/community-upgrade.mjs';" +
+        "import fs from 'node:fs';const r=up(JSON.parse(fs.readFileSync(0)));if(r.conflicts.length)throw Error(JSON.stringify(r.conflicts));process.stdout.write(JSON.stringify(r.manifest));"],
+        input=json.dumps(manifest).encode())
+    assert json.loads(actual) == upgraded, "unreviewed content changes outside the community migration"
+    updated = {p["slug"]:p for p in upgraded["pages"]}
+    assert set(updated)==set(pages)|{"people/moxi"}
+    for p in updated.values():
+        for section in p["sections"]: expanded_section(section)
+    profile = updated["people/moxi"]
+    public = [p for p in updated.values() if p is not profile]
+    assert "莫西" not in json.dumps(public, ensure_ascii=False)
+    figures = {}
+    def collect(node):
+        if isinstance(node, dict):
+            if node.get("tag")=="figure":
+                img, caption=node["children"]
+                figures[img["attrs"]["src"]] = (img["attrs"]["alt"], "".join(caption["children"]))
+            for v in node.values(): collect(v)
+        elif isinstance(node,list):
+            for v in node: collect(v)
+    collect(next(s for s in profile["sections"] if s["key"]=="gallery"))
+    public_photos = {e["src"]:e for s in updated["home"]["sections"] for e in s["entries"] if e["kind"]=="gallery-photo"}
+    assert len(figures)==7 and len(public_photos)==25 and not figures.keys() & public_photos.keys()
+    assert {e["src"] for e in home} == figures.keys() | public_photos.keys()
+    for e in home:
+        if e["src"] in figures: assert figures[e["src"]] == (e["alt"],e["caption"])
+        else: assert e==public_photos[e["src"]]
+    profile_media = set(url_values(profile, {"src", "srcSet"}))
+    private_media = set(figures) | {"/img/moxi-avatar.webp","/img/wechat-qr.webp"}
+    assert private_media <= profile_media and not private_media & set(url_values(public,{"src","srcSet"}))
+    source_links = set(url_values(profile,{"href","url","sourceUrl"}))
+    for e in events:
+        if "莫西" in json.dumps(e, ensure_ascii=False):
+            assert (e.get("sourceUrl") or e.get("url")) in source_links, ("lost byline reference", e["id"])
+    assert len([e for s in updated["events"]["sections"] for e in s["entries"] if e["kind"]=="news-record"])==len(events)
+    print("Community upgrade: all unrelated normalized data retained; 25 public photos + 7 credited originals; 38 event slots; dedicated attribution, portrait and contact verified.")
 
 if __name__ == "__main__":
     check()

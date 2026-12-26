@@ -15,12 +15,19 @@ import { PublicNavigation, PublicFooter } from "./public-pages/Chrome";
 import { publicBodyClass } from "./public-pages/metadata";
 import { safeHref } from "./public-pages/safe-attributes";
 import CommunityShell from "./onboarding/Shell";
+import {
+  AppearanceProvider,
+  AppearanceSelect,
+  readAppearance,
+  useAppearance,
+} from "./components/Appearance";
 import { readSession } from "./lib/session.server";
 import { getPublicPage } from "./lib/content.server";
 export const links = () => [
   { rel: "stylesheet", href: "/styles.css" },
   { rel: "stylesheet", href: "/public-interactions.css" },
   { rel: "stylesheet", href: "/theme.css" },
+  { rel: "stylesheet", href: "/color-mode.css" },
 ];
 const isControlPath = (path) => path === "/admin" || path.startsWith("/admin/");
 const minimalLayout = (path) => isControlPath(path) || path === "/login";
@@ -39,6 +46,7 @@ export function shouldRevalidate({
 }
 export const loader = async ({ request }) => {
   const pathname = new URL(request.url).pathname;
+  const appearance = readAppearance(request.headers.get("cookie"));
   const privateHeaders = {
     "Cache-Control": "private, no-store",
     Vary: "Cookie",
@@ -48,7 +56,7 @@ export const loader = async ({ request }) => {
   // plane, which must bootstrap an empty editorial database.
   if (minimalLayout(pathname))
     return json(
-      { session: { user: null, profile: null }, chrome: null },
+      { session: { user: null, profile: null }, chrome: null, appearance },
       { headers: privateHeaders }
     );
   const [sessionResult, chromeResult] = await Promise.allSettled([
@@ -62,16 +70,22 @@ export const loader = async ({ request }) => {
     throw chromeResult.reason;
   }
   return json(
-    { session, chrome: chromeResult.value },
+    { session, chrome: chromeResult.value, appearance },
     { headers: privateHeaders }
   );
 };
 export function Layout({ children }) {
   const { pathname } = useLocation();
-  const sourceIcon = useRouteLoaderData("root")?.chrome?.nav?.favicon;
+  const rootData = useRouteLoaderData("root");
+  const appearanceState = useAppearance(rootData?.appearance);
+  const sourceIcon = rootData?.chrome?.nav?.favicon;
   const icon = safeHref(sourceIcon, true) ? sourceIcon : "/favicon.svg";
   return (
-    <html lang="zh-CN" data-theme="jx">
+    <html
+      lang="zh-CN"
+      data-theme="jx"
+      data-appearance={appearanceState.appearance}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -80,7 +94,9 @@ export function Layout({ children }) {
         <link rel="icon" href={icon} type="image/svg+xml" />
       </head>
       <body className={publicBodyClass(pathname)}>
-        {children}
+        <AppearanceProvider value={appearanceState}>
+          {children}
+        </AppearanceProvider>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -95,8 +111,20 @@ export default function App() {
     return (
       <>
         <header className="jx-signin-masthead">
-          <a href="/" aria-label="江西 AI 圈首页"><img src="/img/jiangxi-ai-logo-official.webp" width="120" height="44" alt="江西 AI 圈" /></a>
-          <a href="/">返回社区首页 <span aria-hidden="true">↗</span></a>
+          <a href="/" aria-label="江西 AI 圈首页">
+            <img
+              src="/img/jiangxi-ai-logo-official.webp"
+              width="120"
+              height="44"
+              alt="江西 AI 圈"
+            />
+          </a>
+          <div className="jx-signin-controls">
+            <AppearanceSelect />
+            <a href="/">
+              返回首页 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </header>
         <Outlet />
       </>
