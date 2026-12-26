@@ -208,8 +208,8 @@
 .cc-list-item.active,
 .cc-entry.active,
 .cc-media-item[aria-pressed="true"] {
-  border-color: #d28d76;
-  background: light-dark(#fff6ee, #182936);
+  border-color: var(--jx-focus);
+  background: var(--jx-accent-soft);
   box-shadow: inset 3px 0 0 var(--cc-accent);
 }
 .cc-field {
@@ -296,9 +296,9 @@
   text-align: left;
 }
 .cc-chips button[aria-pressed="true"] {
-  background: light-dark(#fceee6, #12212c);
-  border-color: #d28d76;
-  color: light-dark(#7e2c11, #ffb4ab);
+  background: var(--jx-accent-soft);
+  border-color: var(--jx-focus);
+  color: var(--jx-accent-ink);
 }
 .cc-chips button span {
   font-size: 11px;
@@ -314,7 +314,7 @@
 }
 .cc-entry > span {
   font-size: 11px;
-  color: light-dark(#7e2c11, #ffb4ab);
+  color: var(--jx-accent-ink);
   font-weight: 700;
 }
 .cc-entry-pane {
@@ -506,8 +506,8 @@ dialog.cc-dialog {
   cursor: pointer;
 }
 .cc-choice label:has(:checked) {
-  background: light-dark(#fff6ee, #182936);
-  border-color: #d28d76;
+  background: var(--jx-accent-soft);
+  border-color: var(--jx-focus);
 }
 .cc-choice label > span {
   display: block;

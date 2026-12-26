@@ -1783,6 +1783,9 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
               ) || "无"}
               。{preview.unchanged ? " 无变化。" : ""}
             </p>
+            {mode === "community" && !preview.unchanged && (
+              <p className="cc-note">升级所移除的首页相册引用会归档至发起人专页；不会删除任何图片文件或存储对象。</p>
+            )}
             {Object.values(preview.removed || {}).some(
               (v) => Array.isArray(v) && v.length > 0
             ) && (

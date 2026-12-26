@@ -222,7 +222,10 @@
 :root[data-theme="jx"] .home-v3 .home-partners-copy span {
   color: var(--jx-muted);
 }
-:root[data-theme="jx"] .subpage-v3 .eco-map-core .fact-stamp {
+:root[data-theme="jx"] #main-content .eco-map-core .fact-stamp {
+  --swiss-orange-text: #93d2f7;
+  --jx-accent-ink: #93d2f7;
+  --jx-accent-2: #93d2f7;
   color: #93d2f7 !important;
 }
 :root[data-theme="jx"] .subpage-v3 .core-icon-box {
