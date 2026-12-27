@@ -169,6 +169,12 @@ function assetRows(assets, mediaMap, allowPartialMedia = false) {
   );
 }
 
+// Identical canonical digest for full imports and bounded editorial updates.
+export function contentRevision(manifest, assets) {
+  const media = [...assets].sort((a, b) => a.path.localeCompare(b.path, "en"));
+  return digest(json(canonical({ manifest, media })));
+}
+
 // Shared validation and revision computation for explicit imports and admin edits.
 export function prepareContent({
   manifest,
@@ -191,7 +197,7 @@ export function prepareContent({
       throw new Error("Invalid editorial asset reference");
     return value;
   });
-  const revision = digest(json(canonical({ manifest, media })));
+  const revision = contentRevision(manifest, media);
   const counts = {
     pages: manifest.pages.length,
     sections: 0,

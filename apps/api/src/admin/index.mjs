@@ -14,6 +14,7 @@ import {
 } from "./store.mjs";
 import { listMembers, getMember, reviewMember } from "./members.mjs";
 import { verifyAsset } from "./assets.mjs";
+import { migratePartners } from "./partners.mjs";
 import {
   isAdminUser,
   listAdmins,
@@ -144,6 +145,11 @@ export async function createAdmin({
               );
             })
           );
+        }
+        if (path === "/api/admin/content/partner-rosters/preview" || path === "/api/admin/content/partner-rosters/commit") {
+          if (method !== "POST") fail(405, "method_not_allowed");
+          const input = await body(request, 1024);
+          return reply(await locked(tx => migratePartners(tx, user, request, input, path.endsWith("/commit"))));
         }
         if (path === "/api/admin/content/mutate") {
           if (method !== "POST") fail(405, "method_not_allowed");

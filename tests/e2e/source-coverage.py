@@ -241,9 +241,11 @@ def check():
     upgraded = json.loads(Path("apps/api/content/public-pages.json").read_text())
     actual = subprocess.check_output(["node","--input-type=module","-e",
         "import {applyCommunityUpgrade as up} from './apps/api/src/content/community-upgrade.mjs';" +
-        "import fs from 'node:fs';const r=up(JSON.parse(fs.readFileSync(0)));if(r.conflicts.length)throw Error(JSON.stringify(r.conflicts));process.stdout.write(JSON.stringify(r.manifest));"],
+        "import {appendD1VToRosters as partners} from './apps/api/src/content/partner-rosters.mjs';" +
+        "import fs from 'node:fs';const r=up(JSON.parse(fs.readFileSync(0)));if(r.conflicts.length)throw Error(JSON.stringify(r.conflicts));" +
+        "const p=partners(r.manifest);if(p.targets?.filter(x=>x.change==='append').length!==2)throw Error('Unexpected roster targets');process.stdout.write(JSON.stringify(p.manifest));"],
         input=json.dumps(manifest).encode())
-    assert json.loads(actual) == upgraded, "unreviewed content changes outside the community migration"
+    assert json.loads(actual) == upgraded, "unreviewed content changes outside the reviewed community and partner migrations"
     updated = {p["slug"]:p for p in upgraded["pages"]}
     assert set(updated)==set(pages)|{"people/moxi"}
     for p in updated.values():

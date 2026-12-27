@@ -1,0 +1,160 @@
+/* A quiet riverside community: paper in daylight, slate under moonlight.
+   Squares/lines identify directories; rounded, large targets are actionable.
+   All editorial copy, destinations and ordering remain under CMS control. */
+:root[data-theme="jx"] {
+  --jx-paper: light-dark(#fff, #17212b);
+  --jx-pane: light-dark(#f1f6f6, #1b2831);
+  --jx-river: light-dark(#11666c, #98ded5);
+  --jx-rule: light-dark(#d1dcdf, #374952);
+  --jx-night-wash: light-dark(transparent, rgb(6 13 20 / 47%));
+}
+:root[data-theme="jx"] .nav.scrolled { box-shadow: 0 6px 20px -15px var(--jx-night-wash) }
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :focus-visible {
+  outline-color:var(--jx-focus);
+}
+:root[data-theme="jx"] :is(.jx-dialog,.jx-login-card,.jx-workspace .cc-panel,.jx-workspace .jx-admin-card) {
+  box-shadow:0 7px 28px -18px var(--jx-night-wash);
+}
+:root[data-theme="jx"] .jx-dialog {scrollbar-color:var(--jx-stroke) var(--jx-paper)}
+:root[data-theme="jx"] .jx-dialog::backdrop {background:rgb(8 17 26 / 64%);backdrop-filter:blur(3px)}
+:root[data-theme="jx"] :is(.jx-dialog,.jx-login,.jx-workspace) :is(input:not([type=radio],[type=checkbox]),textarea,select) {
+  color:var(--jx-ink);background-color:var(--jx-paper);border-color:var(--jx-stroke);
+}
+:root[data-theme="jx"] :is(.jx-dialog,.jx-login,.jx-workspace) [aria-invalid=true] {
+  border-color:light-dark(#b42318,#ffafa7)!important;
+}
+:root[data-theme="jx"] .jx-workspace .jx-admin-sidebar {background:var(--jx-pane)}
+:root[data-theme="jx"] .jx-workspace .jx-admin-main {background:var(--jx-bg)}
+:root[data-theme="jx"] .home-v3 .hero-bg,
+:root[data-theme="jx"] .subpage-v3 :is(.page-hero,.eco-hero,.news-hero,.tal-hero,.aidaily-hero,.changelog-hero) {
+  background:radial-gradient(ellipse at 87% 0%,light-dark(#e4f0f2, #20343b),transparent 62%),var(--jx-bg);
+}
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.proof-story,.news-card,.g-item,.faq-item) {
+  box-shadow:none;border-color:var(--jx-rule);
+}
+/* Partner index: the label has its own baseline, not a large bordered cell;
+   marks keep their brand colors. Only a real destination looks clickable. */
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.home-partners,.official-partners) {
+  display:block;position:relative;padding:clamp(18px,2.4vw,32px) 0 0;margin:clamp(24px,4vw,48px) 0 0;
+  border:0!important;border-top:1px solid var(--jx-rule)!important;border-radius:0;box-shadow:none;background:transparent;
+}
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.home-partners-copy,.official-partners-copy) {
+  display:flex;align-items:baseline;flex-wrap:wrap;column-gap:16px;row-gap:4px;
+  padding:0;margin:0 0 16px;border:0!important;background:transparent;
+}
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.home-partners-copy,.official-partners-copy) :is(strong,h3) {
+  font-size:clamp(17px,1.5vw,21px);line-height:1.4;color:var(--jx-ink);margin:0;
+}
+:root[data-theme="jx"] .home-v3 .home-partners-copy > span,
+:root[data-theme="jx"] .subpage-v3 .official-partners-copy p {font-size:14px;color:var(--jx-muted);margin:0}
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.home-partners,.official-partners) .partner-roster {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr));gap:2px;
+  min-width:0;list-style:none;margin:0;padding:0;border:0!important;background:transparent;overflow:visible;
+}
+:root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.home-partners,.official-partners) .partner-roster > li {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative;
+  min-height:88px;min-width:0;padding:12px 4px;background:var(--jx-pane);
+  border:0!important;border-radius:4px;box-shadow:none;color:var(--jx-ink);text-align:center;
+  font:650 clamp(13px,1vw,15px)/1.45 var(--jx-font);letter-spacing:0;overflow-wrap:anywhere;
+}
+:root[data-theme="jx"] .partner-roster .jx-partner-name {display:block;padding:0;max-width:12em}
+:root[data-theme="jx"] .partner-roster li:has(a) {isolation:isolate}
+:root[data-theme="jx"] .partner-roster a {color:var(--jx-accent-ink);text-decoration:underline;text-underline-offset:4px}
+:root[data-theme="jx"] .partner-roster a::after {content:"";position:absolute;inset:0}
+:root[data-theme="jx"] .partner-roster li:focus-within {outline:3px solid var(--jx-focus);outline-offset:-3px}
+:root[data-theme="jx"] .jx-partner-mark {width:36px;height:36px;display:grid;place-items:center;flex-shrink:0}
+:root[data-theme="jx"] .jx-partner-mark img {display:block;width:100%;height:100%;object-fit:contain;filter:none}
+:root[data-theme="jx"] .jx-partner-mark.needs-plate {background:#fff;border-radius:7px;padding:3px}
+/* City desk: open/recorded circles share one ledger; support notes get a
+   separate reading column. No maps, city pins or coverage counts are invented. */
+:root[data-theme="jx"] #city .city-banner {
+  background:var(--jx-paper);border:1px solid var(--jx-rule);border-radius:22px;box-shadow:none;
+  padding:clamp(20px,3.6vw,48px);isolation:isolate;
+}
+:root[data-theme="jx"] #city .city-banner::before,
+:root[data-theme="jx"] #city .city-banner::after {content:none}
+:root[data-theme="jx"] #city .city-banner-content {
+  display:grid;grid-template-columns: minmax(0,1fr) minmax(0,.85fr);
+  grid-template-areas:"tag art" "title art" "places support" "action support";
+  gap:10px clamp(24px,4.8vw,74px);max-width:none;align-items:start;
+}
+:root[data-theme="jx"] #city .jx-river-contours {grid-area:art;place-self:stretch end;align-self:center;width:100%;max-width:330px;height:116px;color:var(--jx-river);opacity:.49;pointer-events:none}
+:root[data-theme="jx"] #city .section-tag {grid-area:tag;justify-self:start}
+:root[data-theme="jx"] #city .section-title {grid-area:title;color:var(--jx-ink);margin:0 0 14px}
+:root[data-theme="jx"] #city .section-title .grad-2 {color:var(--jx-river);background:none;-webkit-text-fill-color:currentColor}
+:root[data-theme="jx"] #city .city-blocks {grid-area:places;display:grid;grid-template-columns:1fr;gap:0;margin:0;min-width:0}
+:root[data-theme="jx"] #city :is(.city-block,.city-rights) {border:0;border-top:1px solid var(--jx-rule);background:transparent;border-radius:0;padding:16px 0;margin:0;min-width:0}
+:root[data-theme="jx"] #city :is(.city-block,.city-rights) h4 {color:var(--jx-ink);font-size:15px;line-height:1.5;letter-spacing:0;margin:0 0 10px}
+:root[data-theme="jx"] #city .city-tags {gap:6px;align-items:center}
+:root[data-theme="jx"] #city .city-tags > span {display:inline-flex;align-items:center;gap:4px;background:var(--jx-pane);border:0;border-radius:5px;color:var(--jx-ink-2);font-weight:520;font-size:14px;line-height:1.5;padding:5px 9px}
+:root[data-theme="jx"] #city .city-tags .jx-ico {display:none}
+:root[data-theme="jx"] #city .city-rights {grid-area:support}
+:root[data-theme="jx"] #city .city-rights ol {display:grid;gap:12px;padding:0;margin:0;list-style:none}
+:root[data-theme="jx"] #city .city-rights li {margin:0;padding:0;color:var(--jx-muted);font-size:14px;line-height:1.6;border:0;background:none}
+:root[data-theme="jx"] #city .city-rights li strong {display:block;margin:0 0 2px;color:var(--jx-ink);font-size:15px;line-height:1.45;font-weight:650}
+:root[data-theme="jx"] #city .city-banner-content > .btn {grid-area:action;justify-self:start;width:auto;min-height:44px;padding:10px 17px;border-radius:9px;color:#fff;background:var(--jx-accent);font-size:14px}
+/* Join desk: the four task destinations lead in reading and tab order;
+   account data and the independent resource links stay intact. */
+:root[data-theme="jx"] #join .cta-head {margin:0 0 clamp(20px,2.4vw,34px);text-align:start}
+:root[data-theme="jx"] #join .cta-desc {color:var(--jx-muted);max-width:40em;margin:9px 0 0;line-height:1.65}
+:root[data-theme="jx"] #join .cta-wrap {display:flex;flex-direction:column;gap:20px;max-width:none;margin:0;padding:0;border:0;background:transparent}
+:root[data-theme="jx"] #join .cta-paths {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;background:transparent}
+:root[data-theme="jx"] #join .cta-path {
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr auto;align-items:start;justify-items:start;
+  gap:14px;min-width:0;margin:0;padding:clamp(16px,1.7vw,26px);color:var(--jx-ink);background:var(--jx-paper);
+  border:1px solid var(--jx-rule)!important;border-radius:14px;box-shadow:none;transform:none;
+}
+:root[data-theme="jx"] #join .cta-path > span {padding:0;display:block;background:none;color:var(--jx-river);border:0;border-radius:0;font:600 13px/1.4 ui-monospace,monospace;letter-spacing:.06em;width:auto;height:auto}
+:root[data-theme="jx"] #join .cta-path strong {display:block;line-height:1.4;font-size:clamp(16px,1.3vw,20px);font-weight:680;color:var(--jx-ink)}
+:root[data-theme="jx"] #join .cta-path strong .jx-ico {display:none}
+:root[data-theme="jx"] #join .cta-path p {font-size:14px;line-height:1.7;margin:7px 0 0;color:var(--jx-muted)}
+:root[data-theme="jx"] #join .cta-path em {display:flex;align-items:center;gap:7px;color:var(--jx-river);font-size:13px;line-height:1.4;font-weight:650;font-style:normal}
+:root[data-theme="jx"] #join .cta-path em::after {content:"→";border:0;transform:none}
+:root[data-theme="jx"] #join .cta-path[target="_blank"] em::after {content:"↗"}
+:root[data-theme="jx"] #join .cta-path::after {content:none}
+:root[data-theme="jx"] #join .cta-response {grid-column:1/-1;background:none;border:0;color:var(--jx-muted);padding:0;margin:2px 0 0;font-size:13px}
+:root[data-theme="jx"] #join .cta-qr {
+  display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:4px clamp(16px,4vw,60px);
+  border:0!important;border-top:1px solid var(--jx-rule)!important;border-radius:0;padding:18px 0 0!important;background:transparent;text-align:left;overflow:visible;
+}
+:root[data-theme="jx"] #join .cta-qr > :is(.qr-eyebrow,h3,.qr-desc) {grid-column:1;margin:0;color:var(--jx-ink)}
+:root[data-theme="jx"] #join .cta-qr > .qr-eyebrow {font-size:12px;font-weight:650;letter-spacing:.04em;color:var(--jx-river)}
+:root[data-theme="jx"] #join .cta-qr > h3 {font-size:20px;line-height:1.4}
+:root[data-theme="jx"] #join .cta-qr > .qr-desc {font-size:14px;color:var(--jx-muted)}
+:root[data-theme="jx"] #join .cta-qr > .kb-link {grid-column:2;grid-row:1/3;margin:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border:0;border-radius:8px;background:var(--jx-pane);color:var(--jx-ink);min-height:44px}
+:root[data-theme="jx"] #join .cta-qr > p:not([class]) {grid-column:2;margin:0}
+:root[data-theme="jx"] #join .cta-qr > p:not([class]) a {display:inline-flex;align-items:center;min-height:44px;color:var(--jx-river);text-underline-offset:3px;font-size:13px}
+:root[data-theme="jx"] #join .kb-text em {color:var(--jx-muted)}
+@media (hover:hover) and (pointer:fine) {
+  :root[data-theme="jx"] #join .cta-path:hover {border-color:var(--jx-river)!important;background:var(--jx-pane)}
+  :root[data-theme="jx"] .partner-roster li:has(a:hover) {background:var(--jx-accent-soft)!important}
+}
+@media (max-width:1000px) {
+  :root[data-theme="jx"] #join .cta-paths {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px) {
+  :root[data-theme="jx"] #city .city-banner-content {grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "title" "places" "support" "action";gap:7px}
+  :root[data-theme="jx"] #city .jx-river-contours {display:none}
+  :root[data-theme="jx"] #city .city-block {padding:12px 0}
+  :root[data-theme="jx"] #city .city-rights {padding:16px 0}
+  :root[data-theme="jx"] #city .section-title {margin-bottom:8px}
+  :root[data-theme="jx"] #join .cta-qr {display:flex;align-items:stretch;gap:7px;flex-direction:column}
+  :root[data-theme="jx"] #join .cta-qr .kb-link {margin-top:4px}
+  :root[data-theme="jx"] #join .cta-paths {grid-template-columns:minmax(0,1fr);gap:8px}
+  :root[data-theme="jx"] #join .cta-path {grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto;gap:6px 10px;padding:15px}
+  :root[data-theme="jx"] #join .cta-path > span {grid-row:1/3;padding-top:3px}
+  :root[data-theme="jx"] #join .cta-path em {grid-column:2}
+  :root[data-theme="jx"] #join .cta-path p {margin:3px 0 1px}
+}
+@media (forced-colors:active) {
+  :root[data-theme="jx"] :is(.home-v3,.subpage-v3) :is(.home-partners,.official-partners) .partner-roster > li {border:1px solid CanvasText!important}
+  :root[data-theme="jx"] #city .jx-river-contours {display:none}
+}
+:root[data-theme="jx"] .jx-partner-mark picture {display:block;width:100%;height:100%}
+:root[data-theme="jx"] .jx-partner-mark.wide {width:min(96px,90%);height:36px}
+:root[data-theme="jx"] .jx-partner-mark.needs-plate {border-radius:50%;padding:0}
+/* A mark does not make an editorial name interactive. Unsupported marks use type. */
+:root[data-theme="jx"] .partner-roster li:not(:has(.jx-partner-mark)) .jx-partner-name {
+  font-size:clamp(15px,1.4vw,19px);letter-spacing:.04em;font-weight:670;
+}
+:root[data-theme="jx"] .jx-partner-mark.needs-plate picture {border-radius:50%;overflow:hidden}

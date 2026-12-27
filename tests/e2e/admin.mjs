@@ -1053,6 +1053,17 @@ export async function adminBrowser(browser, base, mock, guard) {
     await expect(
       page.getByText("升级为社区版", { exact: false }).first()
     ).toBeVisible();
+    // Fresh seed already includes D1V. Confirm the bounded migration is available
+    // through the authenticated browser, lists the two exact targets and cannot
+    // write or double-add. Legacy DB commits and races are tested at the route.
+    await page.getByRole("radio", { name: /仅添加 D1V 合作伙伴/ }).check();
+    await page.getByRole("button", { name: "验证并预览", exact: true }).click();
+    const rosterChanges = page.getByRole("list", { name: "伙伴名单变更" });
+    await expect(rosterChanges.getByRole("listitem")).toHaveCount(2);
+    for (const path of ["home/home-proof-04/root", "about/partner-10/root"])
+      await expect(rosterChanges.getByText(path, { exact:true })).toBeVisible();
+    await page.getByRole("checkbox", { name: /我已核对来源/ }).check();
+    await expect(page.getByRole("button", { name: "确认导入", exact:true })).toBeDisabled();
     await page.getByRole("radio", { name: /升级为社区版/ }).check();
     await page.getByRole("button", { name: "验证并预览", exact: true }).click();
     await expect(
