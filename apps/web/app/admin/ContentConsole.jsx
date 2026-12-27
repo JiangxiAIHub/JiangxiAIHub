@@ -51,6 +51,8 @@ const typeLabels = {
 };
 const typeLabel = (kind) => typeLabels[kind] || kind || "未分类";
 const errText = (error) => {
+  if (error?.data?.error === "partner_roster_conflict")
+    return [error.data.message, ...(error.data.paths || [])].join(" ");
   if (error?.data?.error === "community_migration_conflict")
     return `有 ${error.data.count} 处个人档案迁移冲突，未写入。请核对：${(error.data.paths || []).join("；")}`;
 
@@ -1608,6 +1610,8 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
     ...(mode === "community" ? { mode: "community-hub-v2" } : mode === "seed" ? { seed: true } : { manifest: file?.payload }),
     ...(mode === "seed" ? { mode: storageMode } : {}),
   });
+  const partnerMode = mode === "partners";
+  const endpoint = partnerMode ? "/api/admin/content/partner-rosters/" : "/api/admin/content/import/";
   async function choose(f) {
     setErr("");
     setMsg("");
@@ -1629,10 +1633,10 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
     setPreview(null);
     setVerified(false);
     try {
-      const p = await request("/api/admin/content/import/preview", {
+      const p = await request(endpoint + "preview", {
         method: "POST",
         revision,
-        body: body(),
+        body: partnerMode ? {} : body(),
       });
       setPreview(p);
       setMsg(
@@ -1652,14 +1656,13 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
     setErr("");
     setMsg("");
     try {
-      await request("/api/admin/content/import/commit", {
+      await request(endpoint + "commit", {
         method: "POST",
         revision,
         body: {
-          ...body(),
+          ...(!partnerMode ? {...body(), confirmDeletes:true} : {}),
           previewDigest: preview.previewDigest,
           confirm: true,
-          confirmDeletes: true,
         },
       });
       await onSaved();
@@ -1690,13 +1693,17 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
         <h3>1. 选择数据来源</h3>
         <div className="cc-choice">
           <label>
-            <input type="radio" checked={mode === "community"} disabled={!revision} onChange={() => setMode("community")} />
+            <input type="radio" checked={partnerMode} disabled={!revision || busy} onChange={() => setMode("partners")} />
+            仅添加 D1V 合作伙伴 <span>只检查首页与关于社区两处名单；保留其他内容和素材。</span>
+          </label>
+          <label>
+            <input type="radio" checked={mode === "community"} disabled={!revision || busy} onChange={() => setMode("community")} />
             升级为社区版 <span>推荐用于已有数据库。保留未涉及的编辑和图片映射；发生冲突时不写入。</span>
           </label>
           <label>
             <input
               type="radio"
-              checked={mode === "seed"}
+              checked={mode === "seed"} disabled={busy}
               onChange={() => setMode("seed")}
             />
             内置社区清单 <span>适用于空库；已有数据请优先使用社区升级</span>
@@ -1704,7 +1711,7 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
           <label>
             <input
               type="radio"
-              checked={mode === "file"}
+              checked={mode === "file"} disabled={busy}
               onChange={() => setMode("file")}
             />
             选择 JSON 文件 <span>使用审阅后的内容清单替换</span>
@@ -1760,6 +1767,9 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
         {preview ? (
           <>
             <p className="cc-note">仅预览，没有写入。</p>
+            {partnerMode && <ul aria-label="伙伴名单变更">
+              {preview.targets?.map(t => <li key={t.path}><code>{t.path}</code>：{t.before} → {t.after}，{t.change === "append" ? "追加 D1V（https://d1v.ai/）" : "已存在，不更改"}</li>)}
+            </ul>}
             <div className="cc-count-grid">
               {Object.entries(preview.counts || {}).map(([name, value]) => (
                 <div key={name}>
@@ -1831,7 +1841,7 @@ function Migration({ snapshot, request, ask, onSaved, dirty, busy, setBusy }) {
             </label>
             <Button
               className="cc-primary"
-              disabled={busy || dirty || !verified}
+              disabled={busy || dirty || !verified || (partnerMode && preview.unchanged)}
               onClick={() =>
                 ask({
                   title: "确认导入数据？",

@@ -1,5 +1,6 @@
 import { createElement, Fragment, type ReactNode } from "react";
 import { Link } from "@remix-run/react";
+import { PartnerIdentity, RiverContours } from "./CommunityDetails";
 import { Gallery } from "./Gallery";
 import { NewsList } from "./NewsList";
 import { Icon } from "../components/Icon";
@@ -84,9 +85,16 @@ function render(
     return <BrandIdentity attributes={attrs} />;
   }
   const here = [...anc, { tag: node.tag, cls }];
+  // Put entry tasks before supplemental reading in DOM (including keyboard
+  // order); keep every other CMS child untouched and keep its own order.
+  const sourceChildren = Array.isArray(node.children) ? [...node.children] : [];
+  if (cls.has("cta-wrap")) {
+    const paths = sourceChildren.findIndex(n => typeof n === "object" && n?.attrs?.className === "cta-paths");
+    if (paths >= 0) sourceChildren.unshift(...sourceChildren.splice(paths, 1));
+  }
   const children: ReactNode[] = voidTags.has(node.tag)
     ? []
-    : (Array.isArray(node.children) ? node.children : []).map((child, i) => (
+    : sourceChildren.map((child, i) => (
         <Fragment key={i}>
           {render(child, section, branch, depth + 1, here)}
         </Fragment>
@@ -103,6 +111,10 @@ function render(
         className={icon.tone === "accent" ? "jx-ico--accent" : undefined}
       />
     );
+  if (cls.has("city-banner-content")) children.unshift(<RiverContours key="river" />);
+  if (node.tag === "li" && anc.at(-1)?.cls.has("partner-roster")) {
+    return <li {...attrs}><PartnerIdentity name={textOf(node, section)}>{children}</PartnerIdentity></li>;
+  }
   if (node.tag === "a" && attrs.href?.startsWith("/")) {
     const { href, ...rest } = attrs;
     return (

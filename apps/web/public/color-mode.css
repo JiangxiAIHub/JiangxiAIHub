@@ -10,22 +10,22 @@
   color-scheme: dark;
 }
 :root[data-theme="jx"] {
-  --jx-bg: light-dark(#f6f9fb, #111f2b);
-  --jx-bg-2: light-dark(#eaf0f5, #213443);
-  --jx-surface: light-dark(#ffffff, #182936);
-  --jx-ink: light-dark(#102d49, #ebf4fa);
-  --jx-ink-2: light-dark(#344f64, #c4d5e3);
-  --jx-muted: light-dark(#50677a, #aec3d2);
-  --jx-line: light-dark(rgba(12, 41, 64, 0.09), #304554);
-  --jx-line-2: light-dark(rgba(12, 41, 64, 0.16), #486173);
-  --jx-stroke: light-dark(#8096a7, #819fb5);
-  --jx-focus: light-dark(#0075a7, #8bd8fa);
-  --jx-accent: light-dark(#07568b, #11628c);
-  --jx-action-hover: light-dark(#07446d, #1976a0);
-  --jx-dark-fill: light-dark(#102d49, #243e55);
-  --jx-accent-ink: light-dark(#07446d, #93d2f7);
-  --jx-accent-soft: light-dark(#e8f4fa, #203e51);
-  --jx-accent-2: light-dark(#28a8c8, #7bd4ea);
+  --jx-bg: light-dark(#f6f9fb, #0e141b);
+  --jx-bg-2: light-dark(#eaf0f5, #1d2a34);
+  --jx-surface: light-dark(#ffffff, #17212b);
+  --jx-ink: light-dark(#102d49, #f0f5f7);
+  --jx-ink-2: light-dark(#344f64, #c5d4db);
+  --jx-muted: light-dark(#50677a, #a9bdc7);
+  --jx-line: light-dark(rgba(12, 41, 64, 0.09), #2b3b46);
+  --jx-line-2: light-dark(rgba(12, 41, 64, 0.16), #405662);
+  --jx-stroke: light-dark(#8096a7, #829ca9);
+  --jx-focus: light-dark(#0075a7, #91e6df);
+  --jx-accent: light-dark(#07568b, #12667a);
+  --jx-action-hover: light-dark(#07446d, #167385);
+  --jx-dark-fill: light-dark(#102d49, #244449);
+  --jx-accent-ink: light-dark(#07446d, #94deda);
+  --jx-accent-soft: light-dark(#e8f4fa, #203c43);
+  --jx-accent-2: light-dark(#28a8c8, #78d4cb);
   --jx-green: light-dark(#1f7a4d, #9cddad);
   --jx-shadow-1: 0 2px 10px rgb(0 0 0 / 8%);
   --jx-shadow-2: 0 8px 28px rgb(0 0 0 / 14%);
@@ -223,16 +223,16 @@
   color: var(--jx-muted);
 }
 :root[data-theme="jx"] #main-content .eco-map-core .fact-stamp {
-  --swiss-orange-text: #93d2f7;
-  --jx-accent-ink: #93d2f7;
-  --jx-accent-2: #93d2f7;
-  color: #93d2f7 !important;
+  --swiss-orange-text: #94deda;
+  --jx-accent-ink: #94deda;
+  --jx-accent-2: #94deda;
+  color: #94deda !important;
 }
 :root[data-theme="jx"] .subpage-v3 .core-icon-box {
   color: white;
 }
 :root[data-theme="jx"] .subpage-v3 .tal-cta-banner h2 span {
-  color: #93d2f7 !important;
+  color: #94deda !important;
 }
 
 /* Preserve an early route into the community, not a tall marketing-only fold. */

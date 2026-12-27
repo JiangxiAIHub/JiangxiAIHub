@@ -13,6 +13,7 @@ import { openDatabase } from "../../apps/api/src/db.mjs";
 import { serve } from "../../apps/api/src/http.mjs";
 import { fixtureEnv, provider } from "./provider.mjs";
 import { setRoleByEmail } from "../../apps/api/src/auth/roles.mjs";
+import { communityDesign } from "./community-design.mjs";
 import { publicPages } from "./public.mjs";
 import { membership } from "./member.mjs";
 import { httpAcceptance } from "./http.mjs";
@@ -126,8 +127,8 @@ try {
   const fixture = await seedFixtureContent(db, root, env, {
     alreadyBootstrapped: !!bootstrap,
   });
-  if (!["all", "http", "public", "membership", "admin"].includes(selection))
-    throw new Error("Expected http, public, membership, admin or all");
+  if (!["all", "http", "public", "membership", "admin", "appearance"].includes(selection))
+    throw new Error("Expected http, public, membership, admin, appearance or all");
   if (selection === "all" || selection === "http" || selection === "admin") {
     await httpAcceptance(base, mock);
     await contentHTTP(base, db, fixture, root);
@@ -154,9 +155,10 @@ try {
     });
     await guard(context);
 
-    if (selection !== "membership" && selection !== "admin")
+    if (selection === "all" || selection === "appearance") await communityDesign(browser, base, guard);
+    if (["public","all"].includes(selection))
       await publicPages(context, base);
-    if (selection !== "public" && selection !== "admin")
+    if (["membership","all"].includes(selection))
       await membership(browser, context, base, mock, guard);
     if (selection === "all" || selection === "admin")
       await adminBrowser(browser, base, mock, guard);

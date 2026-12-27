@@ -29,6 +29,12 @@ export function useAppearance(initial) {
   return { appearance, select, ready };
 }
 
+// Read the existing preference (including server-rendered cookie choice)
+// without creating a second, independently persisted preference.
+export function useAppearanceMode() {
+  return useContext(AppearanceContext)?.appearance || "system";
+}
+
 export const AppearanceProvider = AppearanceContext.Provider;
 
 const modeLabel = { system: "跟随系统", light: "浅色", dark: "深色" };

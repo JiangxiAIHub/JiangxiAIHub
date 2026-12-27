@@ -263,7 +263,7 @@ export async function publicPages(context, origin) {
       probe.remove();
       return color;
     });
-  await expect.poll(background).toBe("rgb(24, 41, 54)");
+  await expect.poll(background).toBe("rgb(23, 33, 43)");
   await mode.selectOption("light");
   await expect.poll(background).toBe("rgb(255, 255, 255)");
   await mode.selectOption("dark");
@@ -272,7 +272,7 @@ export async function publicPages(context, origin) {
   const darkSSR = await context.request.get(origin + "/login");
   assert.match(await darkSSR.text(), /<html[^>]+data-appearance="dark"/);
   await expect(theme).toHaveAttribute("data-appearance", "dark");
-  await expect.poll(background).toBe("rgb(24, 41, 54)");
+  await expect.poll(background).toBe("rgb(23, 33, 43)");
   await page.goto(origin + "/login");
   await expect(mode).toHaveValue("dark");
   await mode.selectOption("system");
