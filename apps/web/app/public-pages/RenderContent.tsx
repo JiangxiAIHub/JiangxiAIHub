@@ -84,6 +84,8 @@ function render(
   ) {
     return <BrandIdentity attributes={attrs} />;
   }
+  if (node.tag === "details" && cls.has("faq-item"))
+    attrs.name = "jx-faq-" + section.key;
   const here = [...anc, { tag: node.tag, cls }];
   // Put entry tasks before supplemental reading in DOM (including keyboard
   // order); keep every other CMS child untouched and keep its own order.
@@ -91,6 +93,18 @@ function render(
   if (cls.has("cta-wrap")) {
     const paths = sourceChildren.findIndex(n => typeof n === "object" && n?.attrs?.className === "cta-paths");
     if (paths >= 0) sourceChildren.unshift(...sourceChildren.splice(paths, 1));
+  }
+  // Keep the two editorial nodes intact, but wrap the statistics and note as a
+  // single reading group. Neither negative margins nor absolute overlays.
+  if (cls.has("hero-layout")) {
+    const stat = sourceChildren.findIndex(n => typeof n === "object" && n?.attrs?.className === "hero-stats");
+    const note = sourceChildren.findIndex(n => typeof n === "object" && n?.attrs?.className === "hero-data-note");
+    if (stat >= 0 && note > stat && sourceChildren.slice(stat + 1, note).every(c => typeof c === "string" && !c.trim())) {
+      sourceChildren.splice(stat, note - stat + 1, {
+        tag: "div", attrs: { className: "hero-readout" },
+        children: sourceChildren.slice(stat, note + 1)
+      });
+    }
   }
   const children: ReactNode[] = voidTags.has(node.tag)
     ? []
@@ -113,7 +127,7 @@ function render(
     );
   if (cls.has("city-banner-content")) children.unshift(<RiverContours key="river" />);
   if (node.tag === "li" && anc.at(-1)?.cls.has("partner-roster")) {
-    return <li {...attrs}><PartnerIdentity name={textOf(node, section)}>{children}</PartnerIdentity></li>;
+    return <li {...attrs}><PartnerIdentity name={textOf(node, section)} plainName={sourceChildren.every(child => typeof child === "string")}>{children}</PartnerIdentity></li>;
   }
   if (node.tag === "a" && attrs.href?.startsWith("/")) {
     const { href, ...rest } = attrs;

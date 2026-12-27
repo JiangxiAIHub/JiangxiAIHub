@@ -43,6 +43,13 @@ try {
   assert.equal(css.status,200);
   assert.equal(digest(Buffer.from(await css.arrayBuffer())),
     digest(await readFile(join(root,"apps/web/public/styles.css"))));
+  for (const [file,mime] of [["favicon.ico",/image\/(x-icon|vnd\.microsoft\.icon)/],["brand/community-touch.png",/image\/png/]]) {
+    const res=await real.dispatchFetch(origin+"/"+file+"?v=community-mark-1");
+    assert.equal(res.status,200,file);
+    assert.match(res.headers.get("content-type"),mime,file);
+    assert.equal(digest(Buffer.from(await res.arrayBuffer())),digest(await readFile(join(root,"apps/web/public",file))),file);
+  }
+
   assert.equal((await real.dispatchFetch(origin+"/brand/community-mark.webp")).status,200);
   await real.dispose(); real=null;
 

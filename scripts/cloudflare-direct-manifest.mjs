@@ -15,7 +15,7 @@ if (config.name !== "jiangxiai-hub" || config.manifest.mainModule !== "index.js"
 const mime = {
   ".js": "application/javascript", ".css": "text/css; charset=utf-8",
   ".txt": "text/plain; charset=utf-8", ".xml": "application/xml",
-  ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp",
+  ".ico": "image/x-icon", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp",
   ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".woff2": "font/woff2",
 };
 const sha256 = b => createHash("sha256").update(b).digest("hex");

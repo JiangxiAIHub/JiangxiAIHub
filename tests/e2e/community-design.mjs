@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { pages } from "./routes.mjs";
+import { componentPolish } from "./component-polish.mjs";
 
 // Only local application data and the actual layout engine. Screenshots are an
 // optional review artifact, not a substitute for keyboard/contrast assertions.
@@ -9,7 +10,7 @@ export async function communityDesign(browser, base, guard) {
   const out = process.env.JX_VISUAL_OUT;
   if (out) await mkdir(out, {recursive:true});
   const metrics=[];
-  for (const width of [390,1360]) {
+  for (const width of [390,768,1360]) {
     for (const scheme of ["light","dark"]) {
       const ctx = await browser.newContext({viewport:{width,height:850},colorScheme:scheme,reducedMotion:"reduce"});
       await guard(ctx);
@@ -41,6 +42,7 @@ export async function communityDesign(browser, base, guard) {
         await page.waitForFunction(([sel,dark])=>document.querySelector(sel).currentSrc.endsWith(dark?"minimax-dark.webp":"minimax.webp"),['.home-partners img[src$="/minimax.webp"]',dark]);
         assert.equal(await minimax.isVisible(),true);
       }
+      const components=await componentPolish(page,base,width,scheme,out);
       const paths=page.locator("#join .cta-path");
       assert.equal(await paths.count(),4);
       assert.ok(await page.locator("#join .cta-paths").evaluate(el=>!!(el.compareDocumentPosition(document.querySelector("#join .cta-qr")) & Node.DOCUMENT_POSITION_FOLLOWING)),"Tasks must first precede the resources in the DOM");
@@ -52,7 +54,7 @@ export async function communityDesign(browser, base, guard) {
         return selectors.map(sel=>{const el=document.querySelector(sel),colors=[];for(let e=el;e;e=e.parentElement) colors.unshift(getComputedStyle(e).backgroundColor);const bg=pixel(colors),fg=pixel([...colors,getComputedStyle(el).color]);return {sel,contrast:(Math.max(bg,fg)+.05)/(Math.min(bg,fg)+.05)}});
       });
       for (const row of rows) assert.ok(row.contrast>=4.5,`${width}/${scheme} ${row.sel}: ${row.contrast}`);
-      metrics.push({width,scheme,routeCount:pages.length+1,minimumContrast:+Math.min(...rows.map(i=>i.contrast)).toFixed(2)});
+      metrics.push({width,scheme,routeCount:pages.length+1,...components,minimumContrast:+Math.min(...rows.map(i=>i.contrast)).toFixed(2)});
       if(out) {
         for(const [name,sel] of [["city","#city .city-banner"],["join","#join .container"],["partners",".home-partners"]])await page.locator(sel).screenshot({path:path.join(out,`${width}-${scheme}-${name}.png`),animations:"disabled"});
         await page.goto(base+"/login");await page.screenshot({path:path.join(out,`${width}-${scheme}-login.png`),animations:"disabled"});

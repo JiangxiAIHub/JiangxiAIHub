@@ -83,7 +83,10 @@ export function Layout({ children }) {
   const rootData = useRouteLoaderData("root");
   const appearanceState = useAppearance(rootData?.appearance);
   const sourceIcon = rootData?.chrome?.nav?.favicon;
-  const icon = safeHref(sourceIcon, true) ? sourceIcon : "/favicon.svg";
+  // The existing default CMS setting points to the legacy SVG. Use the new
+  // community mark without mutating that DB setting; keep explicit custom
+  // editorial icons and both legacy asset URLs available.
+  const defaultIcon = !safeHref(sourceIcon, true) || sourceIcon === "/favicon.svg";
   return (
     <html
       lang="zh-CN"
@@ -95,7 +98,12 @@ export function Layout({ children }) {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <Meta />
         <Links />
-        <link rel="icon" href={icon} type="image/svg+xml" />
+        {defaultIcon ? (
+          <>
+            <link rel="icon" href="/favicon.ico?v=community-mark-1" type="image/x-icon" sizes="16x16 32x32 48x48" />
+            <link rel="apple-touch-icon" href="/brand/community-touch.png?v=community-mark-1" sizes="180x180" />
+          </>
+        ) : <link rel="icon" href={sourceIcon} />}
       </head>
       <body className={publicBodyClass(pathname)}>
         <AppearanceProvider value={appearanceState}>

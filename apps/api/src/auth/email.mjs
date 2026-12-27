@@ -1,5 +1,8 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { randomToken } from "./store.mjs";
+import { renderLoginCodeEmail } from "./email-template.mjs";
+
+const CODE_TTL_MINUTES = 10;
 
 export function normalizeEmail(value) {
   if (typeof value !== "string") return null;
@@ -69,7 +72,7 @@ export function emailAuth({ env, store, fetchImpl }) {
             address,
             challenge,
             mac("code", address, challenge, code),
-            now + 600
+            now + CODE_TTL_MINUTES * 60
           );
       });
     } catch (error) {
@@ -90,10 +93,7 @@ export function emailAuth({ env, store, fetchImpl }) {
           from: env.RESEND_FROM_EMAIL,
           to: [email],
           subject: "江西 AI 社区登录验证码",
-          text:
-            "你的登录验证码是 " +
-            code +
-            "，10 分钟内有效。请勿转发。如果不是你本人操作，请忽略这封邮件。",
+          ...renderLoginCodeEmail(code, CODE_TTL_MINUTES),
         }),
       });
       if (!result.ok) throw new Error("Delivery unavailable");
