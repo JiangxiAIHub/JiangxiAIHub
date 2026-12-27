@@ -125,7 +125,18 @@ export async function memberWorkspace(browser, base, mock, guard) {
     const sidebar = page.getByRole("navigation", { name: "会员栏目" });
     await expect(sidebar).toBeVisible();
     await expect(page.getByRole("link", { name: "管理后台" })).toHaveCount(0);
+    // The real section title is the only H1. The global account menu and the
+    // labelled sidebar remain actionable without a second identity strip.
+    const desk = page.getByRole("main");
+    await expect(desk.getByRole("heading", { level: 1 })).toHaveText("概览");
+    await expect(desk.getByText(/成员空间|栏目导航/)).toHaveCount(0);
+    await expect(desk.getByRole("link", { name: "个人资料设置", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "账号菜单" })).toBeVisible();
     await screen(page, "workspace-desktop-light");
+    await sidebar.getByRole("link", { name: "个人资料", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(desk.getByRole("heading", { name: "个人资料", level: 1 })).toBeFocused();
+    await expect(desk.getByRole("button", { name: "隐私设置", exact: true })).toBeVisible();
     const catalogs = [
       ["活动与共学", "events"],
       ["同城圈", "cities"],
@@ -137,7 +148,7 @@ export async function memberWorkspace(browser, base, mock, guard) {
     for (const [label, key] of catalogs) {
       await sidebar.getByRole("link", { name: label, exact: true }).click();
       await expect(
-        page.getByRole("heading", { name: label, level: 2 })
+        page.getByRole("heading", { name: label, level: 1 })
       ).toBeFocused();
       const rows = page.locator(".ms-records>li");
       await expect(rows.first()).toBeVisible();
@@ -259,6 +270,8 @@ export async function memberWorkspace(browser, base, mock, guard) {
         .evaluate((el) => getComputedStyle(el).transitionDuration),
       "0s"
     );
+    await expect(desk.getByRole("heading", { level: 1 })).toHaveText("我的投稿");
+    await expect(desk.getByText(/成员空间|栏目导航/)).toHaveCount(0);
     await screen(page, "workspace-mobile-dark");
     const menu = page.locator(".ms-mobile-nav summary");
     await menu.focus();
@@ -274,7 +287,7 @@ export async function memberWorkspace(browser, base, mock, guard) {
       .getByRole("link", { name: "活动与共学", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { name: "活动与共学", level: 2 })
+      page.getByRole("heading", { name: "活动与共学", level: 1 })
     ).toBeFocused();
     await expect(page.locator(".ms-mobile-nav")).not.toHaveAttribute(
       "open",

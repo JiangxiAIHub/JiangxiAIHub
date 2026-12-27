@@ -58,7 +58,7 @@
   flex: 1;
   min-width: min(11rem, 100%);
 }
-.mp-settings .mp-section-title h3 {
+.mp-settings .mp-section-title h2 {
   font-size: 1.14rem;
   font-weight: 760;
   margin: 0 0 0.25rem;

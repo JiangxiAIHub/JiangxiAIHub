@@ -428,7 +428,7 @@ export default function ProfileSettings({ initial, ownerId, onSaved }) {
       <section className="mp-section">
         <div className="mp-section-title">
           <div>
-            <h3>头像</h3>
+            <h2>头像</h2>
             <p>选择一个喜欢的小伙伴。所有头像均为站内原创，无需上传照片。</p>
           </div>
           <button
@@ -495,7 +495,7 @@ export default function ProfileSettings({ initial, ownerId, onSaved }) {
       >
         <div className="mp-section-title">
           <div>
-            <h3>入会资料</h3>
+            <h2>入会资料</h2>
             <p>
               编辑你之前填写的入会信息。联系方式始终仅自己与授权审核者可见，除非你明确公开。
             </p>
@@ -627,7 +627,7 @@ export default function ProfileSettings({ initial, ownerId, onSaved }) {
       <section className="mp-section">
         <div className="mp-section-title">
           <div>
-            <h3>公开个人主页</h3>
+            <h2>公开个人主页</h2>
             <p>
               先预览，再决定展示给谁看。登录邮箱、内部身份编号、审核状态永远不公开。
             </p>

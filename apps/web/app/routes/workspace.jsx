@@ -13,7 +13,6 @@ import { readCatalog } from "../member/catalog.server";
 import Icon from "../components/Icon";
 import Compose from "../member/Compose";
 import ProfileSettings from "../member/ProfileSettings";
-import MemberAvatar from "../components/MemberAvatar";
 import {
   DataList,
   Flag,
@@ -125,10 +124,6 @@ export async function loader({ request, context }) {
   return json(
     {
       id,
-      name:
-        personal?.profile.nickname || session.profile?.nickname || "社区成员",
-      avatarPreset:
-        personal?.preferences.avatarPreset || session.user.avatarPreset,
       personal,
       tab,
       page,
@@ -174,10 +169,6 @@ function Sidebar({ active }) {
   );
   return (
     <aside className="ms-aside">
-      <div className="ms-aside-head">
-        <Icon name="compass" />
-        <span>栏目导航</span>
-      </div>
       <nav className="ms-desktop-nav" aria-label="会员栏目">
         {list}
       </nav>
@@ -232,8 +223,6 @@ const postTab = (kind) => "/workspace?tab=submit-" + kind;
 export default function Workspace() {
   const {
     id,
-    name,
-    avatarPreset,
     personal,
     tab,
     page,
@@ -281,22 +270,6 @@ export default function Workspace() {
       className="ms-workspace"
       data-ready={ready ? "true" : undefined}
     >
-      <header className="ms-banner">
-        <div>
-          <p>
-            江西 AI 圈 <span aria-hidden="true">/</span> 成员空间
-          </p>
-          <h1 className="sr-only">会员工作台</h1>
-        </div>
-        <Link
-          to={navTo("profile")}
-          className="ms-member-tag"
-          aria-label="个人资料设置"
-        >
-          <MemberAvatar preset={avatarPreset} size={30} />
-          {name}
-        </Link>
-      </header>
       <div className="ms-frame">
         <Sidebar active={active} />
         <section className="ms-panel" aria-busy={busy || undefined}>
@@ -309,9 +282,9 @@ export default function Workspace() {
                   ? "我的空间"
                   : "探索社区"}
               </p>
-              <h2 tabIndex={-1} ref={heading}>
+              <h1 tabIndex={-1} ref={heading}>
                 {compose ? submitLabel : labels[tab]}
-              </h2>
+              </h1>
               <p>
                 {compose
                   ? "让其他成员了解你的计划。提交后由社区管理员审核。"
@@ -357,7 +330,7 @@ export default function Workspace() {
                   <strong>{own ? own.total + " 篇" : "暂时不可用"}</strong>
                 </Link>
               </div>
-              <h3 className="ms-subtitle">从这里开始</h3>
+              <h2 className="ms-subtitle">从这里开始</h2>
               <div className="ms-shortcuts">
                 {["events", "cities", "people", "projects", "resources"].map(
                   (k) => (
