@@ -311,3 +311,12 @@ dialog#lightbox {
 #lightbox .lb-close > span::after {
   inset: 0;
 }
+
+/* Pending navigation is real Remix loader state, not a simulated percentage.
+   The fixed strip sits outside content; once the route settles it unmounts. */
+.jx-route-announcement { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+[data-route-progress] { position:fixed; inset:0 0 auto; height:3px; z-index:2147483000; pointer-events:none; overflow:hidden; background:#70d5ec52; }
+[data-route-progress] > span { display:block; width:38%; height:100%; background:#19aace; animation:jx-route-loading 1.05s ease-in-out infinite; }
+@keyframes jx-route-loading { from { transform:translateX(-100%); } to { transform:translateX(270%); } }
+@media (prefers-reduced-motion:reduce) { [data-route-progress] > span { animation:none; width:100%; } }
+@media (forced-colors:active) { [data-route-progress] > span { background:Highlight; forced-color-adjust:none; } }

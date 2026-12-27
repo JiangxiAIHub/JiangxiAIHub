@@ -1,3 +1,4 @@
+import { readPublicSnapshot } from "./public-read.mjs";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { readFile, readdir, lstat } from "node:fs/promises";
@@ -361,23 +362,7 @@ export async function importContent({
 
 // options.proxy: render storage-backed assets through the same-origin media
 // route; options.origin: canonical public origin for absolute (og:image) refs.
-async function readSnapshot(tx, revision, options = {}) {
-  const pageRows = await tx
-    .prepare("SELECT * FROM editorial_pages ORDER BY position")
-    .all();
-  const sectionRows = await tx
-    .prepare("SELECT * FROM editorial_sections ORDER BY page_slug,position")
-    .all();
-  const entryRows = await tx
-    .prepare(
-      "SELECT * FROM editorial_entries ORDER BY page_slug,section_key,position"
-    )
-    .all();
-  const assetRecords = await tx
-    .prepare(
-      "SELECT local_path,sha256,size_bytes,mime,storage_file_id,public_url FROM editorial_assets ORDER BY local_path"
-    )
-    .all();
+function materializeSnapshot({ pageRows, sectionRows, entryRows, assetRecords }, revision, options) {
   const assetMap = new Map(),
     media = new Map();
   for (const row of assetRecords) {
@@ -529,7 +514,7 @@ async function readLimited(body, limit) {
   return Buffer.concat(chunks, size);
 }
 
-export async function createContent({ db, env = {}, fetchImpl = fetch, initializeSchema = true }) {
+export async function createContent({ db, env = {}, fetchImpl = fetch, initializeSchema = true, publicReads }) {
   if (initializeSchema) await db.exec(schemaSQL());
   let origin = "";
   try {
@@ -541,22 +526,20 @@ export async function createContent({ db, env = {}, fetchImpl = fetch, initializ
     proxy: env.MEDIA_DELIVERY === "proxy",
     origin: origin === "null" ? "" : origin,
   };
-  // Only cache immutable editorial snapshot (never user/profile/cookies).
-  // Each request reads its current revision; reload and acquire same lock as importer
-  // when changed, so data across every table belongs to one committed snapshot.
-  let cached;
-  async function snapshot() {
-    const state = await sourceRevision(db);
-    if (!state) return null;
-    if (cached?.revision === state.revision) return cached;
-    return db.transaction(async (tx) => {
-      await tx.lock("editorial-snapshot");
-      const current = await sourceRevision(tx);
-      if (!current) return null;
-      if (cached?.revision !== current.revision)
-        cached = await readSnapshot(tx, current.revision, renderOptions);
-      return cached;
-    });
+  // Keep only validated editorial values in a binding-scoped slot. Check the
+  // live revision even on a hit; DB failures and withdrawals never serve stale.
+  // In-flight promises belong only to THIS request, never to a Worker isolate.
+  const slot = publicReads?.slot ?? {};
+  let pending;
+  async function loadSnapshot() {
+    const next = await readPublicSnapshot(db, slot.value, (rows, revision) =>
+      materializeSnapshot(rows, revision, renderOptions));
+    slot.value = next;
+    return next;
+  }
+  function snapshot() {
+    if (!publicReads?.requestScoped) return loadSnapshot();
+    return pending ??= loadSnapshot();
   }
   // Same-origin delivery of public d1v Storage objects. The storage endpoint
   // answers with a short-lived signed redirect that cannot be cached and is

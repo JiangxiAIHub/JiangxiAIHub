@@ -109,6 +109,7 @@ function withHeaders(response, fields) {
 // Only a test entrypoint injects synthetic DB/provider factories. The deployed
 // entry always supplies the real Neon factory. No env switch enables a mock.
 export function createWorkerFetch({ openDatabase, fetchUpstream = () => fetch }) {
+  const editorialSlots = new WeakMap();
   const remix = createRequestHandler(build, "production");
   return async function fetchHandler(incoming, bindings) {
     const url = new URL(incoming.url);
@@ -143,7 +144,12 @@ export function createWorkerFetch({ openDatabase, fetchUpstream = () => fetch })
         await db.prepare("SELECT 1 AS ok").get();
         return Response.json({ status: "ok" }, { headers: PRIVATE_HEADERS });
       }
+      // Bindings can differ by deployment. Never share DB handles or promises;
+      // the only isolate data is a validated public CMS value checked by revision.
+      let slot = editorialSlots.get(bindings);
+      if (!slot) editorialSlots.set(bindings, slot = {});
       const handle = await createApp({
+        publicReads: {slot, requestScoped: true},
         db, env, fetchImpl: fetchUpstream(bindings),
         initializeSchema: false, // Existing approved DB; no deploy-time DDL/seed.
         seedSource: SEED_SOURCE,

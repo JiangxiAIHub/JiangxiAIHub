@@ -82,8 +82,13 @@ try {
   await importContent({db,manifest,assets,mediaMap});
   const sessionIds=new Set(), txs=new Map();
   let opened=0,closed=0,parallelPeak=0;
+  const navBench = process.env.NAV_BENCH === "1";
+  let trips = 0, injectLatency = navBench;
   const fixtureDB = async req => {
     const input=await req.json();
+    if(injectLatency && !["open","close"].includes(input.op)){
+      trips++; await new Promise(resolve=>setTimeout(resolve,40));
+    }
     try {
       if(input.op==="open"){
         const id=randomUUID();sessionIds.add(id);opened++;
@@ -145,6 +150,13 @@ try {
   });
   worker=new Miniflare(options());
   const req=(path,options={})=>worker.dispatchFetch(new URL(path,origin).href,options);
+  if(navBench) {
+    const {measureNavigation}=await import("./nav-performance.mjs");
+    // Scope database counters to loaders: images are unrelated to route commit.
+    const values=await measureNavigation({ worker,origin,tripCount:()=>trips,
+      legacy:process.env.NAV_BASELINE==="1", rounds:3 });
+    console.log("NAV_BENCH_40MS", JSON.stringify(values)); injectLatency=false;
+  }
   assert.equal((await req("/api/health")).status,200);
   assert.deepEqual(await (await req("/api/auth/options")).json(),{d1v:false,email:true});
   assert.notEqual((await req("/api/auth/d1v/start")).status,303);
@@ -228,6 +240,8 @@ try {
       {cwd:root}));
     const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
     try {
+      const { verifyFeedback } = await import("./nav-performance.mjs");
+      await verifyFeedback({worker, origin, browser});
       let tested=0;
       for (const [name, data] of [["legacy",old],["community",manifest]]) {
         await importContent({db,manifest:data,assets,mediaMap,replace:true});
