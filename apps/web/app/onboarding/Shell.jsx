@@ -14,6 +14,7 @@ import {
   safeReturn,
   validateStep,
 } from "./model.mjs";
+import MemberAvatar from "../components/MemberAvatar";
 import { BrandMark } from "../components/BrandIdentity";
 import "./community.css";
 import "./avatar.css";
@@ -85,7 +86,7 @@ function SessionLinks({ user, profile, onOnboard }) {
     }
   }
   const label = profile?.nickname?.trim() || "成员";
-  const avatar = Array.from(label).slice(0, 1).join("");
+
   return (
     <div
       className="jx-account"
@@ -118,7 +119,7 @@ function SessionLinks({ user, profile, onOnboard }) {
         }
       >
         <span aria-hidden="true" className="jx-avatar">
-          {avatar}
+          <MemberAvatar preset={user.avatarPreset} size={31} />
         </span>
         <span className="jx-avatar-caret" aria-hidden="true">
           ⌄
@@ -141,6 +142,8 @@ function SessionLinks({ user, profile, onOnboard }) {
               : "入会资料待完善"}
           </small>
         </div>
+        <a href="/workspace">会员工作台</a>
+        <a href="/workspace?tab=profile">个人资料</a>
         {user.admin === true && <a href="/admin">管理后台</a>}
         {onOnboard && (
           <button

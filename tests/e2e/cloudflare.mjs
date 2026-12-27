@@ -193,6 +193,18 @@ try {
   assert.notEqual((await post("/api/auth/email/verify",{email:adminEmail,code})).status,200);
   const me=await(req("/api/me",{headers:{cookie}})).then(r=>r.json());
   assert.ok(me.user.admin);
+  // Rollout ordering: an old production-shaped database may lack the new table.
+  // Anonymous workspace APIs fail closed; authenticated workspace reads degrade
+  // without performing DDL or disabling login, the public pages, or admin.
+  const unauthedWorkspace=await req("/workspace",{redirect:"manual"});
+  assert.ok([302,303,307].includes(unauthedWorkspace.status));
+  assert.match(unauthedWorkspace.headers.get("location"),/^\/login(?:\?|$)/);
+  for (const path of ["/api/member/submissions","/api/admin/submissions"]) {
+    assert.equal((await req(path)).status,401,path);
+    const unavailable=await req(path,{headers:{cookie}});
+    assert.equal(unavailable.status,503,path);
+    assert.match(unavailable.headers.get("cache-control"),/no-store/);
+  }
   assert.equal((await req("/admin",{headers:{cookie}})).status,200);
   assert.equal((await req("/api/admin/content")).status,401);
   assert.equal((await post("/api/auth/logout",{}, {Origin:"https://foreign.invalid",cookie})).status,403);
@@ -287,6 +299,60 @@ try {
   assert.equal(oidcUser.profile.completed,false);
   assert.ok(!oidcUser.user.admin);
   assert.equal((await req("/api/admin/session",{headers:{cookie:session}})).status,403);
+  // Both add-on schemas are provisioned out of band by the fixture operator.
+  // Real Worker request handlers must not create or alter either table.
+  const previousProfile=await req("/api/member/profile",{headers:{cookie:session}});
+  assert.equal(previousProfile.status,503);
+  await db.exec(await readFile(join(root,"apps/api/src/submissions/schema.sql"),"utf8"));
+  await db.exec(await readFile(join(root,"apps/api/src/profile/preferences-v1.sql"),"utf8"));
+  const memberHeaders={cookie:session,"X-Profile-Owner":oidcUser.user.id};
+  const synthetic={
+    nickname:"Worker Test Profile",contactType:"wechat",contactValue:"fixture_private_wechat",
+    hometown:"南昌",roles:["developer"],introduction:"This is the synthetic public profile Worker fixture.",
+  };
+  assert.equal((await post("/api/me/onboarding",synthetic,memberHeaders)).status,200);
+  const member=await (await req("/api/admin/members/"+oidcUser.user.id,{headers:{cookie}})).json();
+  const patch=(path,body,headers)=>req(path,{
+    method:"PATCH",headers:{Origin:origin,"Content-Type":"application/json",...headers},
+    body:JSON.stringify(body),
+  });
+  assert.equal((await patch("/api/admin/members/"+oidcUser.user.id,{status:"approved",confirm:true},{
+    cookie,"X-Profile-Owner":me.user.id,"If-Match":'"'+member.member.reviewRevision+'"',
+  })).status,200);
+  const privateResult=await req("/api/member/profile",{headers:memberHeaders});
+  assert.equal(privateResult.status,200);
+  assert.match(privateResult.headers.get("cache-control"),/no-store/);
+  const initial=await privateResult.json();
+  assert.equal(initial.preferences.published,false);
+  assert.equal(initial.preferences.publicId,null);
+  assert.equal(initial.preferences.visibility.wechat,false);
+  assert.equal(initial.profile.contactValue,synthetic.contactValue);
+  assert.match(initial.preferences.avatarPreset,/^cloud-cat-(?:0[1-9]|1[0-2])$/);
+  const prefsPath="/api/member/profile/preferences";
+  const published=await patch(prefsPath,{published:true,avatarPreset:"cloud-cat-07",visibility:{hometown:true}},
+    {...memberHeaders,"If-Match":'"'+initial.preferences.revision+'"'});
+  assert.equal(published.status,200,await published.clone().text());
+  const pref=(await published.json()).preferences;
+  const profilePath="/profile/"+pref.publicId, apiPath="/api/public/profiles/"+pref.publicId;
+  for(const path of [profilePath,apiPath]) {
+    const r=await req(path);
+    assert.equal(r.status,200,path);
+    assert.match(r.headers.get("cache-control"),/no-store/,path);
+    const body=await r.text();
+    assert.ok(body.includes(synthetic.nickname),path);
+    for(const v of [synthetic.contactValue,oidcUser.user.id,synthetic.introduction,"worker-oidc@example.test"])
+      assert.ok(!body.includes(v),"Unexpected private detail on "+path);
+  }
+  const revoked=await patch(prefsPath,{published:false},{...memberHeaders,"If-Match":'"'+pref.revision+'"'});
+  assert.equal(revoked.status,200);
+  for(const path of [profilePath,apiPath]) {
+    const r=await req(path);
+    assert.equal(r.status,404,path);
+    assert.match(r.headers.get("cache-control"),/no-store/,path);
+    assert.ok(!(await r.text()).includes(synthetic.nickname));
+  }
+  console.log("PASS Worker profile: additive schema, authenticated settings, approved opt-in, anonymous minimal DTO+SSR, immediate revocation and no private fields.");
+
   assert.equal(opened,closed,"Every dynamic request closes its own database session");
   assert.equal(sessionIds.size,0);assert.equal(txs.size,0);assert.ok(parallelPeak>1);
   console.log("PASS cold Worker + verified OIDC PKCE/JWKS, independent account, " + opened + " request DB sessions opened/closed; peak parallel " + parallelPeak + "; zero automatic DDL");

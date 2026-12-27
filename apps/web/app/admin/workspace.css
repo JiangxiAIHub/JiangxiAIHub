@@ -78,13 +78,13 @@
   :root[data-theme="jx"] .jx-workspace .cc-pages { top: 5rem; }
 }
 @media (max-width: 860px) {
-  /* All five destinations are discoverable without a sideways swipe. */
+  /* All six destinations are discoverable without a sideways swipe. */
   :root[data-theme="jx"] .jx-workspace .jx-admin-sidebar {
     padding: .375rem .5rem;
   }
   :root[data-theme="jx"] .jx-workspace .jx-admin-sidebar nav {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: clamp(.1rem, .45vw, .25rem);
     overflow: visible;
   }
@@ -118,6 +118,11 @@
   }
   :root[data-theme="jx"] .jx-workspace .jx-admin-sidebar nav > a[aria-current="page"]::before {
     transform: scaleX(1);
+  }
+}
+@media (max-width: 440px) {
+  :root[data-theme="jx"] .jx-workspace .jx-admin-sidebar nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (prefers-reduced-motion: no-preference) {

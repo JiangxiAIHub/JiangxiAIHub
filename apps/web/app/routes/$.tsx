@@ -18,7 +18,7 @@ export async function loader({ request, params, context }: LoaderFunctionArgs) {
   const slug = params["*"]?.replace(/\/$/, "") || "";
   if (
     !slug ||
-    /^(?:chrome|home|admin|api|login|404)(?:\/|$)/.test(slug) ||
+    /^(?:chrome|home|admin|api|login|404|workspace|profile)(?:\/|$)/.test(slug) ||
     !/^[a-z0-9][a-z0-9-]{0,127}(?:\/[a-z0-9][a-z0-9-]{0,127})?$/.test(slug)
   )
     return json({ page: null }, { status: 404 });

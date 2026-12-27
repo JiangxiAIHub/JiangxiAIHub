@@ -22,6 +22,10 @@ Site domain: [jiangxiai.top](https://jiangxiai.top/). The new portal uses server
 | [About the community](https://jiangxiai.top/about) | Organization, team and historical sources |
 | [Join the community](https://jiangxiai.top/login) | Sign in with d1v or an email code and complete onboarding |
 
+## Member workspace
+
+Signed-in users can open the member workspace (`/workspace`) from the account menu. Community sections are read-only; approved members can propose activities or collaborations and see their own submission history. An administrator reviews each item before it becomes public. Members can also edit their completed membership profile and choose from locally rendered avatars. Personal profile pages are off by default and require explicit consent; users control the fields displayed. Contact details stay private unless separately selected. [Permissions and rollout instructions](docs/member-workspace-api.md).
+
 ## Architecture and local development
 
 - `apps/web/`: Remix SSR, responsive UI, light/dark appearance, sign-in, onboarding and the admin workspace.

@@ -369,3 +369,10 @@
     clip:auto;clip-path:none;white-space:normal;
   }
 }
+
+/* Published member contributions inherit both palettes and remain readable on phones. */
+:root[data-theme="jx"] :is(.member-event-list,.member-collaboration-list) {padding-block:clamp(1.5rem,4vw,3rem)}
+:root[data-theme="jx"] .member-event-card {scroll-margin-top:6rem;padding:1.15rem 0;border-block-end:1px solid var(--jx-line-2);overflow-wrap:anywhere}
+:root[data-theme="jx"] .member-event-card h3 {font-size:1.16rem;margin:.3rem 0;color:var(--jx-ink)}
+:root[data-theme="jx"] .member-event-card p {color:var(--jx-ink-2);white-space:pre-line;line-height:1.65}
+:root[data-theme="jx"] .member-event-card .member-event-meta {font-size:.8rem;color:var(--jx-accent-ink)}

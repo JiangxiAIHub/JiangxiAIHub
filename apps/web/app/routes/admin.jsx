@@ -5,6 +5,8 @@ import { requestAPI } from "../lib/api.server.js";
 import { api } from "../onboarding/model.mjs";
 import { AppearanceSelect } from "../components/Appearance";
 import { BrandIdentity } from "../components/BrandIdentity";
+import SubmissionReviews from "../member/SubmissionReviews";
+import "../member/workspace.css";
 import Members from "../admin/Members.jsx";
 import ContentConsole from "../admin/ContentConsole.jsx";
 import "../admin/admin.css";
@@ -12,6 +14,7 @@ import "../admin/workspace.css";
 
 const tabs = [
   ["members", "成员管理", "审核与入会资料"],
+  ["submissions", "社区投稿", "审核活动与共创提案"],
   ["content", "内容栏目", "页面内容与栏目"],
   ["config", "站点配置", "导航、品牌与页脚"],
   ["media", "媒体资源", "图片与素材"],
@@ -19,6 +22,7 @@ const tabs = [
 ];
 const headers = { "Cache-Control": "private, no-store", Vary: "Cookie" };
 const icons = {
+  submissions: "M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M8 15l2.5 2 5-5",
   members:
     "M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19M10 10.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6M20 19v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.6a3 3 0 0 1 0 5.8",
   content: "M4 5h16M4 10h16M4 15h10M4 20h7",
@@ -134,6 +138,7 @@ export default function Admin() {
             已验证管理员{user.displayName ? " · " + user.displayName : ""}
           </span>
           <AppearanceSelect />
+          <a href="/workspace">会员工作台</a>
           <a href="/">社区首页</a>
           <button
             type="button"
@@ -173,6 +178,8 @@ export default function Admin() {
         <main className="jx-admin-main" id="main-content" aria-busy={pendingTab ? true : undefined}>
           {tab === "members" ? (
             <Members key={user.id} ownerId={user.id} />
+          ) : tab === "submissions" ? (
+            <SubmissionReviews key={user.id} ownerId={user.id} />
           ) : (
             <ContentConsole
               key={user.id}
