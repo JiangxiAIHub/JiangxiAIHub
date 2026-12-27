@@ -20,5 +20,5 @@ jobs:
       - run: python3 tests/e2e/source-coverage.py
       - run: node tests/e2e/run.mjs http
       - run: npx --no-install playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: node tests/e2e/run.mjs workspace
       - run: node tests/e2e/run.mjs appearance

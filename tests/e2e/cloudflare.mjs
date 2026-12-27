@@ -193,6 +193,18 @@ try {
   assert.notEqual((await post("/api/auth/email/verify",{email:adminEmail,code})).status,200);
   const me=await(req("/api/me",{headers:{cookie}})).then(r=>r.json());
   assert.ok(me.user.admin);
+  // Rollout ordering: an old production-shaped database may lack the new table.
+  // Anonymous workspace APIs fail closed; authenticated workspace reads degrade
+  // without performing DDL or disabling login, the public pages, or admin.
+  const unauthedWorkspace=await req("/workspace",{redirect:"manual"});
+  assert.ok([302,303,307].includes(unauthedWorkspace.status));
+  assert.match(unauthedWorkspace.headers.get("location"),/^\/login(?:\?|$)/);
+  for (const path of ["/api/member/submissions","/api/admin/submissions"]) {
+    assert.equal((await req(path)).status,401,path);
+    const unavailable=await req(path,{headers:{cookie}});
+    assert.equal(unavailable.status,503,path);
+    assert.match(unavailable.headers.get("cache-control"),/no-store/);
+  }
   assert.equal((await req("/admin",{headers:{cookie}})).status,200);
   assert.equal((await req("/api/admin/content")).status,401);
   assert.equal((await post("/api/auth/logout",{}, {Origin:"https://foreign.invalid",cookie})).status,403);

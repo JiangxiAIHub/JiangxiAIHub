@@ -1,6 +1,7 @@
 import { createAuth } from "./auth/index.mjs";
 import { createProfile } from "./profile/index.mjs";
 import { createContent } from "./content/index.mjs";
+import { createSubmissionRouter, isSubmissionPath } from "./submissions/index.mjs";
 import { createAdmin } from "./admin/index.mjs";
 const reply = (status, error) =>
   Response.json(
@@ -17,6 +18,7 @@ export async function createApp({
     ...(seedSource ? { rootDir: null } : {}),
   });
   const profiles = await createProfile({ db, env, isAdmin: admin.isAdmin, initializeSchema });
+  const submissions = createSubmissionRouter({ db, env });
   return async function handle(request) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET")
@@ -35,6 +37,8 @@ export async function createApp({
     let result;
     if (url.pathname.startsWith("/api/auth/"))
       result = await auth.route(request);
+    else if (isSubmissionPath(url.pathname))
+      result = await submissions(request, await auth.user(request));
     else if (url.pathname.startsWith("/api/admin/"))
       result = await admin.route(request, await auth.user(request));
     else if (

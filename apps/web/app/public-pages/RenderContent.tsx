@@ -55,8 +55,15 @@ function render(
   if (node.ref) {
     const key = node.ref;
     if (branch.includes(key)) return null;
+    const entry = section.entries.find((e) => e.key === key);
+    if (entry?.kind === "member-event" || entry?.kind === "member-collaboration")
+      return <article id={entry.key} className="member-event-card">
+        <p className="member-event-meta">{typeof entry.city === "string" ? entry.city : ""}{typeof entry.date === "string" && <> · <time dateTime={entry.date}>{entry.date}</time></>}</p>
+        <h3>{entry.title}</h3>
+        {typeof entry.summary === "string" && <p>{entry.summary}</p>}
+      </article>;
     return render(
-      section.entries.find((e) => e.key === key)?.node,
+      entry?.node,
       section,
       [...branch, key],
       depth + 1,

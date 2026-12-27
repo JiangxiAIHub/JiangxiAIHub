@@ -141,6 +141,7 @@ function SessionLinks({ user, profile, onOnboard }) {
               : "入会资料待完善"}
           </small>
         </div>
+        <a href="/workspace">会员工作台</a>
         {user.admin === true && <a href="/admin">管理后台</a>}
         {onOnboard && (
           <button

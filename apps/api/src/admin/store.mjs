@@ -188,6 +188,7 @@ function corePages(before, manifest, removed) {
   const slugs = new Set(manifest.pages.map((p) => p.slug));
   const reserved = new Set([
     "admin",
+    "workspace",
     "api",
     "login",
     "logout",

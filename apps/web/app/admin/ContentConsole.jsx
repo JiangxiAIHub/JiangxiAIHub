@@ -338,7 +338,7 @@ function EntryEditor({ entry, assets, onChange }) {
     alt: "图片替代文本",
     tag: "照片标签",
     category: "分类",
-    date: "发布日期（YYYY-MM-DD）",
+    date: kind === "member-event" ? "活动日期（YYYY-MM-DD）" : "发布日期（YYYY-MM-DD）",
     source: "来源",
     summary: "摘要",
     url: "阅读链接",
@@ -421,7 +421,7 @@ function EntryEditor({ entry, assets, onChange }) {
           change={(v) => set("src", v)}
         />
       )}
-      {entry.node && (
+      {entry.node && !["member-event", "member-collaboration"].includes(kind) && (
         <RichEditor
           key={entry.key}
           entry={entry}

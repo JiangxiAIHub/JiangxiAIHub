@@ -161,7 +161,7 @@ export function PublicNavigation({
                 {links(nav.secondary)}
               </div>
             </div>
-            {safeHref(nav.contact.href) && (
+            {pathname !== "/workspace" && safeHref(nav.contact.href) && (
               <Link to={nav.contact.href} className="nav-cta" onClick={close}>
                 {nav.contact.label}
               </Link>

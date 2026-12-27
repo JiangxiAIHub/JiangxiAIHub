@@ -1109,7 +1109,8 @@ export async function adminBrowser(browser, base, mock, guard) {
       await small.emulateMedia({ reducedMotion: "reduce" });
       const mobileNav = small.getByRole("navigation", { name: "后台栏目" });
       const destinations = mobileNav.getByRole("link");
-      await expect(destinations).toHaveCount(5);
+      await expect(destinations).toHaveCount(6);
+      await expect(mobileNav.getByRole("link", { name: /社区投稿/ })).toHaveCount(1);
       for (const width of [320, 390]) {
         await small.setViewportSize({ width, height: 812 });
         assert.ok(await destinations.evaluateAll((links) => links.every((el) => {
@@ -1117,7 +1118,7 @@ export async function adminBrowser(browser, base, mock, guard) {
           return r.x >= 0 && r.right <= innerWidth + 1 && r.width >= 44 &&
             r.height >= 44 && el.scrollWidth <= el.clientWidth + 1 &&
             getComputedStyle(el, "::before").transitionProperty === "none";
-        })), `All five tabs must fit at ${width}px with 44px touch targets and no motion`);
+        })), `All six tabs must fit at ${width}px with 44px touch targets and no motion`);
       }
       const importTab = mobileNav.getByRole("link", { name: /数据导入/ });
       await importTab.tap();
