@@ -117,7 +117,7 @@ export async function memberProfileBrowser(browser, base, mock, guard) {
     );
     await page.goto(base + target);
     await expect(
-      page.getByRole("heading", { name: "个人资料", level: 2 })
+      page.getByRole("heading", { name: "个人资料", level: 1 })
     ).toBeVisible();
     const opener = page.getByRole("button", { name: "隐私设置", exact: true });
     await opener.click();
