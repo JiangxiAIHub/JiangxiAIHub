@@ -11,7 +11,7 @@ import { setRoleByEmail } from "../../apps/api/src/auth/roles.mjs";
 // absent from that deployment artifact and the moved stylesheet is intact.
 const web = new URL("../../apps/web/", import.meta.url);
 for (const file of ["styles.css", "robots.txt", "sitemap.xml", "favicon.svg",
-  "favicon.png", "brand/community-mark.webp", "img/gallery-02-nc1.webp"]) {
+  "favicon.png", "favicon.ico", "brand/community-touch.png", "brand/community-mark.webp", "img/gallery-02-nc1.webp"]) {
   assert.deepEqual(
     await readFile(new URL("build/client/" + file, web)),
     await readFile(new URL("public/" + file, web)),

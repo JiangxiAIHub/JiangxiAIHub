@@ -158,3 +158,214 @@
   font-size:clamp(15px,1.4vw,19px);letter-spacing:.04em;font-weight:670;
 }
 :root[data-theme="jx"] .jx-partner-mark.needs-plate picture {border-radius:50%;overflow:hidden}
+
+
+/* Component rhythm: one clear reading flow, one compact navigational footer,
+   and labels sized by their content instead of by a rigid graphic grid. */
+:root[data-theme="jx"] .home-v3 #faq > .container {
+  display:grid;
+  grid-template-columns:minmax(0, .8fr) minmax(0,1.8fr);
+  grid-template-areas:"intro questions" "intro contact";
+  column-gap:clamp(32px,6vw,88px);row-gap:12px;
+  align-items:start;
+}
+:root[data-theme="jx"] .home-v3 #faq .section-head {grid-area:intro;margin:0}
+:root[data-theme="jx"] .home-v3 #faq .section-sub {max-width:24em;margin-bottom:0}
+:root[data-theme="jx"] .home-v3 #faq .faq-grid {
+  grid-area:questions;display:flex;flex-direction:column;gap:0;border:0!important;
+  border-top:1px solid var(--jx-rule)!important;background:none;box-shadow:none;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item,
+:root[data-theme="jx"] .home-v3 #faq .faq-item[open],
+:root[data-theme="jx"] .home-v3 #faq .faq-item:hover {
+  padding:0!important;margin:0;min-height:0;
+  border:0!important;border-bottom:1px solid var(--jx-rule)!important;
+  border-radius:0;box-shadow:none;transform:none;background:none;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item summary {
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 12px;min-height:56px;list-style:none;
+  border-radius:6px;transition:background-color .15s ease;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item summary h3 {
+  font-size:clamp(15px,1.35vw,17px);font-weight:680;color:var(--jx-ink);line-height:1.5;
+  margin:0;min-width:0;text-wrap:pretty;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item summary h3 > .jx-ico {display:none}
+:root[data-theme="jx"] .home-v3 #faq .faq-item summary::after,
+:root[data-theme="jx"] .home-v3 #faq .faq-item[open] summary::after {
+  content:"";display:block;flex:none;box-sizing:border-box;width:9px;height:9px;
+  border-radius:0;background:transparent;
+  border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;
+  color:var(--jx-river);margin:0 4px 5px 0;transform:rotate(45deg);
+  transition:transform .16s ease,margin-bottom .16s ease;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item[open] summary::after {transform:rotate(225deg);margin-bottom:-5px}
+:root[data-theme="jx"] .home-v3 #faq .faq-item[open] summary h3 {color:var(--jx-river)}
+:root[data-theme="jx"] .home-v3 #faq .faq-item p {
+  padding:0 36px 18px 12px;margin:0;color:var(--jx-muted);
+  font-size:15px;line-height:1.8;max-width:46em;text-wrap:pretty;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item p a {
+  color:var(--jx-river);text-decoration:underline;text-underline-offset:3px;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-item summary:focus-visible {
+  outline:2px solid var(--jx-focus);outline-offset:-2px;
+}
+:root[data-theme="jx"] .home-v3 #faq .faq-cta {grid-area:contact;text-align:left;margin:0}
+:root[data-theme="jx"] .home-v3 #faq .faq-cta .btn {
+  min-height:44px;padding:8px 12px;margin:0;background:transparent;
+  color:var(--jx-river);box-shadow:none;border:0;text-decoration:underline;text-underline-offset:4px;
+}
+@media (hover:hover) and (pointer:fine) {
+  :root[data-theme="jx"] .home-v3 #faq .faq-item summary:hover {background:var(--jx-pane)}
+}
+:root[data-theme="jx"] .home-v3 .hero-city-rail {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;
+  gap:6px;margin:12px 0 0;min-width:0;border:0;background:transparent;
+}
+:root[data-theme="jx"] .home-v3 .hero-city-rail > span {
+  display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:5px;
+  width:max-content;min-width:0;max-width:100%;white-space:nowrap;overflow-wrap:normal;
+  line-height:1.35;font-size:12px;font-weight:600;letter-spacing:0;
+  border:1px solid var(--jx-rule)!important;border-radius:6px;padding:5px 8px;
+  background:transparent;color:var(--jx-muted);
+}
+:root[data-theme="jx"] .home-v3 .hero-city-rail > span > .jx-ico {
+  width:14px;height:14px;margin:0;flex:none;vertical-align:middle;color:var(--jx-river);
+}
+:root[data-theme="jx"] .home-v3 .hero-readout {
+  grid-column:1/-1;min-width:0;display:grid;gap:10px;position:static;
+}
+:root[data-theme="jx"] .home-v3 .hero-readout .hero-stats {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))!important;
+  border:0;border-block:1px solid var(--jx-rule);border-radius:0;background:transparent;
+  box-shadow:none;margin:0;padding:0;gap:0;
+}
+:root[data-theme="jx"] .home-v3 .hero-readout .hero-stats li {
+  min-height:0;padding:clamp(12px,1.5vw,19px) 16px!important;
+}
+:root[data-theme="jx"] .home-v3 .hero-readout .hero-stats li + li {border-left:1px solid var(--jx-rule)!important}
+:root[data-theme="jx"] .home-v3 .hero-readout .hero-stats li span {margin:0}
+:root[data-theme="jx"] .home-v3 .hero-readout .hero-data-note {
+  position:static;margin:0;padding:0;width:auto;max-width:none;min-width:0;
+  border:0;background:none;box-shadow:none;pointer-events:auto;user-select:text;
+  font-size:12px;line-height:1.6;color:var(--jx-muted);text-align:left;text-wrap:pretty;
+}
+:root[data-theme="jx"] .home-v3 .hero-readout .hero-data-note > .jx-ico {color:currentColor;opacity:1}
+
+/* Full-color, verified wordmarks already name the partner at legible size.
+   A conventional visually-hidden label supplies the exact CMS accessible name. */
+:root[data-theme="jx"] .partner-roster .jx-wordmark-caption {
+  position:absolute!important;width:1px;height:1px;padding:0!important;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;
+}
+:root[data-theme="jx"] .partner-roster li:has(.jx-wordmark-caption) .jx-partner-mark.wide {
+  width:min(112px,86%);height:42px;
+}
+:root[data-theme="jx"] .partner-roster li:has(.jx-wordmark-caption) {gap:0}
+
+/* Treat the footer as the site's quiet navigation index, with the same
+   contrast tokens as the preceding page and no separate forced dark palette. */
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer {
+  background:light-dark(#eff4f4,#152128);color:var(--jx-muted);
+  padding:clamp(28px,3.6vw,48px) 0 calc(22px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--jx-rule);font-size:14px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-grid {
+  grid-template-columns:minmax(185px,1.2fr) repeat(4,minmax(0,1fr));
+  gap:clamp(18px,2.4vw,34px);margin:0 0 22px;align-items:start;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-brand {text-align:left}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .brand {
+  justify-content:flex-start;margin:0 0 10px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .jx-brand-lockup {color:var(--jx-ink)}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .jx-brand-mark {
+  background:light-dark(transparent,#e3f4f8);border-radius:8px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .footer-brand p {
+  color:var(--jx-muted);opacity:1;margin:0;max-width:20em;font-size:13px;line-height:1.65;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col {min-width:0}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col h5 {
+  display:flex;align-items:center;gap:8px;font-size:14px;font-weight:710;
+  line-height:1.4;letter-spacing:0;color:var(--jx-ink);margin:0 0 9px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col h5 > .jx-ico {
+  width:18px;height:18px;color:currentColor;margin:0;opacity:1;vertical-align:middle;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col li {margin:0}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col a {
+  display:inline-flex;align-items:center;min-height:32px;padding:3px 0;
+  color:var(--jx-muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere;
+  transition:color .15s ease;text-underline-offset:3px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer :is(.footer-col,.friend-links,.footer-records) a:hover {
+  padding-left:0;color:var(--jx-river);text-decoration:underline;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .friend-links {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 24px;margin:0;
+  padding:13px 0;border-block:1px solid var(--jx-rule);
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .friend-links strong {color:var(--jx-ink);font-size:13px}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .friend-links-list {
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 22px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer :is(.friend-links a,.footer-records a) {
+  color:var(--jx-muted);font-size:12px;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .footer-disclaimer {
+  position:static;margin:0;padding:14px 0 0;color:var(--jx-muted);text-align:left;
+  font-size:12px;line-height:1.65;border:0;background:none;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .footer-disclaimer > .jx-ico {
+  color:currentColor;opacity:1;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .footer-bottom {
+  color:var(--jx-muted);gap:6px 18px;align-items:baseline;padding-top:12px!important;
+  font-size:12px;line-height:1.5;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .footer-records {
+  flex-wrap:wrap;justify-content:flex-start;gap:4px 14px;min-width:0;
+}
+:root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer :is(a,summary):focus-visible {
+  outline:2px solid var(--jx-focus);outline-offset:3px;border-radius:4px;
+}
+@media (max-width:1000px) {
+  :root[data-theme="jx"] .home-v3 #faq > .container {
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "questions" "contact";
+    row-gap:24px;
+  }
+  :root[data-theme="jx"] .home-v3 #faq .faq-grid {margin-top:0}
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;
+  }
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-brand {
+    grid-column:1/-1;display:flex;flex-wrap:wrap;gap:7px 20px;align-items:center;
+  }
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-brand :is(.brand,p) {margin:0}
+}
+@media (max-width:640px) {
+  :root[data-theme="jx"] .home-v3 #faq .faq-item summary {padding:13px 8px;gap:10px}
+  :root[data-theme="jx"] .home-v3 #faq .faq-item p {padding:0 10px 16px 8px;font-size:14px}
+  :root[data-theme="jx"] .home-v3 .hero-city-rail {gap:5px}
+  :root[data-theme="jx"] .home-v3 .hero-city-rail > span {font-size:12px;padding:5px 7px}
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-grid {column-gap:15px;row-gap:19px}
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col a {min-height:36px}
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer .footer-bottom {flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root[data-theme="jx"] .home-v3 #faq .faq-item summary,
+  :root[data-theme="jx"] .home-v3 #faq .faq-item summary::after,
+  :root[data-theme="jx"] body:is(.home-v3,.subpage-v3) .footer-col a {transition:none}
+}
+/* High-contrast users should not have to distinguish a raster wordmark.
+   At that preference, show the actual label instead of the raster mark. */
+@media (forced-colors:active) {
+  :root[data-theme="jx"] .partner-roster li:has(.jx-wordmark-caption) .jx-partner-mark {display:none}
+  :root[data-theme="jx"] .partner-roster .jx-wordmark-caption {
+    position:static!important;width:auto;height:auto;margin:0;overflow:visible;
+    clip:auto;clip-path:none;white-space:normal;
+  }
+}
