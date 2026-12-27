@@ -12,6 +12,8 @@ import { requestAPI } from "../lib/api.server";
 import { readCatalog } from "../member/catalog.server";
 import Icon from "../components/Icon";
 import Compose from "../member/Compose";
+import ProfileSettings from "../member/ProfileSettings";
+import MemberAvatar from "../components/MemberAvatar";
 import {
   DataList,
   Flag,
@@ -35,6 +37,7 @@ export const meta = () => [
 const tabs = [...Object.keys(labels), "submit-event", "submit-collaboration"];
 const descriptions = {
   overview: "从这里参加社区活动，找到同行，跟进自己的投稿。",
+  profile: "管理自己的入会信息、头像与个人主页。",
   events: "公开的活动、现场记录和社区成员发起的活动。",
   cities: "按城市查看已有记录与开放共建的同城圈。",
   people: "仅展示已公开的同行资料，不是注册会员通讯录。",
@@ -62,7 +65,7 @@ export async function loader({ request, context }) {
   // Public read-only projection and a separate account-bound API. Either may
   // fail independently. Never infer permission from a client role or CMS data.
   const cookie = request.headers.get("cookie");
-  const [a, b] = await Promise.allSettled([
+  const [a, b, c] = await Promise.allSettled([
     requestAPI(
       "/api/member/submissions?limit=" +
         limit +
@@ -76,8 +79,30 @@ export async function loader({ request, context }) {
       context
     ),
     readCatalog(tab, context),
+    tab === "profile"
+      ? requestAPI(
+          "/api/member/profile",
+          {
+            headers: {
+              cookie,
+              "X-Profile-Owner": id,
+              Accept: "application/json",
+            },
+            redirect: "error",
+            signal: AbortSignal.timeout(5000),
+          },
+          context
+        )
+      : null,
   ]);
   if (a.status === "fulfilled" && a.value.status === 401) return login();
+  if (c.status === "fulfilled" && c.value?.status === 401) return login();
+  let personal = null;
+  if (c.status === "fulfilled" && c.value?.ok) {
+    const body = await c.value.json();
+    if (body.user?.id === id && body.preferences && body.profile)
+      personal = body;
+  }
   let own = null;
   if (a.status === "fulfilled" && a.value.ok) {
     const v = await a.value.json();
@@ -100,7 +125,11 @@ export async function loader({ request, context }) {
   return json(
     {
       id,
-      name: session.profile?.nickname || "社区成员",
+      name:
+        personal?.profile.nickname || session.profile?.nickname || "社区成员",
+      avatarPreset:
+        personal?.preferences.avatarPreset || session.user.avatarPreset,
+      personal,
       tab,
       page,
       own,
@@ -111,7 +140,7 @@ export async function loader({ request, context }) {
   );
 }
 const groups = [
-  ["个人", ["overview", "mine"]],
+  ["个人", ["overview", "profile", "mine"]],
   ["社区栏目", ["events", "cities", "people", "projects", "resources"]],
 ];
 function Sidebar({ active }) {
@@ -201,7 +230,17 @@ function OwnPosts({ data, page }) {
 }
 const postTab = (kind) => "/workspace?tab=submit-" + kind;
 export default function Workspace() {
-  const { id, name, tab, page, own, catalog, catalogError } = useLoaderData();
+  const {
+    id,
+    name,
+    avatarPreset,
+    personal,
+    tab,
+    page,
+    own,
+    catalog,
+    catalogError,
+  } = useLoaderData();
   const navigation = useNavigation(),
     revalidator = useRevalidator();
   const compose = tab.startsWith("submit-");
@@ -247,12 +286,16 @@ export default function Workspace() {
           <p>
             江西 AI 圈 <span aria-hidden="true">/</span> 成员空间
           </p>
-          <h1>会员工作台</h1>
+          <h1 className="sr-only">会员工作台</h1>
         </div>
-        <span className="ms-member-tag">
-          <Icon name="user" />
+        <Link
+          to={navTo("profile")}
+          className="ms-member-tag"
+          aria-label="个人资料设置"
+        >
+          <MemberAvatar preset={avatarPreset} size={30} />
           {name}
-        </span>
+        </Link>
       </header>
       <div className="ms-frame">
         <Sidebar active={active} />
@@ -262,7 +305,7 @@ export default function Workspace() {
               <p className="ms-kicker">
                 {compose
                   ? "社区投稿"
-                  : tab === "overview" || tab === "mine"
+                  : tab === "overview" || tab === "mine" || tab === "profile"
                   ? "我的空间"
                   : "探索社区"}
               </p>
@@ -281,7 +324,7 @@ export default function Workspace() {
               </Link>
             )}
           </div>
-          {!own && (
+          {!own && tab !== "profile" && (
             <Message error action={reload}>
               暂时读不到你的会员状态和投稿，公开栏目仍可浏览。
             </Message>
@@ -328,6 +371,19 @@ export default function Workspace() {
               </div>
             </>
           )}
+          {tab === "profile" &&
+            (personal ? (
+              <ProfileSettings
+                key={id}
+                initial={personal}
+                ownerId={id}
+                onSaved={() => revalidator.revalidate()}
+              />
+            ) : (
+              <Message error action={reload}>
+                暂时读不到个人资料，请稍后重试。
+              </Message>
+            ))}
           {tab === "mine" && own && <OwnPosts data={own} page={page} />}
           {catalogError && (
             <Message error action={reload}>

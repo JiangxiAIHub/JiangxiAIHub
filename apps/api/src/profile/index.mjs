@@ -1,10 +1,9 @@
 import { readFileSync } from "node:fs";
+import { legacyAvatar } from "./avatar.mjs";
 import { emptyDraft, applyPatch } from "./validation.mjs";
 
-const schemaSQL = () => readFileSync(
-  new URL("./schema-v1.sql", import.meta.url),
-  "utf8"
-);
+const schemaSQL = () =>
+  readFileSync(new URL("./schema-v1.sql", import.meta.url), "utf8");
 const MAX_BODY_BYTES = 16 * 1024;
 const publicUser = (user) => ({
   id: user.id,
@@ -25,7 +24,7 @@ function json(body, status = 200, headers = {}) {
   });
 }
 
-async function readJson(request) {
+export async function readJson(request) {
   if (
     request.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !==
     "application/json"
@@ -63,7 +62,12 @@ async function readJson(request) {
   }
 }
 
-export async function createProfile({ db, env = {}, isAdmin = () => false, initializeSchema = true }) {
+export async function createProfile({
+  db,
+  env = {},
+  isAdmin = () => false,
+  initializeSchema = true,
+}) {
   if (initializeSchema) await db.exec(schemaSQL());
   const FIND =
     "SELECT draft_json, revision, completed_at FROM private_member_profiles WHERE user_id = ?";
@@ -84,7 +88,11 @@ export async function createProfile({ db, env = {}, isAdmin = () => false, initi
       : { data: emptyDraft(), revision: 0, completed: false };
   };
   const envelope = (user, state) => ({
-    user: { ...publicUser(user), ...(isAdmin(user) ? { admin: true } : {}) },
+    user: {
+      ...publicUser(user),
+      ...(isAdmin(user) ? { admin: true } : {}),
+      ...(user.avatarPreset ? { avatarPreset: user.avatarPreset } : {}),
+    },
     profile: {
       ...state.data,
       revision: state.revision,
@@ -96,6 +104,8 @@ export async function createProfile({ db, env = {}, isAdmin = () => false, initi
       const url = new URL(request.url),
         path = url.pathname;
       if (path !== "/api/me" && path !== "/api/me/onboarding") return null;
+      if (user)
+        user = { ...user, avatarPreset: await legacyAvatar(db, user.id, env) };
       if (path === "/api/me") {
         if (request.method !== "GET")
           return json({ error: "method_not_allowed" }, 405, { Allow: "GET" });

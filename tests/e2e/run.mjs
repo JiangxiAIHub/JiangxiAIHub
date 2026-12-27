@@ -127,8 +127,8 @@ try {
   const fixture = await seedFixtureContent(db, root, env, {
     alreadyBootstrapped: !!bootstrap,
   });
-  if (!["all", "http", "public", "membership", "admin", "appearance", "workspace"].includes(selection))
-    throw new Error("Expected http, public, membership, admin, appearance, workspace or all");
+  if (!["all", "http", "public", "membership", "admin", "appearance", "workspace", "profile"].includes(selection))
+    throw new Error("Expected http, public, membership, admin, appearance, workspace, profile or all");
   if (selection === "all" || selection === "http" || selection === "admin") {
     await httpAcceptance(base, mock);
     await contentHTTP(base, db, fixture, root);
@@ -162,7 +162,7 @@ try {
       await membership(browser, context, base, mock, guard);
     if (selection === "all" || selection === "admin")
       await adminBrowser(browser, base, mock, guard);
-    if (selection === "all" || selection === "workspace") {
+    if (["all", "workspace", "profile"].includes(selection)) {
       // Exercise the operator's explicit migration only on the disposable fixture.
       // Neither the application nor the Worker is allowed to run DDL for this feature.
       const migration = path.join(root, "scripts/member-submissions-migrate.mjs");
@@ -171,9 +171,16 @@ try {
           env: { PATH: process.env.PATH, DATABASE_PATH: env.DATABASE_PATH },
           stdio: "pipe",
         });
+    }
+    if (["all", "workspace"].includes(selection)) {
       await setRoleByEmail(db, "workspace-moderator@example.test", "admin", { provision: true });
       const { memberWorkspace } = await import("./member-workspace-browser.mjs");
       await memberWorkspace(browser, base, mock, guard, db);
+    }
+    if (["all", "profile"].includes(selection)) {
+      await setRoleByEmail(db, "profile-moderator@example.test", "admin", { provision: true });
+      const { memberProfileBrowser } = await import("./member-profile-browser.mjs");
+      await memberProfileBrowser(browser, base, mock, guard);
     }
   }
   console.log(

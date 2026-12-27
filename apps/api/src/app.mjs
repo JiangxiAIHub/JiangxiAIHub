@@ -1,4 +1,5 @@
 import { createAuth } from "./auth/index.mjs";
+import { createMemberProfileRouter, isMemberProfilePath, isPublicProfilePath } from "./profile/member-profile.mjs";
 import { createProfile } from "./profile/index.mjs";
 import { createContent } from "./content/index.mjs";
 import { createSubmissionRouter, isSubmissionPath } from "./submissions/index.mjs";
@@ -19,6 +20,7 @@ export async function createApp({
   });
   const profiles = await createProfile({ db, env, isAdmin: admin.isAdmin, initializeSchema });
   const submissions = createSubmissionRouter({ db, env });
+  const memberProfiles = createMemberProfileRouter({ db, env });
   return async function handle(request) {
     const url = new URL(request.url);
     if (url.pathname === "/api/health" && request.method === "GET")
@@ -31,12 +33,15 @@ export async function createApp({
       )
         return reply(403, "origin_not_allowed");
     }
+    if (isPublicProfilePath(url.pathname)) return memberProfiles.publicRoute(request);
     // Public content (incl. immutable media) keeps its own caching headers.
     if (url.pathname.startsWith("/api/public/"))
       return (await content.route(request)) || reply(404, "not_found");
     let result;
     if (url.pathname.startsWith("/api/auth/"))
       result = await auth.route(request);
+    else if (isMemberProfilePath(url.pathname))
+      result = await memberProfiles.memberRoute(request, await auth.user(request));
     else if (isSubmissionPath(url.pathname))
       result = await submissions(request, await auth.user(request));
     else if (url.pathname.startsWith("/api/admin/"))

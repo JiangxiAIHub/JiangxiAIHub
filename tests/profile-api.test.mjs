@@ -68,7 +68,7 @@ test("unauthenticated reads contain no profile; API never echoes email or allows
   });
   assert.equal((await call({ user: null, body: valid })).status, 401);
   const view = (await call({ path: me, method: "GET" })).body;
-  assert.deepEqual(view.user, { id: a.id, displayName: a.displayName });
+  assert.deepEqual(view.user, { id: a.id, displayName: a.displayName, avatarPreset: "cloud-cat-01" });
   assert.equal(view.profile.completed, false);
   assert.equal(view.profile.revision, 0);
   assert.equal((await call({ body: valid })).status, 200);

@@ -4,6 +4,7 @@ import Icon from "../components/Icon";
 
 export const labels = {
   overview: "概览",
+  profile: "个人资料",
   events: "活动与共学",
   cities: "同城圈",
   people: "同行名录",
@@ -13,6 +14,7 @@ export const labels = {
 };
 export const glyphs = {
   overview: "compass",
+  profile: "user",
   events: "calendar",
   cities: "map-pin",
   people: "users",

@@ -568,3 +568,8 @@
     transition: background-color 0.15s ease;
   }
 }
+
+/* Compact toolbar replaces the previous display-sized workspace title. */
+.ms-workspace .ms-banner {align-items:center;gap:.65rem;margin-bottom:.8rem}
+.ms-workspace .ms-member-tag {padding:.12rem .65rem .12rem .12rem;min-height:34px;text-decoration:none}
+.ms-workspace .ms-member-tag .jx-member-avatar{width:30px;height:30px}

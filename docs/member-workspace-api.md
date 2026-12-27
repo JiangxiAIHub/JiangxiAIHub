@@ -14,7 +14,7 @@ The read-only sections use existing public page data. The private submission lis
 ## Provisioning
 
 1. Confirm the intended database is **this installation**. Existing authentication, membership, editorial and audit schema must already exist. Follow the operator's ordinary backup and rollout policy.
-2. Apply the small idempotent migration explicitly; do **not** run it on a Worker request, during build, or at application startup. It creates a single empty private table and two indexes; it does not change existing member roles, content or rows.
+2. Apply the small idempotent migration explicitly; do **not** run it on a Worker request, during build, or at application startup. It creates two empty private tables (submissions and [member profile preferences](member-profile-api.md)), two explicit queue indexes, and the tables' required primary-key/unique implicit indexes; it does not change existing member roles, content, profile visibility or rows. Both migrations execute in one transaction.
 3. Switch to the release and verify at the existing origin using authorized accounts. A missing schema fails closed with `503 submissions_unavailable` on new routes; it never disables login or public pages. Rolling back the code may leave the additive schema in place; do not drop a table that contains submissions.
 
 SQLite, local fixture:

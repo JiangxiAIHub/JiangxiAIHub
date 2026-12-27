@@ -454,7 +454,12 @@ test("reserved workspace routes cannot be shadowed by CMS; revoked moderators ca
   await seed();
   const editor = (await call("/api/admin/content", "admin")).body;
   const value = editor.manifest.pages.find((p) => p.slug === "events");
-  for (const slug of ["workspace", "workspace/posts"]) {
+  for (const slug of [
+    "workspace",
+    "workspace/posts",
+    "profile",
+    "profile/posts",
+  ]) {
     const r = await call(
       "/api/admin/content/mutate",
       "admin",

@@ -189,6 +189,7 @@ function corePages(before, manifest, removed) {
   const reserved = new Set([
     "admin",
     "workspace",
+    "profile",
     "api",
     "login",
     "logout",
