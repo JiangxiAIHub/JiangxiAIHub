@@ -1,4 +1,5 @@
 import {
+  Link,
   Links,
   Meta,
   Outlet,
@@ -7,6 +8,7 @@ import {
   useLoaderData,
   useRouteLoaderData,
   useLocation,
+  useNavigation,
   isRouteErrorResponse,
   useRouteError,
 } from "@remix-run/react";
@@ -48,6 +50,19 @@ export function shouldRevalidate({
     defaultShouldRevalidate
   );
 }
+const minimalRoot = appearance => ({
+  session: { user: null, profile: null }, chrome: null, appearance,
+});
+// The standalone login shell contains no server-derived state beyond the
+// visitor's own theme preference. On client transitions skip this redundant
+// HTTP request; the child login loader ALWAYS checks the real server session
+// and enabled providers. Direct entry, logout, /admin and returning to a
+// public page preserve normal server loading and private/no-store semantics.
+export async function clientLoader({ request, serverLoader }) {
+  if (new URL(request.url).pathname === "/login")
+    return minimalRoot(readAppearance(document.cookie));
+  return serverLoader();
+}
 export const loader = async ({ request, context }) => {
   const pathname = new URL(request.url).pathname;
   const appearance = readAppearance(request.headers.get("cookie"));
@@ -60,7 +75,7 @@ export const loader = async ({ request, context }) => {
   // plane, which must bootstrap an empty editorial database.
   if (minimalLayout(pathname))
     return json(
-      { session: { user: null, profile: null }, chrome: null, appearance },
+      minimalRoot(appearance),
       { headers: privateHeaders }
     );
   const [sessionResult, chromeResult] = await Promise.allSettled([
@@ -78,6 +93,16 @@ export const loader = async ({ request, context }) => {
     { headers: privateHeaders }
   );
 };
+function RouteFeedback() {
+  const navigation = useNavigation();
+  const busy = navigation.state === "loading" && Boolean(navigation.location);
+  return <>
+    {busy && <div data-route-progress="" aria-hidden="true"><span /></div>}
+    <span className="jx-route-announcement" role="status" aria-live="polite" aria-atomic="true">
+      {busy ? "正在打开页面…" : ""}
+    </span>
+  </>;
+}
 export function Layout({ children }) {
   const { pathname } = useLocation();
   const rootData = useRouteLoaderData("root");
@@ -106,6 +131,7 @@ export function Layout({ children }) {
         ) : <link rel="icon" href={sourceIcon} />}
       </head>
       <body className={publicBodyClass(pathname)}>
+        <RouteFeedback />
         <AppearanceProvider value={appearanceState}>
           {children}
         </AppearanceProvider>
@@ -123,14 +149,14 @@ export default function App() {
     return (
       <>
         <header className="jx-signin-masthead">
-          <a href="/" aria-label="江西 AI 圈首页">
+          <Link to="/" aria-label="江西 AI 圈首页">
             <BrandIdentity />
-          </a>
+          </Link>
           <div className="jx-signin-controls">
             <AppearanceSelect />
-            <a href="/">
+            <Link to="/">
               返回首页 <span aria-hidden="true">↗</span>
-            </a>
+            </Link>
           </div>
         </header>
         <Outlet />

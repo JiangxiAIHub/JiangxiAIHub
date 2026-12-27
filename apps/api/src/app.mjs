@@ -10,10 +10,10 @@ const reply = (status, error) =>
     { status, headers: { "Cache-Control": "no-store" } }
   );
 export async function createApp({
-  db, env = process.env, fetchImpl = fetch, initializeSchema = true, seedSource,
+  db, env = process.env, fetchImpl = fetch, initializeSchema = true, seedSource, publicReads,
 }) {
   const auth = await createAuth({ db, env, fetchImpl, initializeSchema });
-  const content = await createContent({ db, env, fetchImpl, initializeSchema });
+  const content = await createContent({ db, env, fetchImpl, initializeSchema, publicReads });
   const admin = await createAdmin({
     db, env, fetchImpl, initializeSchema, seedSource,
     ...(seedSource ? { rootDir: null } : {}),
