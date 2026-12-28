@@ -319,7 +319,8 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
     const row = await body(await admin.get(adminPath + "/members/" + uid), 200);
     assert.equal(row.member.profile.contactValue, privateContact);
     assert.equal(row.member.profile.introduction, privateIntro);
-    assert.equal(row.member.status, "pending");
+    assert.equal(row.member.status, "approved");
+    assert.equal(row.member.reviewRevision, 1);
     const changeStatus = (
       status,
       confirm = true,
@@ -344,7 +345,9 @@ export async function adminHTTP(base, mock, bootstrap, resetAdmin) {
     assert.ok(
       [400, 409, 422].includes((await changeStatus("approved", false)).status())
     );
-    const verified = await body(await changeStatus("approved"), 200);
+    const paused = await body(await changeStatus("pending"), 200);
+    assert.equal(paused.member.status, "pending");
+    const verified = await body(await changeStatus("approved", true, paused.member.reviewRevision), 200);
     assert.equal(verified.member.status, "approved");
     assert.equal(
       (await changeStatus("rejected")).status(),

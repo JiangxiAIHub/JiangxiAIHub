@@ -124,31 +124,14 @@ export async function memberProfileBrowser(browser, base, mock, guard) {
     let modal = page.getByRole("dialog", { name: "隐私设置" });
     const publishSwitch = () =>
       modal.getByRole("switch", { name: /公开个人主页/ });
-    await expect(publishSwitch()).toBeDisabled();
-    await expect(
-      modal.getByRole("checkbox", { name: /微信号/ })
-    ).toBeDisabled();
+    await expect(publishSwitch()).toBeEnabled();
+    await expect(publishSwitch()).not.toBeChecked();
+    await expect(modal.getByRole("checkbox", { name: /微信号/ })).not.toBeChecked();
     await page.keyboard.press("Escape");
     await expect(opener).toBeFocused();
-    const record = (
-      await (
-        await reviewer.request.get(base + "/api/admin/members/" + user.id)
-      ).json()
-    ).member;
-    assert.equal(
-      (
-        await reviewer.request.patch(base + "/api/admin/members/" + user.id, {
-          headers: {
-            Origin: base,
-            "If-Match": '"' + record.reviewRevision + '"',
-            "X-Profile-Owner": mod.id,
-          },
-          data: { status: "approved", confirm: true },
-        })
-      ).status(),
-      200
-    );
-    await page.reload();
+    const auto = (await (await reviewer.request.get(base + "/api/admin/members/" + user.id)).json()).member;
+    assert.equal(auto.status, "approved");
+    assert.equal(auto.reviewRevision, 1);
     const avatarBefore = (await apiRead(self)).preferences.avatarPreset;
     assert.match(avatarBefore, /^cloud-cat-(0[1-9]|1[012])$/);
     await expect(
