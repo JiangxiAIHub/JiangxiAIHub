@@ -127,8 +127,8 @@ try {
   const fixture = await seedFixtureContent(db, root, env, {
     alreadyBootstrapped: !!bootstrap,
   });
-  if (!["all", "http", "public", "membership", "admin", "appearance", "workspace", "profile"].includes(selection))
-    throw new Error("Expected http, public, membership, admin, appearance, workspace, profile or all");
+  if (!["all", "http", "public", "membership", "admin", "appearance", "workspace", "profile", "panels"].includes(selection))
+    throw new Error("Expected http, public, membership, admin, appearance, workspace, profile, panels or all");
   if (selection === "all" || selection === "http" || selection === "admin") {
     await httpAcceptance(base, mock);
     await contentHTTP(base, db, fixture, root);
@@ -155,6 +155,10 @@ try {
     });
     await guard(context);
 
+    if (selection === "panels") {
+      const { verifyPanelNavigation } = await import("./panel-navigation.mjs");
+      await verifyPanelNavigation(browser, base, mock, guard, resetAdmin);
+    }
     if (selection === "all" || selection === "appearance") await communityDesign(browser, base, guard);
     if (["public","all"].includes(selection))
       await publicPages(context, base);

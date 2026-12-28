@@ -9,6 +9,7 @@ import {
   useRouteLoaderData,
   useLocation,
   useNavigation,
+  useMatches,
   isRouteErrorResponse,
   useRouteError,
 } from "@remix-run/react";
@@ -25,6 +26,7 @@ import {
   useAppearance,
 } from "./components/Appearance";
 import { readSession } from "./lib/session.server";
+import { requestedPanel } from "./components/panel-navigation.mjs";
 import { getPublicPage } from "./lib/content.server";
 export const links = () => [
   { rel: "stylesheet", href: "/styles.css" },
@@ -53,13 +55,13 @@ export function shouldRevalidate({
 const minimalRoot = appearance => ({
   session: { user: null, profile: null }, chrome: null, appearance,
 });
-// The standalone login shell contains no server-derived state beyond the
-// visitor's own theme preference. On client transitions skip this redundant
-// HTTP request; the child login loader ALWAYS checks the real server session
-// and enabled providers. Direct entry, logout, /admin and returning to a
-// public page preserve normal server loading and private/no-store semantics.
+// These standalone shells contain only the visitor's theme preference. Skip
+// the redundant root fetch on client transitions; the corresponding child
+// loaders still check the real session/role on every request. Direct entry,
+// logout and public routes retain server loading and private/no-store headers.
 export async function clientLoader({ request, serverLoader }) {
-  if (new URL(request.url).pathname === "/login")
+  const { pathname } = new URL(request.url);
+  if (pathname === "/login" || pathname === "/admin")
     return minimalRoot(readAppearance(document.cookie));
   return serverLoader();
 }
@@ -95,7 +97,11 @@ export const loader = async ({ request, context }) => {
 };
 function RouteFeedback() {
   const navigation = useNavigation();
-  const busy = navigation.state === "loading" && Boolean(navigation.location);
+  const location = useLocation();
+  const route = useMatches().at(-1);
+  // Same-workspace links announce progress inside the right-hand panel only.
+  const busy = navigation.state === "loading" && Boolean(navigation.location) &&
+    !requestedPanel(location, navigation, route?.handle?.panelTabs);
   return <>
     {busy && <div data-route-progress="" aria-hidden="true"><span /></div>}
     <span className="jx-route-announcement" role="status" aria-live="polite" aria-atomic="true">

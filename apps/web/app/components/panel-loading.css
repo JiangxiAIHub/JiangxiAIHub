@@ -1,0 +1,25 @@
+.jx-panel-loading {
+  min-block-size: 11rem;
+}
+.jx-panel-loading > p {
+  margin: 1rem 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--jx-muted);
+}
+.jx-panel-lines {
+  display: grid;
+  gap: 0.75rem;
+  max-inline-size: 40rem;
+}
+.jx-panel-lines i {
+  display: block;
+  block-size: 0.65rem;
+  border-radius: 0.25rem;
+  background: var(--jx-line-2);
+}
+.jx-panel-lines i:nth-child(2) {
+  inline-size: 83%;
+}
+.jx-panel-lines i:last-child {
+  inline-size: 61%;
+}
