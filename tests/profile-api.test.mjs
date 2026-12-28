@@ -4,6 +4,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { openDatabase } from "../apps/api/src/db.mjs";
+import { authStore } from "../apps/api/src/auth/store.mjs";
+import { auditSql } from "../apps/api/src/admin/store.mjs";
 import { createProfile } from "../apps/api/src/profile/index.mjs";
 import { HOMETOWNS, ROLES } from "../apps/api/src/profile/validation.mjs";
 
@@ -27,6 +29,11 @@ const valid = {
 };
 const dbFor = (path) => openDatabase({ DATABASE_PATH: path });
 async function service(db) {
+  await authStore(db).ready;
+  await db.exec(auditSql);
+  for (const u of [a, b]) {
+    await db.prepare("INSERT INTO auth_users(id) VALUES(?) ON CONFLICT(id) DO NOTHING").run(u.id);
+  }
   const profile = await createProfile({ db, env: { PUBLIC_ORIGIN: origin } });
   return async ({
     path = edit,
@@ -279,4 +286,62 @@ test("revision preconditions prevent two tabs from clobbering pending drafts", a
     ).body.error,
     "already_completed"
   );
+});
+
+test("first completion, including a resumed draft, grants only membership once; legacy records and explicit decisions survive", async (t) => {
+  const db = await dbFor(":memory:");
+  t.after(() => db.close());
+  const call = await service(db);
+  const review = (id) => db.prepare(
+    "SELECT status,revision,reviewed_by FROM admin_member_reviews WHERE user_id=?"
+  ).get(id);
+  const audit = () => db.prepare("SELECT actor_id,action,target,changes_json FROM admin_audit").all();
+
+  await call({ body: { nickname: "草稿" } });
+  assert.equal((await call({ method: "POST", body: {} })).status, 422);
+  assert.equal(await review(a.id), undefined);
+  assert.deepEqual(await audit(), []);
+
+  const race = await Promise.all([1, 2].map(() => call({ method: "POST", body: valid })));
+  assert.deepEqual(race.map((r) => r.status).sort(), [200, 409]);
+  assert.equal(race.find((r) => r.status === 200).body.user.admin, undefined);
+  assert.deepEqual({ ...await review(a.id) }, { status: "approved", revision: 1, reviewed_by: "system:onboarding" });
+  assert.deepEqual((await audit()).map((r) => ({...r})), [{
+    actor_id: "system:onboarding", action: "member_auto_approved", target: a.id, changes_json: '{"to":"approved"}',
+  }]);
+  assert.equal((await db.prepare("SELECT role FROM auth_users WHERE id=?").get(a.id)).role, "member");
+  assert.equal(await review(b.id), undefined);
+
+  const legacy = { id: "legacy" };
+  await db.prepare("INSERT INTO auth_users(id) VALUES(?)").run(legacy.id);
+  await db.prepare("INSERT INTO private_member_profiles VALUES (?,?,1,?,?)")
+    .run(legacy.id, JSON.stringify(valid), "2026-01-01", "2026-01-01");
+  assert.equal((await call({ user: legacy, method: "POST", body: valid })).body.error, "already_completed");
+  assert.equal(await review(legacy.id), undefined); // historic missing review continues to mean pending
+
+  for (const status of ["pending", "rejected", "approved"]) {
+    const user = { id: "explicit-" + status };
+    await db.prepare("INSERT INTO auth_users(id) VALUES(?)").run(user.id);
+    await db.prepare("INSERT INTO admin_member_reviews VALUES(?,?,3,'moderator','2026-01-01')").run(user.id, status);
+    assert.equal((await call({ user, method: "POST", body: valid })).status, 200);
+    assert.equal((await call({ user, method: "POST", body: valid })).status, 409);
+    assert.deepEqual({ ...await review(user.id) }, {status, revision: 3, reviewed_by: "moderator"});
+  }
+  assert.equal((await audit()).length, 1);
+});
+
+test("an unavailable review audit rolls back completion and leaves the saved draft retryable", async (t) => {
+  const db = await dbFor(":memory:");
+  t.after(() => db.close());
+  const call = await service(db);
+  await call({body:{ nickname: "草稿" }});
+  await db.exec("CREATE TRIGGER fail_audit BEFORE INSERT ON admin_audit BEGIN SELECT RAISE(ABORT,'synthetic audit outage'); END;");
+  await assert.rejects(call({method:"POST",body:valid}), /synthetic audit outage/);
+  const draft = (await call({path: me, method:"GET"})).body.profile;
+  assert.equal(draft.completed, false);
+  assert.equal(draft.nickname, "草稿");
+  assert.equal(draft.revision, 1);
+  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM admin_member_reviews").get()).n, 0);
+  await db.exec("DROP TRIGGER fail_audit");
+  assert.equal((await call({method:"POST",body:valid})).status,200);
 });

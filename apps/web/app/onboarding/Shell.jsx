@@ -642,7 +642,7 @@ function Onboard({ userId, profile, isAdmin = false, onClose }) {
                       }
                     />
                     <small id="jx-contact-note">
-                      仅供组织者在审核后联系你，不会公开。
+                      供组织者联系你。默认不公开，可在个人资料中调整。
                     </small>
                     <FieldError name="contactValue" errors={errors} />
                     <label htmlFor="jx-hometown">家乡</label>

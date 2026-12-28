@@ -94,6 +94,15 @@ export async function memberWorkspace(browser, base, mock, guard) {
     );
     await page.goto(base + "/workspace?tab=events");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "投稿活动" })).toBeVisible();
+    // A moderator can still put an auto-approved member on hold.
+    const first = (await (await admin.request.get(base + "/api/admin/members/" + uid.id)).json()).member;
+    assert.equal(first.status, "approved");
+    assert.equal((await admin.request.patch(base + "/api/admin/members/" + uid.id, {
+      headers: { Origin: base, "X-Profile-Owner": reviewer.id, "If-Match": '"' + first.reviewRevision + '"' },
+      data: { status: "pending", confirm: true },
+    })).status(), 200);
+    await page.reload();
     await expect(page.getByText(/入会审核中 · 可以浏览/)).toBeVisible();
     await expect(page.getByRole("link", { name: "投稿活动" })).toHaveCount(0);
     await page.goto(base + "/workspace?tab=submit-event");

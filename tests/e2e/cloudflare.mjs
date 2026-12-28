@@ -330,9 +330,9 @@ try {
     method:"PATCH",headers:{Origin:origin,"Content-Type":"application/json",...headers},
     body:JSON.stringify(body),
   });
-  assert.equal((await patch("/api/admin/members/"+oidcUser.user.id,{status:"approved",confirm:true},{
-    cookie,"X-Profile-Owner":me.user.id,"If-Match":'"'+member.member.reviewRevision+'"',
-  })).status,200);
+  assert.equal(member.member.status,"approved");
+  assert.equal(member.member.reviewRevision,1);
+  assert.equal((await req("/api/admin/session",{headers:{cookie:session}})).status,403);
   const privateResult=await req("/api/member/profile",{headers:memberHeaders});
   assert.equal(privateResult.status,200);
   assert.match(privateResult.headers.get("cache-control"),/no-store/);

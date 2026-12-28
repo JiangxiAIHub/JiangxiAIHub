@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { audit } from "../admin/store.mjs";
 import { legacyAvatar } from "./avatar.mjs";
 import { emptyDraft, applyPatch } from "./validation.mjs";
 
@@ -170,6 +171,22 @@ export async function createProfile({
                 complete ? now : null,
                 now
               );
+            if (complete) {
+              // First validated completion only. A legacy completed profile without
+              // a review is still pending; an explicit admin decision always wins.
+              const system = { id: "system:onboarding" };
+              const created = await tx
+                .prepare(
+                  `INSERT INTO admin_member_reviews(user_id,status,revision,reviewed_by,reviewed_at)
+                   VALUES(?,'approved',1,?,?) ON CONFLICT(user_id) DO NOTHING RETURNING revision`
+                )
+                .get(user.id, system.id, now);
+              if (created) {
+                await audit(tx, system, "member_auto_approved", user.id, null, "1", {
+                  to: "approved",
+                });
+              }
+            }
             response = json(
               envelope(user, {
                 data: result.data,

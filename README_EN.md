@@ -24,7 +24,7 @@ Site domain: [jiangxiai.top](https://jiangxiai.top/). The new portal uses server
 
 ## Member workspace
 
-Signed-in users can open the member workspace (`/workspace`) from the account menu. Community sections are read-only; approved members can propose activities or collaborations and see their own submission history. An administrator reviews each item before it becomes public. Members can also edit their completed membership profile and choose from locally rendered avatars. Personal profile pages are off by default and require explicit consent; users control the fields displayed. Contact details stay private unless separately selected. [Permissions and rollout instructions](docs/member-workspace-api.md).
+Signed-in users can open the member workspace (`/workspace`) from the account menu. Community sections are read-only; new members are approved upon completing validated onboarding, without changing existing review decisions. Approved members can propose activities or collaborations and see their own submission history. An administrator reviews each item before it becomes public. Members can also edit their completed membership profile and choose from locally rendered avatars. Personal profile pages are off by default and require explicit consent; users control the fields displayed. Contact details stay private unless separately selected. [Permissions and rollout instructions](docs/member-workspace-api.md).
 
 ## Architecture and local development
 
