@@ -15,7 +15,7 @@
     "start:web": "npm start -w @jx/web",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e/run.mjs http",
-    "test:e2e:browser": "node tests/e2e/run.mjs all",
+    "test:e2e:browser": "node tests/e2e/run.mjs all && node tests/e2e/run.mjs panels",
     "seed:content": "node scripts/seed-content.mjs",
     "build:cloudflare": "npm run build && node scripts/prepare-cloudflare.mjs && npm --prefix cloudflare run build && node scripts/cloudflare-direct-manifest.mjs",
     "deploy:cloudflare": "npm --prefix cloudflare run deploy",

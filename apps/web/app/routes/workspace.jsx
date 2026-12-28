@@ -10,6 +10,8 @@ import {
 import { readSession } from "../lib/session.server";
 import { requestAPI } from "../lib/api.server";
 import { readCatalog } from "../member/catalog.server";
+import PanelLoading from "../components/PanelLoading";
+import { requestedPanel } from "../components/panel-navigation.mjs";
 import Icon from "../components/Icon";
 import Compose from "../member/Compose";
 import ProfileSettings from "../member/ProfileSettings";
@@ -34,6 +36,7 @@ export const meta = () => [
   { name: "robots", content: "noindex,nofollow" },
 ];
 const tabs = [...Object.keys(labels), "submit-event", "submit-collaboration"];
+export const handle = { panelTabs: tabs };
 const descriptions = {
   overview: "从这里参加社区活动，找到同行，跟进自己的投稿。",
   profile: "管理自己的入会信息、头像与个人主页。",
@@ -153,6 +156,7 @@ function Sidebar({ active }) {
           {ids.map((id) => (
             <Link
               to={navTo(id)}
+              preventScrollReset
               key={id}
               aria-current={active === id ? "page" : undefined}
               onClick={() => {
@@ -221,17 +225,13 @@ function OwnPosts({ data, page }) {
 }
 const postTab = (kind) => "/workspace?tab=submit-" + kind;
 export default function Workspace() {
-  const {
-    id,
-    personal,
-    tab,
-    page,
-    own,
-    catalog,
-    catalogError,
-  } = useLoaderData();
+  const { id, personal, tab, page, own, catalog, catalogError } =
+    useLoaderData();
   const navigation = useNavigation(),
     revalidator = useRevalidator();
+  const location = useLocation();
+  const pending = requestedPanel(location, navigation, tabs);
+  const displayTab = pending?.tab || tab;
   const compose = tab.startsWith("submit-");
   const kind = compose
     ? tab.slice(7)
@@ -240,7 +240,18 @@ export default function Workspace() {
     : tab === "projects"
     ? "collaboration"
     : null;
-  const active = compose ? (kind === "event" ? "events" : "projects") : tab;
+  const active =
+    displayTab === "submit-event"
+      ? "events"
+      : displayTab === "submit-collaboration"
+      ? "projects"
+      : displayTab;
+  const displayCompose = displayTab.startsWith("submit-");
+  const title = displayCompose
+    ? displayTab === "submit-event"
+      ? "投稿活动"
+      : "提交共创提案"
+    : labels[displayTab];
   const heading = useRef(null),
     last = useRef(tab + "/" + page);
   const [ready, setReady] = useState(false);
@@ -272,121 +283,124 @@ export default function Workspace() {
     >
       <div className="ms-frame">
         <Sidebar active={active} />
-        <section className="ms-panel" aria-busy={busy || undefined}>
+        <section className="ms-panel">
           <div className="ms-panel-head">
             <div>
               <p className="ms-kicker">
-                {compose
+                {displayCompose
                   ? "社区投稿"
-                  : tab === "overview" || tab === "mine" || tab === "profile"
+                  : ["overview", "mine", "profile"].includes(displayTab)
                   ? "我的空间"
                   : "探索社区"}
               </p>
               <h1 tabIndex={-1} ref={heading}>
-                {compose ? submitLabel : labels[tab]}
+                {title}
               </h1>
               <p>
-                {compose
+                {displayCompose
                   ? "让其他成员了解你的计划。提交后由社区管理员审核。"
-                  : descriptions[tab]}
+                  : descriptions[displayTab]}
               </p>
             </div>
-            {!compose && kind && own?.canSubmit && (
+            {!pending && !compose && kind && own?.canSubmit && (
               <Link className="ms-primary" to={postTab(kind)}>
                 {submitLabel} <span aria-hidden="true">↗</span>
               </Link>
             )}
           </div>
-          {!own && tab !== "profile" && (
-            <Message error action={reload}>
-              暂时读不到你的会员状态和投稿，公开栏目仍可浏览。
-            </Message>
-          )}
-          {compose ? (
-            own?.canSubmit ? (
-              <Compose key={id + kind} ownerId={id} kind={kind} />
-            ) : (
-              own && (
-                <Message>
-                  {membershipText[own.membership]}。通过入会审核后即可投稿。{" "}
-                  <Link to={navTo(active)}>返回栏目</Link>
-                </Message>
-              )
-            )
-          ) : null}
-          {tab === "overview" && (
-            <>
-              <div className="ms-metrics">
-                <div>
-                  <Icon name="shield-check" />
-                  <small>会员状态</small>
-                  <strong>
-                    {membershipText[own?.membership] || "暂时不可用"}
-                  </strong>
-                </div>
-                <Link to={navTo("mine")}>
-                  <Icon name="file-text" />
-                  <small>我的投稿</small>
-                  <strong>{own ? own.total + " 篇" : "暂时不可用"}</strong>
-                </Link>
-              </div>
-              <h2 className="ms-subtitle">从这里开始</h2>
-              <div className="ms-shortcuts">
-                {["events", "cities", "people", "projects", "resources"].map(
-                  (k) => (
-                    <Link key={k} to={navTo(k)}>
-                      <Icon name={glyphs[k]} />
-                      <strong>{labels[k]}</strong>
-                      <span aria-hidden="true">→</span>
-                    </Link>
-                  )
-                )}
-              </div>
-            </>
-          )}
-          {tab === "profile" &&
-            (personal ? (
-              <ProfileSettings
-                key={id}
-                initial={personal}
-                ownerId={id}
-                onSaved={() => revalidator.revalidate()}
-              />
-            ) : (
+          {pending && <PanelLoading withHeading={false} title={title} />}
+          <div hidden={Boolean(pending)} aria-busy={busy || undefined}>
+            {!own && tab !== "profile" && (
               <Message error action={reload}>
-                暂时读不到个人资料，请稍后重试。
+                暂时读不到你的会员状态和投稿，公开栏目仍可浏览。
               </Message>
-            ))}
-          {tab === "mine" && own && <OwnPosts data={own} page={page} />}
-          {catalogError && (
-            <Message error action={reload}>
-              栏目资料暂时未能加载。
-            </Message>
-          )}
-          {catalog && (
-            <>
-              {kind && own && !own.canSubmit && (
-                <p className="ms-hint">
-                  <Icon name="lock" />
-                  {membershipText[own.membership]} ·
-                  可以浏览，通过审核后可投稿。
-                </p>
-              )}
-              <DataList
-                rows={catalog.rows}
-                empty="这个栏目暂时还没有公开条目。"
-              />
-              <ScrollPages
-                total={catalog.total}
-                page={page}
-                limit={limit}
-                tab={tab}
-              />
-              <a href={catalog.path} className="ms-source">
-                浏览完整公开栏目 <span aria-hidden="true">↗</span>
-              </a>
-            </>
-          )}
+            )}
+            {compose ? (
+              own?.canSubmit ? (
+                <Compose key={id + kind} ownerId={id} kind={kind} />
+              ) : (
+                own && (
+                  <Message>
+                    {membershipText[own.membership]}。通过入会审核后即可投稿。{" "}
+                    <Link to={navTo(active)}>返回栏目</Link>
+                  </Message>
+                )
+              )
+            ) : null}
+            {tab === "overview" && (
+              <>
+                <div className="ms-metrics">
+                  <div>
+                    <Icon name="shield-check" />
+                    <small>会员状态</small>
+                    <strong>
+                      {membershipText[own?.membership] || "暂时不可用"}
+                    </strong>
+                  </div>
+                  <Link to={navTo("mine")}>
+                    <Icon name="file-text" />
+                    <small>我的投稿</small>
+                    <strong>{own ? own.total + " 篇" : "暂时不可用"}</strong>
+                  </Link>
+                </div>
+                <h2 className="ms-subtitle">从这里开始</h2>
+                <div className="ms-shortcuts">
+                  {["events", "cities", "people", "projects", "resources"].map(
+                    (k) => (
+                      <Link key={k} to={navTo(k)}>
+                        <Icon name={glyphs[k]} />
+                        <strong>{labels[k]}</strong>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    )
+                  )}
+                </div>
+              </>
+            )}
+            {tab === "profile" &&
+              (personal ? (
+                <ProfileSettings
+                  key={id}
+                  initial={personal}
+                  ownerId={id}
+                  onSaved={() => revalidator.revalidate()}
+                />
+              ) : (
+                <Message error action={reload}>
+                  暂时读不到个人资料，请稍后重试。
+                </Message>
+              ))}
+            {tab === "mine" && own && <OwnPosts data={own} page={page} />}
+            {catalogError && (
+              <Message error action={reload}>
+                栏目资料暂时未能加载。
+              </Message>
+            )}
+            {catalog && (
+              <>
+                {kind && own && !own.canSubmit && (
+                  <p className="ms-hint">
+                    <Icon name="lock" />
+                    {membershipText[own.membership]} ·
+                    可以浏览，通过审核后可投稿。
+                  </p>
+                )}
+                <DataList
+                  rows={catalog.rows}
+                  empty="这个栏目暂时还没有公开条目。"
+                />
+                <ScrollPages
+                  total={catalog.total}
+                  page={page}
+                  limit={limit}
+                  tab={tab}
+                />
+                <a href={catalog.path} className="ms-source">
+                  浏览完整公开栏目 <span aria-hidden="true">↗</span>
+                </a>
+              </>
+            )}
+          </div>
         </section>
       </div>
     </main>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import PanelLoading from "../components/PanelLoading";
 import { useBlocker } from "@remix-run/react";
 import {
   changeCounts,
@@ -56,6 +57,8 @@ const errText = (error) => {
   if (error?.data?.error === "community_migration_conflict")
     return `有 ${error.data.count} 处个人档案迁移冲突，未写入。请核对：${(error.data.paths || []).join("；")}`;
 
+  if (error?.data?.error === "account_changed")
+    return "账号已切换，请重新打开后台。";
   if (error?.status === 409)
     return error.data?.error === "delete_confirmation_required"
       ? "删除涉及其他资料，请确认完整变更范围后重试。"
@@ -1876,7 +1879,7 @@ export default function ContentConsole({ tab = "content", ownerId, onTab }) {
   const [snapshot, setSnapshot] = useState(null),
     [draft, setDraft] = useState(null),
     [dirty, setDirty] = useState(false),
-    [busy, setBusy] = useState(false),
+    [busy, setBusy] = useState(true),
     [message, setMessage] = useState(""),
     [error, setError] = useState(""),
     [confirm, setConfirm] = useState(null),
@@ -1922,18 +1925,19 @@ export default function ContentConsole({ tab = "content", ownerId, onTab }) {
   }, [dirty]);
   const request = async (
     path,
-    { method = "GET", revision, body, ownerOverride } = {}
+    { method = "GET", revision, body, ownerOverride, signal } = {}
   ) => {
     const headers = { Accept: "application/json" };
+    if (ownerOverride || owner) headers["X-Profile-Owner"] = ownerOverride || owner;
     if (method !== "GET") {
       headers["Content-Type"] = "application/json";
-      headers["X-Profile-Owner"] = ownerOverride || owner;
       headers["If-Match"] = '"' + (revision || "uninitialized") + '"';
     }
     const response = await fetch(path, {
       method,
       credentials: "same-origin",
       cache: "no-store",
+      signal,
       headers,
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
@@ -1951,12 +1955,12 @@ export default function ContentConsole({ tab = "content", ownerId, onTab }) {
     }
     return data;
   };
-  async function load() {
+  async function load(signal) {
     const gen = ++generation.current;
-    const account = ownerId || (await request("/api/admin/me")).user.id;
+    const account = ownerId || (await request("/api/admin/me", { signal })).user.id;
     if (gen !== generation.current || !mounted.current) return;
     setOwner(account);
-    const data = await request("/api/admin/content");
+    const data = await request("/api/admin/content", { signal, ownerOverride: account });
     if (gen !== generation.current || !mounted.current) return;
     if (!Array.isArray(data.manifest?.pages) || !Array.isArray(data.assets))
       throw new Error("内容服务返回了无效的管理数据");
@@ -1970,10 +1974,12 @@ export default function ContentConsole({ tab = "content", ownerId, onTab }) {
     setDraft(null);
     setBusy(true);
     setError("");
-    load()
-      .catch((e) => mounted.current && setError(errText(e)))
-      .finally(() => mounted.current && setBusy(false));
+    const controller = new AbortController();
+    load(controller.signal)
+      .catch((e) => !controller.signal.aborted && setError(errText(e)))
+      .finally(() => !controller.signal.aborted && setBusy(false));
     return () => {
+      controller.abort();
       generation.current++;
     };
   }, [ownerId]);
@@ -2057,8 +2063,8 @@ export default function ContentConsole({ tab = "content", ownerId, onTab }) {
       )}
       {!snapshot || !draft ? (
         <section className="cc-panel">
-          <h2>内容管理</h2>
-          <p>{busy ? "正在读取后台内容…" : "无法读取数据库内容。"}</p>
+          {busy ? <PanelLoading title={{ content: "内容栏目", config: "站点配置", media: "媒体资源", migration: "数据导入" }[tab] || "内容管理"} /> :
+            <><h2>内容管理</h2><p>无法读取数据库内容。</p></>}
           {!busy && <Button onClick={refresh}>重试</Button>}
         </section>
       ) : (

@@ -107,6 +107,11 @@ export async function createAdmin({
         if (!user) fail(401, "login_required");
         if (!isAdmin(user)) fail(403, "admin_required");
         if (!accept.has(method)) fail(405, "method_not_allowed");
+        // The editor pins its reads to the account that opened the panel.
+        // A different cookie must never populate that account's draft.
+        if (method === "GET" && request.headers.has("X-Profile-Owner") &&
+            request.headers.get("X-Profile-Owner") !== user.id)
+          fail(409, "account_changed");
         if (method !== "GET") {
           if (
             request.headers.get("Origin") !==
